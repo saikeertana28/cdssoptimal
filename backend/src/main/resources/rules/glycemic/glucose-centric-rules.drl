@@ -1,0 +1,189 @@
+package com.cdss.t2d.rules.glycemic;
+
+import com.cdss.t2d.rules.facts.PatientFact;
+import com.cdss.t2d.rules.facts.GlycemicFact;
+import com.cdss.t2d.rules.facts.LifestyleFact;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+
+rule "R-AACE-07-SEVERE-HYPERGLYCEMIA"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == true )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-SEVERE-INSULIN",
+        "Module 7: Glucose-Centric",
+        "Severe Hyperglycemia / Catabolism",
+        RecommendationType.PRIMARY,
+        "INSULIN",
+        "Initiate Basal Insulin Analog (Glargine or Degludec) +/- Prandial Insulin for acute glucose toxicity resolution",
+        1,
+        "AACE 2026 Step 3: Current A1C >=10.0%, Blood Glucose >=300 mg/dL, or catabolic symptoms (rapid weight loss, ketosis) mandates immediate Basal Insulin initiation to resolve severe glucose toxicity.",
+        "2026 AACE Consensus Statement Figure 7 Step 3 & Figure 8",
+        "Severe Hyperglycemia / Catabolic State (A1C: " + $g.getCurrentA1c() + "%, BG: " + $g.getBloodGlucoseMgDl() + " mg/dL)"
+    ));
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-SEVERE-CAUTION-SGLT2I",
+        "Module 7: Glucose-Centric",
+        "Severe Hyperglycemia / Catabolism",
+        RecommendationType.CAUTION,
+        "SGLT2I",
+        "Use SGLT2 inhibitors with extreme caution during catabolic / ketotic state due to risk of Euglycemic DKA",
+        2,
+        "AACE 2026 Figure 7: SGLT2 inhibitors are withheld or used with extreme caution in symptomatic, catabolic, or acute illness presentations to prevent euglycemic ketoacidosis.",
+        "2026 AACE Consensus Statement Figure 7 Footnote",
+        "Catabolic State"
+    ));
+end
+
+rule "R-AACE-07-SCENARIO-HYPOGLYCEMIA-RISK"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == false, hasSevereHypoglycemiaRisk() == true )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-HYPO-SAFE-PRIMARY",
+        "Module 7: Glucose-Centric",
+        "High Hypoglycemia Risk Scenario",
+        RecommendationType.PRIMARY,
+        "INCRETIN_OR_SGLT2",
+        "GLP-1 RA (Semaglutide/Dulaglutide), GIP/GLP-1 RA (Tirzepatide), or SGLT2 Inhibitor (Dapagliflozin/Empagliflozin)",
+        60,
+        "AACE 2026 Figure 7 Scenario A: Prioritize therapeutic classes with zero to minimal intrinsic hypoglycemia risk. Avoid Sulfonylureas, Glinides, and Insulin unless required.",
+        "2026 AACE Consensus Statement Figure 7 Scenario A",
+        "Hypoglycemia History: " + $g.getHypoglycemiaHistory()
+    ));
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-HYPO-SAFE-DEESCALATE-SU",
+        "Module 7: Glucose-Centric",
+        "High Hypoglycemia Risk Scenario",
+        RecommendationType.DE_ESCALATION,
+        "SULFONYLUREA",
+        "De-escalate or discontinue Sulfonylurea/Glinide to prevent recurring severe hypoglycemic episodes",
+        62,
+        "AACE 2026 Figure 7: De-escalation directive for patients experiencing severe hypoglycemia or hypoglycemia unawareness.",
+        "2026 AACE Consensus Statement Figure 7 Footnotes",
+        "Severe Hypoglycemia / Unawareness"
+    ));
+end
+
+rule "R-AACE-07-SCENARIO-WEIGHT-LOSS-PRIORITY"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == false, hasSevereHypoglycemiaRisk() == false )
+    $ls : LifestyleFact( bmi != null && bmi >= 25.0 )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-WEIGHT-LOSS-TIRZEPATIDE",
+        "Module 7: Glucose-Centric",
+        "Overweight / Obesity Glycemic Scenario",
+        RecommendationType.PRIMARY,
+        "GIP_GLP1_RA",
+        "Dual GIP / GLP-1 RA (Tirzepatide 5-15mg SQ weekly) — Highest Weight Loss & Glycemic Efficacy",
+        65,
+        "AACE 2026 Figure 7 Scenario B: Strongly recommends Tirzepatide (GIP/GLP-1 RA) or Semaglutide (GLP-1 RA) for glycemic control with robust body weight reduction. Avoid weight-gainers (Sulfonylureas, TZDs, Insulin).",
+        "2026 AACE Consensus Statement Figure 7 Scenario B & Figure 10; SURMOUNT-2",
+        "BMI: " + $ls.getBmi() + " kg/m²"
+    ));
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-WEIGHT-LOSS-SEMAGLUTIDE",
+        "Module 7: Glucose-Centric",
+        "Overweight / Obesity Glycemic Scenario",
+        RecommendationType.PRIMARY,
+        "GLP1_RA",
+        "GLP-1 RA (Semaglutide SQ 1.0-2.0mg weekly) — High Weight Loss & Glycemic Efficacy",
+        66,
+        "AACE 2026 Figure 7 Scenario B: Semaglutide provides potent A1C reduction with substantial sustained weight reduction.",
+        "2026 AACE Consensus Statement Figure 7 Scenario B; STEP-2",
+        "BMI: " + $ls.getBmi() + " kg/m²"
+    ));
+end
+
+rule "R-AACE-07-SCENARIO-COST-ACCESS"
+when
+    $p : PatientFact( costAccessBarrier == true )
+    $g : GlycemicFact( isSevereHyperglycemia() == false )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-COST-METFORMIN",
+        "Module 7: Glucose-Centric",
+        "Cost / Access Barrier Scenario",
+        RecommendationType.PRIMARY,
+        "METFORMIN",
+        "Metformin (Generic 500-1000mg BID) — Low-Cost First-Line",
+        70,
+        "AACE 2026 Figure 7 Scenario D: Affordable generic therapies to overcome cost barriers while maximizing glycemic efficacy.",
+        "2026 AACE Consensus Statement Figure 7 Scenario D",
+        "Cost or Access Barrier Identified"
+    ));
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-COST-SU-OR-TZD",
+        "Module 7: Glucose-Centric",
+        "Cost / Access Barrier Scenario",
+        RecommendationType.ALTERNATIVE,
+        "SULFONYLUREA_TZD",
+        "Sulfonylurea (Glimepiride 1-4mg QD) or TZD (Pioglitazone 15-30mg QD) — Low-Cost Generic Options",
+        72,
+        "AACE 2026 Figure 7 Scenario D: Generic Sulfonylureas or generic Pioglitazone provide low-cost glycemic lowering. Monitor for hypoglycemia (SU) and edema/HF (TZD).",
+        "2026 AACE Consensus Statement Figure 7 Scenario D",
+        "Cost / Access Barrier"
+    ));
+end
+
+rule "R-AACE-07-EARLY-COMBINATION-THERAPY"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == false, (a1cGap != null && a1cGap >= 1.5) || (currentA1c != null && currentA1c >= 7.5) )
+    $p : PatientFact( isNewlyDiagnosed() == true )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-EARLY-COMBINATION",
+        "Module 7: Glucose-Centric",
+        "Early Combination Therapy Rule",
+        RecommendationType.CO_THERAPY,
+        "EARLY_COMBINATION",
+        "Initial Dual Combination Therapy (e.g., Metformin + SGLT2i or GLP-1 RA)",
+        80,
+        "AACE 2026 Figure 7 Step 4 & VERIFY Trial: Newly diagnosed T2D with baseline A1C >=7.5% or A1C gap >=1.5% above individualized target benefits from initial dual combination therapy rather than sequential monotherapy, achieving greater durability of glycemic control and delaying therapeutic failure.",
+        "2026 AACE Consensus Statement Figure 7 Step 4; VERIFY Trial",
+        "Newly Diagnosed: Baseline A1C " + $g.getCurrentA1c() + "% (Gap: +" + $g.getA1cGap() + "%)"
+    ));
+end
+
+rule "R-AACE-07-ESTABLISHED-INTENSIFICATION"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == false, a1cGap != null && a1cGap > 0 )
+    $p : PatientFact( isNewlyDiagnosed() == false )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-ESTABLISHED-INTENSIFICATION",
+        "Module 7: Glucose-Centric",
+        "Stepwise Treatment Intensification",
+        RecommendationType.CO_THERAPY,
+        "INTENSIFICATION",
+        "Treatment Intensification: Add SGLT2i, GLP-1 RA, or Tirzepatide to existing background regimen",
+        82,
+        "AACE 2026 Figure 7 Step 5: Established T2D with A1C remaining above individualized target despite background therapy requires timely treatment intensification (class addition of SGLT2i, GLP-1 RA, or Tirzepatide) to avoid clinical inertia.",
+        "2026 AACE Consensus Statement Figure 7 Step 5",
+        "Established T2D: Current A1C " + $g.getCurrentA1c() + "% (Gap: +" + $g.getA1cGap() + "%)"
+    ));
+end
+
+rule "R-AACE-07-ALTERNATIVE-DPP4I"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == false )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-07-ALT-DPP4I",
+        "Module 7: Glucose-Centric",
+        "Alternative Incretin Option",
+        RecommendationType.ALTERNATIVE,
+        "DPP4I",
+        "DPP-4 Inhibitor (Sitagliptin 100mg QD or Linagliptin 5mg QD) — Alternative oral agent if GLP-1 RA is not tolerated or contraindicated",
+        85,
+        "AACE 2026 Figure 7: DPP-4 inhibitors provide intermediate glycemic efficacy with neutral weight effect and low hypoglycemia risk. Discontinue DPP-4i if GLP-1 RA is initiated.",
+        "2026 AACE Consensus Statement Figure 7",
+        "Alternative Glycemic Control"
+    ));
+end

@@ -32,6 +32,9 @@ public class ClinicalAssessment {
     @Column(name = "egfr", nullable = false)
     private Double egfr;
 
+    @Column(name = "serum_creatinine_mg_dl")
+    private Double serumCreatinineMgDl;
+
     @Column(name = "uacr_mg_g")
     private Double uacrMgG;
 
@@ -96,6 +99,9 @@ public class ClinicalAssessment {
 
     public Double getEgfr() { return egfr; }
     public void setEgfr(Double egfr) { this.egfr = egfr; }
+
+    public Double getSerumCreatinineMgDl() { return serumCreatinineMgDl; }
+    public void setSerumCreatinineMgDl(Double serumCreatinineMgDl) { this.serumCreatinineMgDl = serumCreatinineMgDl; }
 
     public Double getUacrMgG() { return uacrMgG; }
     public void setUacrMgG(Double uacrMgG) { this.uacrMgG = uacrMgG; }

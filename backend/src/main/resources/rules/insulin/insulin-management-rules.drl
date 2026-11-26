@@ -1,0 +1,65 @@
+package com.cdss.t2d.rules.insulin;
+
+import com.cdss.t2d.rules.facts.GlycemicFact;
+import com.cdss.t2d.rules.facts.LifestyleFact;
+import com.cdss.t2d.rules.facts.MedicationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+import com.cdss.t2d.rules.facts.SafetyAlertFact;
+
+rule "R-AACE-08-INSULIN-CALCULATION"
+when
+    $g  : GlycemicFact( isSevereHyperglycemia() == true || (a1cGap != null && a1cGap >= 1.5) )
+    $ls : LifestyleFact( weightKg != null )
+then
+    double wt = $ls.getWeightKg();
+    double dosePerKg = ($g.getCurrentA1c() != null && $g.getCurrentA1c() < 8.0) ? 0.15 : 0.25;
+    double units = Math.round(wt * dosePerKg);
+
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-08-BASAL-STARTING-DOSE",
+        "Module 8: Insulin Titration",
+        "Basal Insulin Regimen",
+        RecommendationType.PRIMARY,
+        "INSULIN_BASAL",
+        "Basal Insulin Analog (Glargine U-300 or Degludec): Starting dose " + (int)units + " Units/day (" + String.format("%.2f", dosePerKg) + " U/kg/d)",
+        5,
+        "AACE 2026 Figure 8: Basal insulin starting dose based on total body weight and baseline A1C (" + ($g.getCurrentA1c() != null && $g.getCurrentA1c() < 8.0 ? "0.1-0.2 U/kg/d for A1C <8%" : "0.2-0.3 U/kg/d for A1C >=8%") + "). Second-generation basal analogs preferred for significantly lower nocturnal hypoglycemia.",
+        "2026 AACE Consensus Statement Figure 8",
+        "Weight: " + wt + " kg, A1C: " + $g.getCurrentA1c() + "%"
+    ));
+end
+
+rule "R-AACE-08-OVERBASALIZATION-ALERT"
+when
+    $ls : LifestyleFact( weightKg != null )
+    $g  : GlycemicFact( isSevereHyperglycemia() == true || (a1cGap != null && a1cGap >= 1.5) )
+then
+    double maxBasal = $ls.getWeightKg() * 0.5;
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-08-OVERBASALIZATION-RULE",
+        "Module 8: Insulin Titration",
+        "Overbasalization Guardrail",
+        RecommendationType.CAUTION,
+        "INSULIN_OVERBASALIZATION",
+        "Overbasalization Vigilance: Cap basal dose at 0.5 U/kg/day (" + (int)maxBasal + " U/day). If fasting is controlled but daytime A1C remains elevated, progress to Prandial Insulin",
+        8,
+        "AACE 2026 Figure 8 Footnote k: Overbasalization occurs when basal exceeds 0.5 U/kg/d or BeAM score >50 mg/dL. Escalating basal insulin beyond this threshold increases hypoglycemia and weight gain without glycemic improvement. Add rapid-acting prandial insulin (10% of basal or 5 U with largest meal).",
+        "2026 AACE Consensus Statement Figure 8 Footnote k",
+        "Overbasalization Threshold: >" + (int)maxBasal + " U/day"
+    ));
+end
+
+rule "R-AACE-08-DISCONTINUE-SU-WITH-INSULIN"
+when
+    $g : GlycemicFact( isSevereHyperglycemia() == true )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-08-STOP-SU-INSULIN",
+        "HIGH",
+        "CONTRAINDICATION",
+        "Sulfonylureas and Glinides must be discontinued upon initiating basal insulin therapy to avoid dangerous synergistic hypoglycemia.",
+        "Discontinue Sulfonylurea/Glinide immediately when starting insulin. Continue Metformin and SGLT2i/GLP-1 RA if appropriate.",
+        "2026 AACE Consensus Statement Figure 8 Footnotes a & d"
+    ));
+end

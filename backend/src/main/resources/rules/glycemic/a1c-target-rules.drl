@@ -1,0 +1,90 @@
+package com.cdss.t2d.rules.glycemic;
+
+import com.cdss.t2d.rules.facts.PatientFact;
+import com.cdss.t2d.rules.facts.GlycemicFact;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+
+rule "R-TARGET-01-BASELINE"
+salience 100
+when
+    $g : GlycemicFact( )
+then
+    $g.setTargetA1c(6.5);
+    $g.setTargetRangeMin(6.0);
+    $g.setTargetRangeMax(6.5);
+    $g.setTargetRationale("Baseline AACE 2026 nonpregnant adult standard target is <=6.5% when safely achievable.");
+end
+
+rule "R-TARGET-02-RELAX-HYPOGLYCEMIA"
+salience 90
+when
+    $g : GlycemicFact( hasSevereHypoglycemiaRisk() == true )
+then
+    double t = Math.max($g.getTargetA1c(), 7.0);
+    $g.setTargetA1c(t);
+    $g.setTargetRangeMin(7.0);
+    $g.setTargetRangeMax(Math.max($g.getTargetRangeMax(), 7.5));
+    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (7.0-7.5%) due to severe hypoglycemia history or hypoglycemia unawareness to prevent life-threatening events.");
+end
+
+rule "R-TARGET-03-RELAX-ELDERLY-FRAIL"
+salience 90
+when
+    $p : PatientFact( isElderly() == true || limitedLifeExpectancy == true )
+    $g : GlycemicFact( )
+then
+    double t = Math.max($g.getTargetA1c(), 7.5);
+    $g.setTargetA1c(Math.min(8.0, t));
+    $g.setTargetRangeMin(7.0);
+    $g.setTargetRangeMax(Math.max($g.getTargetRangeMax(), 8.0));
+    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (up to 8.0%) due to advanced age (>=75) or limited life expectancy.");
+end
+
+rule "R-TARGET-04-RELAX-ADVANCED-CKD"
+salience 85
+when
+    $k : KidneyFact( egfr != null && egfr < 30.0 )
+    $g : GlycemicFact( )
+then
+    double t = Math.max($g.getTargetA1c(), 7.0);
+    $g.setTargetA1c(Math.min(7.5, t));
+    $g.setTargetRangeMin(7.0);
+    $g.setTargetRangeMax(Math.max($g.getTargetRangeMax(), 7.5));
+    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (7.0-7.5%) due to advanced CKD (eGFR <30 mL/min).");
+end
+
+rule "R-TARGET-05-RELAX-LONG-DURATION"
+salience 80
+when
+    $p : PatientFact( isLongstandingDiabetes() == true )
+    $g : GlycemicFact( targetA1c < 7.0 )
+then
+    $g.setTargetA1c(7.0);
+    $g.setTargetRangeMin(6.5);
+    $g.setTargetRangeMax(7.0);
+    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (7.0%) due to longstanding diabetes (>=10 years).");
+end
+
+rule "R-TARGET-06-CALCULATE-GAP"
+salience 50
+when
+    $g : GlycemicFact( currentA1c != null )
+then
+    double target = $g.getTargetA1c();
+    double current = $g.getCurrentA1c();
+    double gap = Math.round((current - target) * 10.0) / 10.0;
+    $g.setA1cGap(gap);
+
+    if ($g.isSevereHyperglycemia()) {
+        $g.setGlycemicStatus("SEVERE_HYPERGLYCEMIA");
+    } else if (gap >= 1.5) {
+        $g.setGlycemicStatus("SIGNIFICANTLY_ABOVE");
+    } else if (gap > 0.0) {
+        $g.setGlycemicStatus("ABOVE_TARGET");
+    } else {
+        $g.setGlycemicStatus("AT_TARGET");
+    }
+end

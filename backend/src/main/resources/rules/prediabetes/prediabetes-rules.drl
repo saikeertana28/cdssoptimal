@@ -1,0 +1,65 @@
+package com.cdss.t2d.rules.prediabetes;
+
+import com.cdss.t2d.rules.facts.GlycemicFact;
+import com.cdss.t2d.rules.facts.LifestyleFact;
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+
+rule "R-AACE-02-PREDIABETES-IDENTIFIED"
+when
+    $g : GlycemicFact( (currentA1c != null && currentA1c >= 5.7 && currentA1c <= 6.4) || (bloodGlucoseMgDl != null && bloodGlucoseMgDl >= 100.0 && bloodGlucoseMgDl <= 125.0) )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-02-PREDIABETES-GOALS",
+        "Module 2: Prediabetes Algorithm",
+        "Prediabetes Assessment",
+        RecommendationType.PRIMARY,
+        "PREVENTION_LIFESTYLE",
+        "Comprehensive Prediabetes Prevention: Intensive lifestyle intervention + cardiometabolic risk reduction",
+        1,
+        "AACE 2026 Figure 2: Goals of prediabetes management: prevent progression to overt T2D, prevent progression of MASLD to cirrhosis, reduce ASCVD risk, achieve sustained weight loss (>7-10%), and improve cardiometabolic parameters.",
+        "2026 AACE Consensus Statement Figure 2",
+        "Prediabetes Range: A1C " + $g.getCurrentA1c() + "%, FPG " + $g.getBloodGlucoseMgDl() + " mg/dL"
+    ));
+end
+
+rule "R-AACE-02-PREDIABETES-OVERWEIGHT-INCRETIN"
+when
+    $g  : GlycemicFact( (currentA1c != null && currentA1c >= 5.7 && currentA1c <= 6.4) || (bloodGlucoseMgDl != null && bloodGlucoseMgDl >= 100.0 && bloodGlucoseMgDl <= 125.0) )
+    $ls : LifestyleFact( bmi != null && bmi >= 25.0 )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-02-PREDIABETES-INCRETIN",
+        "Module 2: Prediabetes Algorithm",
+        "Prediabetes with Overweight/Obesity",
+        RecommendationType.PRIMARY,
+        "ANTI_OBESITY_INCRETIN",
+        "Tirzepatide (GIP/GLP-1 RA) or Semaglutide (GLP-1 RA) for >10-15% weight loss and diabetes prevention",
+        2,
+        "AACE 2026 Figure 2: In patients with prediabetes and overweight/obesity, high-potency incretins achieve profound weight loss and substantially delay or reverse progression to overt diabetes.",
+        "2026 AACE Consensus Statement Figure 2; SURMOUNT-1, STEP-1",
+        "Prediabetes with BMI: " + $ls.getBmi() + " kg/m²"
+    ));
+end
+
+rule "R-AACE-02-PREDIABETES-LEAN-METFORMIN"
+when
+    $g  : GlycemicFact( (currentA1c != null && currentA1c >= 5.7 && currentA1c <= 6.4) || (bloodGlucoseMgDl != null && bloodGlucoseMgDl >= 100.0 && bloodGlucoseMgDl <= 125.0) )
+    $ls : LifestyleFact( bmi != null && bmi < 25.0 )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-02-PREDIABETES-METFORMIN",
+        "Module 2: Prediabetes Algorithm",
+        "Prediabetes (Normal Weight)",
+        RecommendationType.PRIMARY,
+        "METFORMIN",
+        "Consider Metformin (850mg BID or 1000mg BID), Pioglitazone, or Acarbose to delay T2D onset",
+        3,
+        "AACE 2026 Figure 2: In individuals with prediabetes without overweight/obesity, oral prevention agents delay progression to overt T2D. Screen for autoimmune diabetes markers.",
+        "2026 AACE Consensus Statement Figure 2; DPP / DPPOS",
+        "Prediabetes with Normal Weight (BMI <25 kg/m²)"
+    ));
+end

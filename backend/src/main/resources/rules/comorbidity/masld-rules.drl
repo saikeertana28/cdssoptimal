@@ -1,0 +1,61 @@
+package com.cdss.t2d.rules.comorbidity;
+
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+
+rule "R-AACE-06-MASLD-SEMAGLUTIDE-PRIMARY"
+when
+    $m : ComorbidityFact( type == ComorbidityType.MASLD_MASH, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-MASLD-SEMAGLUTIDE",
+        "Module 6: Comorbidities-Centric",
+        "MASLD / MASH",
+        RecommendationType.PRIMARY,
+        "GLP1_RA",
+        "GLP-1 RA (Semaglutide subcutaneous up to 2.4mg weekly)",
+        50,
+        "AACE 2026 Figure 6: Prioritizes potent incretin therapy. Semaglutide demonstrated significant resolution of steatohepatitis and improvement in liver enzyme profiles without worsening of fibrosis.",
+        "2026 AACE Consensus Statement Figure 6; Newsome et al. NEJM",
+        "Confirmed MASLD / MASH"
+    ));
+end
+
+rule "R-AACE-06-MASLD-TIRZEPATIDE-PRIMARY"
+when
+    $m : ComorbidityFact( type == ComorbidityType.MASLD_MASH, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-MASLD-TIRZEPATIDE",
+        "Module 6: Comorbidities-Centric",
+        "MASLD / MASH",
+        RecommendationType.PRIMARY,
+        "GIP_GLP1_RA",
+        "Dual GIP / GLP-1 RA (Tirzepatide subcutaneous 5-15mg weekly)",
+        52,
+        "AACE 2026 Figure 6: Tirzepatide achieved up to 74% MASH resolution without worsening of fibrosis and significant reduction in hepatic fat fraction and biomarkers of liver injury.",
+        "2026 AACE Consensus Statement Figure 6; SYNERGY-NASH Trial",
+        "Confirmed MASLD / MASH"
+    ));
+end
+
+rule "R-AACE-06-MASLD-PIOGLITAZONE-ALTERNATIVE"
+when
+    $m : ComorbidityFact( type == ComorbidityType.MASLD_MASH, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-MASLD-PIO",
+        "Module 6: Comorbidities-Centric",
+        "MASLD / MASH",
+        RecommendationType.ALTERNATIVE,
+        "TZD",
+        "Pioglitazone (30-45mg QD) in biopsy-proven MASH or active steatohepatitis",
+        55,
+        "AACE 2026 Figure 6: Pioglitazone improves hepatic histology and insulin sensitivity in steatohepatitis. Use with caution (weight gain, edema, contraindication in HF).",
+        "2026 AACE Consensus Statement Figure 6; PIVENS Trial",
+        "MASLD / MASH (Steatohepatitis)"
+    ));
+end

@@ -8,20 +8,35 @@ export default function DashboardPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let docId = 'DOC-101';
     const doc = localStorage.getItem('doctorUser');
     if (doc) {
       try {
-        setCurrentDoctor(JSON.parse(doc));
+        const parsed = JSON.parse(doc);
+        setCurrentDoctor(parsed);
+        if (parsed.doctorId) {
+          docId = parsed.doctorId;
+        }
       } catch (e) {}
     }
 
-    fetch('/api/patients')
-      .then((res) => (res.ok ? res.json() : []))
+    fetch('/api/doctor/patients', {
+      headers: { 'X-Doctor-Id': docId, 'Accept': 'application/json' }
+    })
+      .then((res) => (res.ok ? res.json() : fetch('/api/patients').then((r) => r.json())))
       .then((data) => {
-        setPatients(data);
+        setPatients(Array.isArray(data) ? data : []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        fetch('/api/patients')
+          .then((r) => (r.ok ? r.json() : []))
+          .then((data) => {
+            setPatients(Array.isArray(data) ? data : []);
+            setLoading(false);
+          })
+          .catch(() => setLoading(false));
+      });
   }, []);
 
   return (
@@ -168,26 +183,30 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {patients.slice(0, 6).map((p) => (
-                  <tr key={p.id}>
+                  <tr
+                    key={p.id}
+                    onClick={() => navigate(`/doctor/patients/${p.id}`)}
+                    style={{ cursor: 'pointer', transition: 'background-color 0.15s ease' }}
+                    title="Click row to view patient details and CDSS report"
+                  >
                     <td><strong>{p.mrn}</strong></td>
-                    <td>{p.fullName}</td>
+                    <td><strong style={{ color: 'var(--primary)' }}>{p.fullName}</strong></td>
                     <td>{p.age} yrs / {p.sex}</td>
                     <td>{p.bmi}</td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                         <Link
-                          to="/followup"
-                          state={{ patientId: p.id }}
-                          className="btn btn-primary"
-                          style={{ padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
+                          to={`/doctor/patients/${p.id}`}
+                          className="btn btn-secondary"
+                          style={{ padding: '0.25rem 0.65rem', fontSize: '0.78rem', background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', fontWeight: 600 }}
                         >
-                          Follow-up & Adjust Meds
+                          Details & Report
                         </Link>
                         <Link
                           to="/assessment"
                           state={{ patient: p }}
-                          className="btn btn-secondary"
-                          style={{ padding: '0.25rem 0.65rem', fontSize: '0.8rem' }}
+                          className="btn btn-primary"
+                          style={{ padding: '0.25rem 0.65rem', fontSize: '0.78rem' }}
                         >
                           Assessment
                         </Link>

@@ -1,0 +1,51 @@
+package com.cdss.t2d.rules.obesity;
+
+import com.cdss.t2d.rules.facts.PatientFact;
+import com.cdss.t2d.rules.facts.LifestyleFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+import com.cdss.t2d.rules.facts.SafetyAlertFact;
+
+rule "R-AACE-10-OBESITY-PHARMACOTHERAPY-TIER1"
+when
+    $ls : LifestyleFact( obesityPharmacotherapyEligible == true )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-10-TIER1-TIRZEPATIDE",
+        "Module 10: Obesity Pharmacotherapy",
+        "Adiposity-Based Chronic Disease",
+        RecommendationType.PRIMARY,
+        "ANTI_OBESITY_TIER1",
+        "Tirzepatide (Zepbound / Mounjaro): Tier 1 Highest Efficacy (Up to 15% - 20.9% mean weight loss)",
+        1,
+        "AACE 2026 Figure 10: Tier 1 Highest Efficacy anti-obesity pharmacotherapy. Produces unprecedented weight loss, reverses metabolic syndrome, improves sleep apnea (SURMOUNT-OSA), and lowers blood pressure.",
+        "2026 AACE Consensus Statement Figure 10; SURMOUNT-1, SURMOUNT-2",
+        "BMI: " + $ls.getBmi() + " kg/m² (" + $ls.getBmiClassification() + ")"
+    ));
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-10-TIER1-SEMAGLUTIDE",
+        "Module 10: Obesity Pharmacotherapy",
+        "Adiposity-Based Chronic Disease",
+        RecommendationType.PRIMARY,
+        "ANTI_OBESITY_TIER1",
+        "Semaglutide 2.4 mg (Wegovy): Tier 1 Highest Efficacy (Up to 9.6% - 15% mean weight loss)",
+        2,
+        "AACE 2026 Figure 10: Proven 20% reduction in MACE (SELECT trial); significant functional and symptom improvement in obesity-related HFpEF (STEP-HFpEF).",
+        "2026 AACE Consensus Statement Figure 10; SELECT, STEP-1, STEP-HFpEF",
+        "BMI: " + $ls.getBmi() + " kg/m²"
+    ));
+end
+
+rule "R-AACE-10-PREGNANCY-CONTRAINDICATION"
+when
+    $p : PatientFact( isPregnant() == true )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-10-PREGNANCY-ANTI-OBESITY",
+        "HIGH",
+        "CONTRAINDICATION",
+        "All anti-obesity medications (Tirzepatide, Semaglutide, Qsymia, Contrave, Orlistat) are STRICTLY CONTRAINDICATED in pregnancy or planned pregnancy due to fetal risk.",
+        "Discontinue all weight-loss medications immediately in pregnant patients or women attempting to conceive.",
+        "2026 AACE Consensus Statement Figure 10 Footnotes; FDA Teratogenicity Warnings"
+    ));
+end

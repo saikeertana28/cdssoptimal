@@ -1,0 +1,63 @@
+package com.cdss.t2d.rules.comorbidity;
+
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+
+rule "R-AACE-06-CKD-SGLT2I-PRIMARY"
+when
+    $ckd : ComorbidityFact( type == ComorbidityType.CKD, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-CKD-SGLT2I",
+        "Module 6: Comorbidities-Centric",
+        "Chronic Kidney Disease",
+        RecommendationType.PRIMARY,
+        "SGLT2I",
+        "SGLT2 Inhibitor with proven kidney benefit (Canagliflozin 100mg QD, Empagliflozin 10mg QD, or Dapagliflozin 10mg QD)",
+        20,
+        "AACE 2026 Figure 6: SGLT2 inhibitors provide proven slowing of CKD progression, reduction in doubling of serum creatinine, and reduction in ESKD/dialysis initiation down to eGFR >=20 mL/min.",
+        "2026 AACE Consensus Statement Figure 6; CREDENCE, DAPA-CKD, EMPA-KIDNEY",
+        "Confirmed CKD" + ($ckd.getDetails() != null ? " (" + $ckd.getDetails() + ")" : "")
+    ));
+end
+
+rule "R-AACE-06-CKD-GLP1RA-PRIMARY"
+when
+    $ckd : ComorbidityFact( type == ComorbidityType.CKD, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-CKD-GLP1RA",
+        "Module 6: Comorbidities-Centric",
+        "Chronic Kidney Disease",
+        RecommendationType.PRIMARY,
+        "GLP1_RA",
+        "GLP-1 RA with proven kidney and CV benefit (Semaglutide subcutaneous 0.5-1.0mg weekly, Liraglutide, or Dulaglutide)",
+        22,
+        "AACE 2026 Figure 6: GLP-1 RA significantly reduces major kidney disease events, slows eGFR decline, reduces albuminuria, and delivers cardiovascular MACE protection in adults with T2D and CKD.",
+        "2026 AACE Consensus Statement Figure 6; FLOW Trial, LEADER, SUSTAIN-6",
+        "Confirmed CKD with Cardiovascular/Renal Progression Risk"
+    ));
+end
+
+rule "R-AACE-06-CKD-FINERENONE-PERSISTENT-ALBUMINURIA"
+when
+    $ckd : ComorbidityFact( type == ComorbidityType.CKD, state == ComorbidityState.PRESENT )
+    $k : KidneyFact( finerenoneEligible == true )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-CKD-FINERENONE",
+        "Module 6: Comorbidities-Centric",
+        "Chronic Kidney Disease (Albuminuric)",
+        RecommendationType.PRIMARY,
+        "FINERENONE",
+        "Finerenone (Non-steroidal MRA: 10mg or 20mg QD) for persistent albuminuria (UACR >=30 mg/g and eGFR >=25 mL/min)",
+        25,
+        "AACE 2026 Figure 6: In T2D patients with persistent albuminuria (UACR >=30 mg/g) despite maximally tolerated ACEi/ARB and eGFR >=25 mL/min, Finerenone provides synergistic nephroprotection and reduces cardiovascular morbidity.",
+        "2026 AACE Consensus Statement Figure 6; FIDELIO-DKD, FIGARO-DKD",
+        "Persistent Albuminuria: UACR " + $k.getUacrMgG() + " mg/g, eGFR: " + $k.getEgfr() + " mL/min"
+    ));
+end

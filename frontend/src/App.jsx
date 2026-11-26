@@ -8,6 +8,7 @@ import AssessmentWizardPage from './pages/AssessmentWizardPage.jsx';
 import CDSSRecommendationPage from './pages/CDSSRecommendationPage.jsx';
 import ClinicianReviewPage from './pages/ClinicianReviewPage.jsx';
 import FollowUpHistoryPage from './pages/FollowUpHistoryPage.jsx';
+import PatientDetailsPage from './pages/PatientDetailsPage.jsx';
 
 export default function App() {
   return (
@@ -19,6 +20,8 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/" element={<DashboardPage />} />
             <Route path="/patients" element={<PatientListPage />} />
+            <Route path="/patients/:patientId" element={<PatientDetailsPage />} />
+            <Route path="/doctor/patients/:patientId" element={<PatientDetailsPage />} />
             <Route path="/assessment" element={<AssessmentWizardPage />} />
             <Route path="/recommendation" element={<CDSSRecommendationPage />} />
             <Route path="/review" element={<ClinicianReviewPage />} />

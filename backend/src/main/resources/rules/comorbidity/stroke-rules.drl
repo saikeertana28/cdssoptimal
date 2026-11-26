@@ -1,0 +1,43 @@
+package com.cdss.t2d.rules.comorbidity;
+
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+
+rule "R-AACE-06-STROKE-GLP1RA-PRIMARY"
+when
+    $st : ComorbidityFact( type == ComorbidityType.STROKE_TIA, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-STROKE-GLP1RA",
+        "Module 6: Comorbidities-Centric",
+        "Prior Stroke / TIA",
+        RecommendationType.PRIMARY,
+        "GLP1_RA",
+        "GLP-1 RA with proven CV/Stroke benefit (Semaglutide subcutaneous, Dulaglutide, or Liraglutide)",
+        40,
+        "AACE 2026 Figure 6: GLP-1 RA is preferred for secondary neurovascular protection; demonstrated significant reduction in fatal and non-fatal ischemic stroke across CV outcomes trials.",
+        "2026 AACE Consensus Statement Figure 6; REWIND, SUSTAIN-6",
+        "Confirmed Prior Stroke / TIA"
+    ));
+end
+
+rule "R-AACE-06-STROKE-PIOGLITAZONE-CONSIDERATION"
+when
+    $st : ComorbidityFact( type == ComorbidityType.STROKE_TIA, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-STROKE-PIO",
+        "Module 6: Comorbidities-Centric",
+        "Prior Stroke / TIA",
+        RecommendationType.ALTERNATIVE,
+        "TZD",
+        "Pioglitazone (15-30mg QD) in selected patients with insulin resistance and prior ischemic stroke/TIA",
+        45,
+        "AACE 2026 Figure 6: Pioglitazone demonstrated secondary prevention of recurrent stroke and myocardial infarction in patients with insulin resistance (IRIS trial). Use with caution regarding edema, heart failure, weight gain, and bone fracture.",
+        "2026 AACE Consensus Statement Figure 6; IRIS Trial",
+        "Prior Ischemic Stroke / TIA without Heart Failure"
+    ));
+end

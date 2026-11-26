@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { SYNTHETIC_ARCHETYPES } from '../data/syntheticArchetypes.js';
+import KdigoHeatmap from '../components/KdigoHeatmap.jsx';
 
 export default function AssessmentWizardPage() {
   const location = useLocation();
@@ -8,6 +10,7 @@ export default function AssessmentWizardPage() {
 
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [selectedArchetypeId, setSelectedArchetypeId] = useState('');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -60,8 +63,30 @@ export default function AssessmentWizardPage() {
     frequency: 'QD'
   });
 
+  // Calculate Real-Time KPIs
+  const calculatedBmi =
+    formData.heightCm && formData.weightKg
+      ? (formData.weightKg / Math.pow(formData.heightCm / 100, 2)).toFixed(1)
+      : null;
+
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  // Load Synthetic Archetype
+  const handleLoadArchetype = (archetypeId) => {
+    setSelectedArchetypeId(archetypeId);
+    if (!archetypeId) return;
+
+    const archetype = SYNTHETIC_ARCHETYPES.find((a) => a.id === archetypeId);
+    if (!archetype) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      ...archetype.data,
+      patientId: null,
+      activeMedications: archetype.data.activeMedications ? [...archetype.data.activeMedications] : []
+    }));
   };
 
   const handleAddMedication = () => {
@@ -90,7 +115,7 @@ export default function AssessmentWizardPage() {
       });
 
       if (!response.ok) {
-        throw new Error('CDSS Evaluation Engine Server Error');
+        throw new Error('CDSS Evaluation Engine Server Error: ' + response.statusText);
       }
 
       const resultDTO = await response.json();
@@ -102,19 +127,184 @@ export default function AssessmentWizardPage() {
     }
   };
 
+  // Audit Missing Data & Safety Warning Flags
+  const auditWarnings = [];
+  if (formData.uacrMgG == null || formData.uacrMgG === '') {
+    auditWarnings.push({
+      type: 'warning',
+      field: 'UACR (Urine Albumin)',
+      msg: 'UACR missing. Persistent albuminuria assessment incomplete; KDIGO 2D staging cannot calculate macroalbuminuria risk.'
+    });
+  }
+  if (!formData.previousA1c) {
+    auditWarnings.push({
+      type: 'info',
+      field: 'Previous A1C',
+      msg: 'Previous A1C not documented. Cannot calculate 3-month glycemic trajectory or therapeutic inertia velocity.'
+    });
+  }
+  if (formData.sex === 'FEMALE' && formData.age >= 15 && formData.age <= 49 && formData.pregnancyStatus === 'NOT_APPLICABLE') {
+    auditWarnings.push({
+      type: 'caution',
+      field: 'Pregnancy Status',
+      msg: 'Female of childbearing potential: Verify pregnancy status before prescribing RAASi, SGLT2i, or anti-obesity agents.'
+    });
+  }
+  // Check Metformin safety cutoff
+  const hasMetformin = formData.activeMedications.some((m) => m.drugClass === 'METFORMIN');
+  if (hasMetformin && formData.egfr != null && formData.egfr < 30) {
+    auditWarnings.push({
+      type: 'danger',
+      field: 'Metformin Renal Safety',
+      msg: 'CRITICAL GUARDRAIL: Active Metformin in patient with eGFR < 30 mL/min/1.73m² (High risk of fatal lactic acidosis).'
+    });
+  }
+  // Check Incretin Duplication
+  const hasDpp4 = formData.activeMedications.some((m) => m.drugClass === 'DPP4I');
+  const hasGlp1 = formData.activeMedications.some((m) => m.drugClass === 'GLP1_RA' || m.drugClass === 'GIP_GLP1_RA');
+  if (hasDpp4 && hasGlp1) {
+    auditWarnings.push({
+      type: 'danger',
+      field: 'Incretin Duplication',
+      msg: 'INCRETIN DUPLICATION GUARDRAIL: Simultaneous DPP-4i and GLP-1 RA prescribed without additive benefit.'
+    });
+  }
+
   return (
     <div>
-      <div className="card-title">
-        <div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)' }}>
-            Clinical Assessment & CDSS Pathway Evaluation
-          </h2>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Step-by-step patient clinical evaluation following AACE 2026 Consensus Guidelines
-          </p>
+      {/* Top Banner Header & Archetype Selector */}
+      <div className="card" style={{ background: 'linear-gradient(135deg, #0f766e 0%, #0369a1 100%)', color: '#ffffff', marginBottom: '1.25rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <div className="brand-badge" style={{ background: '#ccfbf1', color: '#0f766e' }}>
+              Dashboard A: Patient Overview & Structured Intake
+            </div>
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: '700', marginTop: '0.4rem' }}>
+              Clinical Intake & CDSS Assessment Wizard
+            </h1>
+            <p style={{ opacity: 0.9, fontSize: '0.88rem' }}>
+              Evidence-based structured variable collection mapped to 2026 AACE Consensus Algorithm Modules 1–11
+            </p>
+          </div>
+
+          {/* Quick-Load 18 Archetypes */}
+          <div style={{ background: 'rgba(255,255,255,0.15)', padding: '0.85rem 1rem', borderRadius: 'var(--radius-sm)', backdropFilter: 'blur(4px)', minWidth: '320px' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '0.35rem', color: '#fef08a' }}>
+              ⚡ Quick-Load Clinical Archetype (18 Cases):
+            </div>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <select
+                className="form-select"
+                style={{ fontSize: '0.82rem', padding: '0.4rem 0.6rem', background: '#ffffff', color: '#0f172a' }}
+                value={selectedArchetypeId}
+                onChange={(e) => handleLoadArchetype(e.target.value)}
+              >
+                <option value="">-- Choose Synthetic Case (CASE-01 to CASE-18) --</option>
+                {SYNTHETIC_ARCHETYPES.map((arch) => (
+                  <option key={arch.id} value={arch.id}>
+                    {arch.name}
+                  </option>
+                ))}
+              </select>
+              {selectedArchetypeId && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ background: '#fef08a', color: '#713f12', border: 'none', fontWeight: 700, fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                  onClick={handleSubmitEvaluation}
+                  disabled={submitting}
+                  title="Directly evaluate this archetype"
+                >
+                  {submitting ? '...' : 'Direct Run ⚡'}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-        <span className="badge badge-teal">Step {step} of 4</span>
       </div>
+
+      {/* Real-Time Clinical KPI Summary Strip */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
+        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            Calculated BMI
+          </div>
+          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--primary)', marginTop: '0.2rem' }}>
+            {calculatedBmi ? `${calculatedBmi} kg/m²` : '--'}
+          </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            {calculatedBmi >= 30 ? 'Obesity Stage' : calculatedBmi >= 25 ? 'Overweight' : 'Normal Weight'}
+          </div>
+        </div>
+
+        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            Current A1C
+          </div>
+          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: formData.currentA1c > 9.0 ? '#b91c1c' : formData.currentA1c > 7.0 ? '#c2410c' : '#15803d', marginTop: '0.2rem' }}>
+            {formData.currentA1c ? `${formData.currentA1c}%` : '--'}
+          </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            Target: &le;6.5% standard
+          </div>
+        </div>
+
+        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            eGFR / Renal
+          </div>
+          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: formData.egfr < 30 ? '#b91c1c' : formData.egfr < 60 ? '#c2410c' : '#15803d', marginTop: '0.2rem' }}>
+            {formData.egfr ? `${formData.egfr} mL/min` : '--'}
+          </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            {formData.egfr < 30 ? 'Stage G4/G5 (Severe)' : formData.egfr < 60 ? 'Stage G3 (Moderate)' : 'Stage G1/G2'}
+          </div>
+        </div>
+
+        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            Blood Pressure
+          </div>
+          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: (formData.systolicBp >= 140 || formData.diastolicBp >= 90) ? '#b91c1c' : '#15803d', marginTop: '0.2rem' }}>
+            {formData.systolicBp && formData.diastolicBp ? `${formData.systolicBp}/${formData.diastolicBp}` : '--'}
+          </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            Goal: &lt;130/80 mmHg
+          </div>
+        </div>
+
+        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+            Active Comorbidities
+          </div>
+          <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+            {formData.hasHeartFailure && <span className="badge badge-red" style={{ fontSize: '0.65rem' }}>HF</span>}
+            {formData.hasCkd && <span className="badge badge-amber" style={{ fontSize: '0.65rem' }}>CKD</span>}
+            {formData.hasAscvdOrHighRisk && <span className="badge badge-blue" style={{ fontSize: '0.65rem' }}>ASCVD</span>}
+            {formData.hasStrokeOrTia && <span className="badge badge-teal" style={{ fontSize: '0.65rem' }}>Stroke</span>}
+            {formData.hasMasldOrMash && <span className="badge badge-teal" style={{ fontSize: '0.65rem' }}>MASLD</span>}
+            {!formData.hasHeartFailure && !formData.hasCkd && !formData.hasAscvdOrHighRisk && !formData.hasStrokeOrTia && !formData.hasMasldOrMash && (
+              <span className="badge badge-green" style={{ fontSize: '0.65rem' }}>None</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Missing Data & Clinical Safety Audit Alert Box */}
+      {auditWarnings.length > 0 && (
+        <div style={{ marginBottom: '1.25rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '0.85rem 1.25rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: '#92400e', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+            <span>⚠️ Clinical Intake Data Audit & Guardrail Warnings ({auditWarnings.length})</span>
+          </div>
+          <ul style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.8rem', color: '#78350f', lineHeight: '1.5' }}>
+            {auditWarnings.map((w, i) => (
+              <li key={i}>
+                <strong>{w.field}:</strong> {w.msg}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Step Wizard Bar */}
       <div className="step-nav">
@@ -122,7 +312,7 @@ export default function AssessmentWizardPage() {
           1. Patient & Lifestyle Foundation
         </div>
         <div className={`step-item ${step === 2 ? 'active' : ''}`} onClick={() => setStep(2)}>
-          2. Glycemic & Clinical Metrics
+          2. Glycemic, Renal & Biomarkers
         </div>
         <div className={`step-item ${step === 3 ? 'active' : ''}`} onClick={() => setStep(3)}>
           3. Comorbidity Screening
@@ -204,6 +394,20 @@ export default function AssessmentWizardPage() {
             </div>
 
             <div className="form-group">
+              <label className="form-label">Pregnancy Status</label>
+              <select
+                className="form-select"
+                value={formData.pregnancyStatus}
+                onChange={(e) => handleChange('pregnancyStatus', e.target.value)}
+              >
+                <option value="NOT_APPLICABLE">Not Applicable (Male / Post-Menopausal)</option>
+                <option value="NOT_PREGNANT">Confirmed Non-Pregnant (Using Contraception)</option>
+                <option value="PREGNANT">Active Pregnancy (Transition to Insulin)</option>
+                <option value="PLANNING_PREGNANCY">Actively Planning Pregnancy</option>
+              </select>
+            </div>
+
+            <div className="form-group">
               <label className="form-label">Cost / Medication Access Barrier</label>
               <select
                 className="form-select"
@@ -235,10 +439,10 @@ export default function AssessmentWizardPage() {
         </div>
       )}
 
-      {/* STEP 2: GLYCEMIC & CLINICAL METRICS */}
+      {/* STEP 2: GLYCEMIC, RENAL & BIOMARKERS */}
       {step === 2 && (
         <div className="card">
-          <h3 className="card-title">2. Glycemic & Renal Clinical Metrics</h3>
+          <h3 className="card-title">2. Glycemic, Renal & Cardiovascular Biomarkers</h3>
 
           <div className="form-grid">
             <div className="form-group">
@@ -301,8 +505,49 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
+                placeholder="e.g. 45"
                 value={formData.uacrMgG || ''}
                 onChange={(e) => handleChange('uacrMgG', parseFloat(e.target.value) || null)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Systolic Blood Pressure (mmHg)</label>
+              <input
+                type="number"
+                className="form-input"
+                value={formData.systolicBp || ''}
+                onChange={(e) => handleChange('systolicBp', parseInt(e.target.value) || null)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Diastolic Blood Pressure (mmHg)</label>
+              <input
+                type="number"
+                className="form-input"
+                value={formData.diastolicBp || ''}
+                onChange={(e) => handleChange('diastolicBp', parseInt(e.target.value) || null)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">LDL-C (mg/dL)</label>
+              <input
+                type="number"
+                className="form-input"
+                value={formData.ldlMgDl || ''}
+                onChange={(e) => handleChange('ldlMgDl', parseFloat(e.target.value) || null)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Triglycerides (mg/dL)</label>
+              <input
+                type="number"
+                className="form-input"
+                value={formData.triglyceridesMgDl || ''}
+                onChange={(e) => handleChange('triglyceridesMgDl', parseFloat(e.target.value) || null)}
               />
             </div>
 
@@ -333,6 +578,9 @@ export default function AssessmentWizardPage() {
               </select>
             </div>
           </div>
+
+          {/* Embedded KDIGO 2D CKD Risk Heatmap Grid */}
+          <KdigoHeatmap egfr={formData.egfr} uacr={formData.uacrMgG} />
 
           <div style={{ marginTop: '1.25rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <label className="checkbox-group">
@@ -376,7 +624,7 @@ export default function AssessmentWizardPage() {
         <div className="card">
           <h3 className="card-title">3. Major Comorbidities & Complication Screening</h3>
           <div className="alert-box alert-info">
-            <strong>AACE 2026 Decision Rule:</strong> Screen for all active conditions. If multiple major comorbidities exist, CDSS evaluates the dominant comorbidity using the clinical priority hierarchy: 
+            <strong>AACE 2026 Decision Rule:</strong> Screen for all active conditions. If multiple major comorbidities exist, CDSS evaluates the dominant comorbidity using the clinical priority hierarchy:
             <br />
             <strong>Heart Failure (HF) &gt; CKD &gt; ASCVD / High Risk &gt; Stroke / TIA &gt; MASLD / MASH</strong>
           </div>

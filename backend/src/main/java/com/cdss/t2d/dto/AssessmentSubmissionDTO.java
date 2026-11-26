@@ -7,6 +7,7 @@ public class AssessmentSubmissionDTO {
 
     // Patient Demographics
     private Long patientId;
+    private String doctorId;
     private String mrn;
     private String fullName;
     private Integer age;
@@ -23,6 +24,7 @@ public class AssessmentSubmissionDTO {
     private Double previousA1c;
     private Double bloodGlucoseMgDl;
     private Double egfr;
+    private Double serumCreatinineMgDl;
     private Double uacrMgG;
     private Integer systolicBp;
     private Integer diastolicBp;
@@ -79,6 +81,9 @@ public class AssessmentSubmissionDTO {
     public Long getPatientId() { return patientId; }
     public void setPatientId(Long patientId) { this.patientId = patientId; }
 
+    public String getDoctorId() { return doctorId; }
+    public void setDoctorId(String doctorId) { this.doctorId = doctorId; }
+
     public String getMrn() { return mrn; }
     public void setMrn(String mrn) { this.mrn = mrn; }
 
@@ -126,6 +131,9 @@ public class AssessmentSubmissionDTO {
 
     public Double getEgfr() { return egfr; }
     public void setEgfr(Double egfr) { this.egfr = egfr; }
+
+    public Double getSerumCreatinineMgDl() { return serumCreatinineMgDl; }
+    public void setSerumCreatinineMgDl(Double serumCreatinineMgDl) { this.serumCreatinineMgDl = serumCreatinineMgDl; }
 
     public Double getUacrMgG() { return uacrMgG; }
     public void setUacrMgG(Double uacrMgG) { this.uacrMgG = uacrMgG; }

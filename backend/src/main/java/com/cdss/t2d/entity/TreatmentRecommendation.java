@@ -26,10 +26,24 @@ public class TreatmentRecommendation {
     @Column(columnDefinition = "TEXT")
     private String alternativeOptions;
 
+    @Column(columnDefinition = "TEXT")
+    private String conditionalOptions;
+
     private Boolean earlyCombinationRecommended = false;
+
+    private Integer reassessmentIntervalWeeks = 12;
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String explanationRationale;
+
+    @Column(columnDefinition = "TEXT")
+    private String executedRuleIds;
+
+    @Column(columnDefinition = "TEXT")
+    private String overlappingBenefits;
+
+    @Column(columnDefinition = "TEXT")
+    private String clinicalConflicts;
 
     private LocalDateTime createdAt;
 
@@ -59,11 +73,26 @@ public class TreatmentRecommendation {
     public String getAlternativeOptions() { return alternativeOptions; }
     public void setAlternativeOptions(String alternativeOptions) { this.alternativeOptions = alternativeOptions; }
 
+    public String getConditionalOptions() { return conditionalOptions; }
+    public void setConditionalOptions(String conditionalOptions) { this.conditionalOptions = conditionalOptions; }
+
     public Boolean getEarlyCombinationRecommended() { return earlyCombinationRecommended; }
     public void setEarlyCombinationRecommended(Boolean earlyCombinationRecommended) { this.earlyCombinationRecommended = earlyCombinationRecommended; }
 
+    public Integer getReassessmentIntervalWeeks() { return reassessmentIntervalWeeks; }
+    public void setReassessmentIntervalWeeks(Integer reassessmentIntervalWeeks) { this.reassessmentIntervalWeeks = reassessmentIntervalWeeks; }
+
     public String getExplanationRationale() { return explanationRationale; }
     public void setExplanationRationale(String explanationRationale) { this.explanationRationale = explanationRationale; }
+
+    public String getExecutedRuleIds() { return executedRuleIds; }
+    public void setExecutedRuleIds(String executedRuleIds) { this.executedRuleIds = executedRuleIds; }
+
+    public String getOverlappingBenefits() { return overlappingBenefits; }
+    public void setOverlappingBenefits(String overlappingBenefits) { this.overlappingBenefits = overlappingBenefits; }
+
+    public String getClinicalConflicts() { return clinicalConflicts; }
+    public void setClinicalConflicts(String clinicalConflicts) { this.clinicalConflicts = clinicalConflicts; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

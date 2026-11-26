@@ -1,0 +1,120 @@
+package com.cdss.t2d.rules.medication;
+
+import com.cdss.t2d.rules.facts.PatientFact;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.GlycemicFact;
+import com.cdss.t2d.rules.facts.MedicationFact;
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.SafetyAlertFact;
+
+rule "R-SAFE-01-METFORMIN-EGFR-LT-30"
+when
+    $k : KidneyFact( egfr != null, egfr < 30.0 )
+    ( MedicationFact( isClass("METFORMIN") == true, active == true ) or
+      ClinicalRecommendationFact( drugClass == "METFORMIN" ) )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-01-MET-RENAL-LT30",
+        "HIGH",
+        "RENAL_SAFETY",
+        "Metformin is strictly CONTRAINDICATED in severe renal impairment (eGFR < 30 mL/min/1.73m²) due to high risk of lactic acidosis.",
+        "Discontinue or avoid Metformin initiation. Select alternative renal-safe glycemic lowering agents.",
+        "2026 AACE Consensus Statement Figure 9; FDA Black Box Warning"
+    ));
+end
+
+rule "R-SAFE-02-METFORMIN-EGFR-30-44"
+when
+    $k : KidneyFact( egfr != null, egfr >= 30.0, egfr < 45.0 )
+    ( MedicationFact( isClass("METFORMIN") == true, active == true ) or
+      ClinicalRecommendationFact( drugClass == "METFORMIN" ) )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-02-MET-RENAL-30-44",
+        "MEDIUM",
+        "RENAL_SAFETY",
+        "eGFR is 30-44 mL/min/1.73m². Metformin maximum recommended dose is 1000 mg/day with frequent renal monitoring.",
+        "Reduce Metformin dose to maximum 500 mg twice daily and reassess eGFR every 3 months.",
+        "2026 AACE Consensus Statement Figure 9 Biguanides Profile"
+    ));
+end
+
+rule "R-SAFE-03-INCRETIN-DUPLICATION-BLOCKER"
+when
+    MedicationFact( isClass("DPP4I") == true, active == true )
+    ( MedicationFact( isGlp1Family() == true, active == true ) or
+      ClinicalRecommendationFact( drugClass == "GLP1_RA" || drugClass == "GIP_GLP1_RA" || drugClass == "COMBINATION_GLP1_SGLT2" ) )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-03-INCRETIN-DUPLICATION",
+        "HIGH",
+        "DRUG_INTERACTION",
+        "INCRETIN DUPLICATION ALERT: Patient is currently receiving a DPP-4 inhibitor. AACE guidelines explicitly forbid co-administering DPP-4 inhibitors with GLP-1 RA or GIP/GLP-1 RA.",
+        "Discontinue the DPP-4 inhibitor prior to initiating GLP-1 RA or GIP/GLP-1 RA therapy.",
+        "2026 AACE Consensus Statement Figure 7 Footnote & Figure 9 Incretin Profile"
+    ));
+end
+
+rule "R-SAFE-04-HF-TZD-ACTIVE"
+when
+    ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT )
+    MedicationFact( isClass("TZD") == true, active == true )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-04-HF-ACTIVE-TZD",
+        "HIGH",
+        "CONTRAINDICATION",
+        "Active Thiazolidinedione (Pioglitazone/Rosiglitazone) therapy detected in confirmed Heart Failure. TZDs cause plasma fluid retention and exacerbate cardiac decompensation.",
+        "Discontinue TZD promptly. Transition to SGLT2 inhibitor (Dapagliflozin/Empagliflozin).",
+        "2026 AACE Consensus Statement Figure 6 & Figure 9 TZD Profile; FDA Boxed Warning"
+    ));
+end
+
+rule "R-SAFE-05-HF-SAXAGLIPTIN-ACTIVE"
+when
+    ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT )
+    MedicationFact( isClass("SAXAGLIPTIN") == true, active == true )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-05-HF-ACTIVE-SAXAGLIPTIN",
+        "HIGH",
+        "CONTRAINDICATION",
+        "Saxagliptin is associated with increased heart failure hospitalization risk in patients with established HF.",
+        "Discontinue Saxagliptin and switch to an SGLT2 inhibitor.",
+        "2026 AACE Consensus Statement Figure 6 Footnote; SAVOR-TIMI 53"
+    ));
+end
+
+rule "R-SAFE-06-HYPOGLYCEMIA-SU-INSULIN"
+when
+    $g : GlycemicFact( hasSevereHypoglycemiaRisk() == true )
+    ( MedicationFact( isClass("SULFONYLUREA") == true, active == true ) or
+      MedicationFact( isClass("INSULIN") == true, active == true ) )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-06-HYPO-SU-INSULIN",
+        "HIGH",
+        "HYPOGLYCEMIA",
+        "High risk of recurrent severe hypoglycemia due to active Sulfonylurea or Insulin therapy combined with hypoglycemia history/unawareness.",
+        "De-escalate or taper Sulfonylurea/Insulin. Prioritize agents with low intrinsic hypoglycemia risk (GLP-1 RA, SGLT2i, DPP-4i).",
+        "2026 AACE Consensus Statement Figure 7 Scenario A & Figure 9"
+    ));
+end
+
+rule "R-SAFE-07-FINERENONE-RENAL-THRESHOLD"
+when
+    $k : KidneyFact( egfr != null, egfr < 25.0 )
+    ClinicalRecommendationFact( drugClass == "FINERENONE" )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-07-FINERENONE-THRESHOLD",
+        "HIGH",
+        "RENAL_SAFETY",
+        "Finerenone initiation requires eGFR >= 25 mL/min/1.73m2 and serum potassium <= 4.8 mEq/L.",
+        "Hold Finerenone until eGFR >= 25 mL/min/1.73m2 and monitor serum potassium.",
+        "2026 AACE Consensus Statement Figure 6 Footnote; FIDELIO-DKD"
+    ));
+end

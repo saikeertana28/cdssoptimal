@@ -1,0 +1,122 @@
+package com.cdss.t2d.rules.vaccination;
+
+import com.cdss.t2d.rules.facts.PatientFact;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.LifestyleFact;
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+
+rule "R-AACE-11-INFLUENZA-ANNUAL"
+when
+    $p : PatientFact( )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-11-FLU-ANNUAL",
+        "Module 11: Vaccine Recommendations",
+        "Immunization Protection",
+        RecommendationType.PRIMARY,
+        "VACCINE_INFLUENZA",
+        "Seasonal Influenza Vaccine: 1 dose annually (standard or high-dose if age >=65)",
+        1,
+        "AACE 2026 Figure 11: Adults with diabetes have 3-6 fold higher influenza hospitalization and mortality rates. Annual vaccination is mandatory.",
+        "2026 AACE Consensus Statement Figure 11; CDC ACIP Guidelines",
+        "Adult with Type 2 Diabetes"
+    ));
+end
+
+rule "R-AACE-11-COVID19-UPDATED"
+when
+    $p : PatientFact( )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-11-COVID-UPDATED",
+        "Module 11: Vaccine Recommendations",
+        "Immunization Protection",
+        RecommendationType.PRIMARY,
+        "VACCINE_COVID19",
+        "COVID-19 Updated Vaccine: Current seasonal booster dose",
+        2,
+        "AACE 2026 Figure 11: Diabetes triples the risk of severe COVID-19 hospitalization, ICU admission, and post-acute complications.",
+        "2026 AACE Consensus Statement Figure 11",
+        "Adult with Type 2 Diabetes"
+    ));
+end
+
+rule "R-AACE-11-PNEUMOCOCCAL-ALL-ADULTS"
+when
+    $p : PatientFact( )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-11-PNEUMOCOCCAL",
+        "Module 11: Vaccine Recommendations",
+        "Immunization Protection",
+        RecommendationType.PRIMARY,
+        "VACCINE_PNEUMOCOCCAL",
+        "Pneumococcal Conjugate Vaccine: 1 dose of PCV20 OR PCV21 (or PCV15 followed by PPSV23)",
+        3,
+        "AACE 2026 Figure 11: Recommended for all adults with diabetes mellitus aged 19 and older due to high risk of invasive pneumococcal bacteremia and pneumonia.",
+        "2026 AACE Consensus Statement Figure 11",
+        "All adults with diabetes age >=19"
+    ));
+end
+
+rule "R-AACE-11-HEPATITIS-B-ROUTINE"
+when
+    $p : PatientFact( age != null && age <= 59 )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-11-HEPB-ROUTINE",
+        "Module 11: Vaccine Recommendations",
+        "Immunization Protection",
+        RecommendationType.PRIMARY,
+        "VACCINE_HEPB",
+        "Hepatitis B 2-, 3-, or 4-dose series for all adults aged 19 through 59 years",
+        4,
+        "AACE 2026 Figure 11: Routine Hepatitis B vaccination due to heightened risk of bloodborne HBV transmission during capillary blood glucose monitoring.",
+        "2026 AACE Consensus Statement Figure 11; ACIP",
+        "Age " + $p.getAge() + " years (<=59)"
+    ));
+end
+
+rule "R-AACE-11-SHINGRIX-AGE-50"
+when
+    $p : PatientFact( age != null && age >= 50 )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-11-SHINGRIX-HERPES-ZOSTER",
+        "Module 11: Vaccine Recommendations",
+        "Immunization Protection",
+        RecommendationType.PRIMARY,
+        "VACCINE_SHINGRIX",
+        "Recombinant Zoster Vaccine (Shingrix): 2-dose series (2-6 months apart) for age >=50",
+        5,
+        "AACE 2026 Figure 11: Adults with diabetes have a 40-70% increased risk of herpes zoster and debilitating postherpetic neuralgia.",
+        "2026 AACE Consensus Statement Figure 11",
+        "Age " + $p.getAge() + " years (>=50)"
+    ));
+end
+
+rule "R-AACE-11-RSV-HIGH-RISK"
+when
+    $p : PatientFact( age != null && (age >= 60 || age >= 50) )
+    ( ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT ) or
+      ComorbidityFact( type == ComorbidityType.CKD, state == ComorbidityState.PRESENT ) or
+      ComorbidityFact( type == ComorbidityType.ASCVD, state == ComorbidityState.PRESENT ) or
+      LifestyleFact( bmi != null && bmi >= 40.0 ) )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-11-RSV-INDICATED",
+        "Module 11: Vaccine Recommendations",
+        "Immunization Protection",
+        RecommendationType.PRIMARY,
+        "VACCINE_RSV",
+        "Respiratory Syncytial Virus (RSV) Vaccine: 1 dose (Arexvy, Abrysvo, or mRESVIA)",
+        6,
+        "AACE 2026 Figure 11 Footnote c: Strongly recommended for adults aged >=60, and indicated for adults aged 50-59 with diabetes complicated by heart failure, CKD, cardiovascular disease, or severe obesity.",
+        "2026 AACE Consensus Statement Figure 11 Footnote c",
+        "Age >=50 with Comorbid Cardiorenal or Severe Obesity"
+    ));
+end

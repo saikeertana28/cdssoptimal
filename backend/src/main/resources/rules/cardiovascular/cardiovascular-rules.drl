@@ -1,0 +1,122 @@
+package com.cdss.t2d.rules.cardiovascular;
+
+import com.cdss.t2d.rules.facts.PatientFact;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.CardiovascularFact;
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+import com.cdss.t2d.rules.facts.SafetyAlertFact;
+
+rule "R-AACE-04-DYSLIPIDEMIA-EXTREME-RISK"
+when
+    ( ComorbidityFact( type == ComorbidityType.ASCVD, state == ComorbidityState.PRESENT ) or
+      ComorbidityFact( type == ComorbidityType.STROKE_TIA, state == ComorbidityState.PRESENT ) )
+    $cv : CardiovascularFact( )
+then
+    $cv.setLipidRiskCategory("VERY_HIGH_OR_EXTREME_RISK");
+    $cv.setLdlGoal("<55 mg/dL (<1.4 mmol/L) with >=50% reduction");
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-04-STATIN-HIGH-INTENSITY",
+        "Module 4: ASCVD Risk - Dyslipidemia",
+        "Established ASCVD / Prior Stroke Dyslipidemia",
+        RecommendationType.PRIMARY,
+        "STATIN_HIGH",
+        "High-Intensity Statin Therapy: Atorvastatin 40-80mg QD OR Rosuvastatin 20-40mg QD (Goal LDL-C <55 mg/dL)",
+        10,
+        "AACE 2026 Figure 4 & Table 2: Established ASCVD or prior stroke places patients in Extreme/Very High Risk. Mandates high-intensity statin to achieve LDL-C <55 mg/dL with >=50% reduction from baseline.",
+        "2026 AACE Consensus Statement Figure 4 & Table 2",
+        "Established ASCVD / Stroke (LDL-C Goal <55 mg/dL)"
+    ));
+end
+
+rule "R-AACE-04-EZETIMIBE-ADDON"
+when
+    $cv : CardiovascularFact( ldlMgDl != null, ldlMgDl > 55.0, lipidRiskCategory == "VERY_HIGH_OR_EXTREME_RISK" )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-04-EZETIMIBE-ADDON",
+        "Module 4: ASCVD Risk - Dyslipidemia",
+        "Dyslipidemia Intensification",
+        RecommendationType.PRIMARY,
+        "EZETIMIBE",
+        "Add Ezetimibe 10mg QD to maximally tolerated statin therapy",
+        12,
+        "AACE 2026 Figure 4 Footnote f: If LDL-C remains above individualized goal (>55 mg/dL) on maximally tolerated statin, add Ezetimibe 10 mg QD.",
+        "2026 AACE Consensus Statement Figure 4 Footnote f; IMPROVE-IT Trial",
+        "Current LDL-C: " + $cv.getLdlMgDl() + " mg/dL (Goal <55 mg/dL)"
+    ));
+end
+
+rule "R-AACE-04-TRIGLYCERIDES-IPE"
+when
+    $cv : CardiovascularFact( isElevatedTriglycerides() == true )
+    ( ComorbidityFact( type == ComorbidityType.ASCVD, state == ComorbidityState.PRESENT ) or
+      ComorbidityFact( type == ComorbidityType.STROKE_TIA, state == ComorbidityState.PRESENT ) )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-04-IPE-TRIGLYCERIDES",
+        "Module 4: ASCVD Risk - Dyslipidemia",
+        "Atherogenic Dyslipidemia / Hypertriglyceridemia",
+        RecommendationType.PRIMARY,
+        "ICOSAPENT_ETHYL",
+        "Add Icosapent Ethyl (IPE) 2g BID (4g/day) with meals",
+        15,
+        "AACE 2026 Table 2 & Footnote k: In patients with established ASCVD or multiple risk factors on maximally tolerated statin with controlled LDL-C and persistent fasting TG 150-499 mg/dL, add IPE 2g BID to reduce cardiovascular death and ischemic events.",
+        "2026 AACE Consensus Statement Table 2; REDUCE-IT Trial",
+        "Fasting Triglycerides: " + $cv.getTriglyceridesMgDl() + " mg/dL + Established ASCVD/Stroke"
+    ));
+end
+
+rule "R-AACE-05-HYPERTENSION-ALBUMINURIA-ACEI-ARB"
+when
+    $k  : KidneyFact( persistentAlbuminuria == true )
+    $cv : CardiovascularFact( systolicBp != null, systolicBp >= 130 || (diastolicBp != null && diastolicBp >= 80) )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-05-HTN-ARB-ACEI",
+        "Module 5: ASCVD Risk - Hypertension",
+        "Hypertension with Albuminuria",
+        RecommendationType.PRIMARY,
+        "ACEI_OR_ARB",
+        "First-Line Antihypertensive: Angiotensin Receptor Blocker (ARB) or ACE Inhibitor (titrated to maximal tolerated dose)",
+        20,
+        "AACE 2026 Figure 5: In adults with T2D, hypertension, and micro/macroalbuminuria (UACR >=30 mg/g), an ARB or ACE inhibitor is mandatory first-line therapy due to demonstrated preservation of renal function and delay in CKD progression.",
+        "2026 AACE Consensus Statement Figure 5; RENAAL, IDNT",
+        "Hypertension with Albuminuria (UACR: " + $k.getUacrMgG() + " mg/g, BP: " + $cv.getSystolicBp() + "/" + $cv.getDiastolicBp() + " mmHg)"
+    ));
+end
+
+rule "R-AACE-05-HYPERTENSION-STAGE2-DUAL"
+when
+    $cv : CardiovascularFact( isStage2Hypertension() == true )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-05-HTN-STAGE2-DUAL",
+        "Module 5: ASCVD Risk - Hypertension",
+        "Stage 2 Marked Hypertension",
+        RecommendationType.PRIMARY,
+        "HTN_DUAL_THERAPY",
+        "Initial Dual Antihypertensive Combination: ARB (or ACEi) PLUS Dihydropyridine CCB (Amlodipine 5-10mg) OR Thiazide-like Diuretic (Chlorthalidone 12.5-25mg)",
+        22,
+        "AACE 2026 Figure 5: When baseline SBP >=150 or DBP >=100 mmHg, initiate two first-line antihypertensive agents of different pharmacological classes promptly.",
+        "2026 AACE Consensus Statement Figure 5",
+        "Stage 2 BP: " + $cv.getSystolicBp() + "/" + $cv.getDiastolicBp() + " mmHg"
+    ));
+end
+
+rule "R-SAFE-05-AVOID-DUAL-RAAS"
+when
+    $cv : CardiovascularFact( )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-05-NO-DUAL-RAAS",
+        "HIGH",
+        "DRUG_INTERACTION",
+        "ACE inhibitors and ARBs must NEVER be used concomitantly due to increased risk of hyperkalemia, acute kidney injury, and syncope without cardiovascular benefit.",
+        "Use single RAAS inhibitor (prefer ARB). Do not combine ACEi + ARB or direct renin inhibitors.",
+        "2026 AACE Consensus Statement Figure 5 Footnotes; ONTARGET Trial"
+    ));
+end

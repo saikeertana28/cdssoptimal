@@ -5,16 +5,39 @@ export default function PatientListPage() {
   const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  const [currentDoctor, setCurrentDoctor] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('/api/patients')
-      .then((res) => (res.ok ? res.json() : []))
+    let docId = 'DOC-101';
+    const doc = localStorage.getItem('doctorUser');
+    if (doc) {
+      try {
+        const parsed = JSON.parse(doc);
+        setCurrentDoctor(parsed);
+        if (parsed.doctorId) {
+          docId = parsed.doctorId;
+        }
+      } catch (e) {}
+    }
+
+    fetch('/api/doctor/patients', {
+      headers: { 'X-Doctor-Id': docId, 'Accept': 'application/json' }
+    })
+      .then((res) => (res.ok ? res.json() : fetch('/api/patients').then((r) => r.json())))
       .then((data) => {
-        setPatients(data);
+        setPatients(Array.isArray(data) ? data : []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        fetch('/api/patients')
+          .then((r) => (r.ok ? r.json() : []))
+          .then((data) => {
+            setPatients(Array.isArray(data) ? data : []);
+            setLoading(false);
+          })
+          .catch(() => setLoading(false));
+      });
   }, []);
 
   const filteredPatients = patients.filter(
@@ -27,8 +50,12 @@ export default function PatientListPage() {
     <div>
       <div className="card-title" style={{ marginBottom: '1.25rem' }}>
         <div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)' }}>Patient Directory</h2>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Registered Type 2 Diabetes Patient Profiles</p>
+          <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)' }}>
+            Patient Directory {currentDoctor ? `(Assigned to ${currentDoctor.fullName})` : ''}
+          </h2>
+          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            Select any patient to review their complete clinical profile and saved 16-section CDSS report
+          </p>
         </div>
         <Link to="/assessment" className="btn btn-primary">
           + Add New Patient Profile
@@ -72,9 +99,14 @@ export default function PatientListPage() {
               </thead>
               <tbody>
                 {filteredPatients.map((patient) => (
-                  <tr key={patient.id}>
+                  <tr
+                    key={patient.id}
+                    onClick={() => navigate(`/doctor/patients/${patient.id}`)}
+                    style={{ cursor: 'pointer', transition: 'background-color 0.15s ease' }}
+                    title="Click row to view full details and saved CDSS report"
+                  >
                     <td><strong>{patient.mrn}</strong></td>
-                    <td><strong>{patient.fullName}</strong></td>
+                    <td><strong style={{ color: 'var(--primary)' }}>{patient.fullName}</strong></td>
                     <td>{patient.age} yrs</td>
                     <td>{patient.sex}</td>
                     <td>{patient.bmi} kg/m²</td>
@@ -85,14 +117,30 @@ export default function PatientListPage() {
                         <span className="badge badge-teal">Standard Access</span>
                       )}
                     </td>
-                    <td>
-                      <button
-                        onClick={() => navigate('/assessment', { state: { patient } })}
-                        className="btn btn-primary"
-                        style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}
-                      >
-                        Launch Assessment
-                      </button>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <Link
+                          to={`/doctor/patients/${patient.id}`}
+                          className="btn btn-secondary"
+                          style={{
+                            padding: '0.3rem 0.75rem',
+                            fontSize: '0.82rem',
+                            background: '#e0f2fe',
+                            color: '#0369a1',
+                            border: '1px solid #bae6fd',
+                            fontWeight: 600
+                          }}
+                        >
+                          View Details & Report
+                        </Link>
+                        <button
+                          onClick={() => navigate('/assessment', { state: { patient } })}
+                          className="btn btn-primary"
+                          style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}
+                        >
+                          Launch Assessment
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

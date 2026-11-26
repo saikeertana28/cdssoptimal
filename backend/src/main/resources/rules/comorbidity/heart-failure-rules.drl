@@ -1,0 +1,75 @@
+package com.cdss.t2d.rules.comorbidity;
+
+import com.cdss.t2d.rules.facts.ComorbidityFact;
+import com.cdss.t2d.rules.facts.ComorbidityType;
+import com.cdss.t2d.rules.facts.ComorbidityState;
+import com.cdss.t2d.rules.facts.LifestyleFact;
+import com.cdss.t2d.rules.facts.KidneyFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact;
+import com.cdss.t2d.rules.facts.ClinicalRecommendationFact.RecommendationType;
+import com.cdss.t2d.rules.facts.SafetyAlertFact;
+
+rule "R-AACE-06-HF-SGLT2I-PRIMARY"
+when
+    $hf : ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-HF-SGLT2I",
+        "Module 6: Comorbidities-Centric",
+        "Heart Failure",
+        RecommendationType.PRIMARY,
+        "SGLT2I",
+        "SGLT2 Inhibitor with proven HF benefit (Dapagliflozin 10mg QD or Empagliflozin 10mg QD)",
+        10,
+        "AACE 2026 Figure 6 prioritizes SGLT2 inhibitors as preferred first-line therapy for Heart Failure independent of baseline A1C or background metformin. SGLT2i reduces cardiovascular death and heart failure hospitalizations across the ejection fraction spectrum (HFrEF and HFpEF).",
+        "2026 AACE Consensus Statement Figure 6; DAPA-HF, DELIVER, EMPEROR-Reduced, EMPEROR-Preserved",
+        "Confirmed Heart Failure" + ($hf.getSeverityOrSubtype() != null ? " (" + $hf.getSeverityOrSubtype() + ")" : "")
+    ));
+end
+
+rule "R-AACE-06-HF-GLP1RA-ALTERNATIVE"
+when
+    $hf : ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT )
+    $ls : LifestyleFact( bmi != null && bmi >= 30.0 )
+then
+    insert(new ClinicalRecommendationFact(
+        "R-AACE-06-HF-GLP1RA-HFPEF",
+        "Module 6: Comorbidities-Centric",
+        "Heart Failure (Obesity-Related HFpEF)",
+        RecommendationType.ALTERNATIVE,
+        "GLP1_RA",
+        "GLP-1 RA (Semaglutide 2.4 mg SQ weekly) in obesity-related HFpEF",
+        15,
+        "AACE 2026 Figure 6: In selected patients with obesity-related HFpEF, GLP-1 RA therapy improves symptoms, physical limitations, exercise capacity, and body weight.",
+        "2026 AACE Consensus Statement Figure 6; STEP-HFpEF Trial",
+        "Heart Failure with Obesity (BMI: " + $ls.getBmi() + " kg/m²)"
+    ));
+end
+
+rule "R-AACE-06-HF-TZD-CONTRAINDICATION"
+when
+    $hf : ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-HF-TZD",
+        "HIGH",
+        "CONTRAINDICATION",
+        "Thiazolidinediones (Pioglitazone, Rosiglitazone) cause fluid retention and are CONTRAINDICATED in symptomatic Heart Failure (NYHA Class III/IV).",
+        "Avoid or discontinue TZD therapy. Use SGLT2 inhibitors as preferred therapy.",
+        "2026 AACE Consensus Statement Figure 6 & Footnotes; FDA Black Box Warning"
+    ));
+end
+
+rule "R-AACE-06-HF-SAXAGLIPTIN-AVOID"
+when
+    $hf : ComorbidityFact( type == ComorbidityType.HEART_FAILURE, state == ComorbidityState.PRESENT )
+then
+    insert(new SafetyAlertFact(
+        "R-SAFE-HF-SAXAGLIPTIN",
+        "HIGH",
+        "CONTRAINDICATION",
+        "Saxagliptin is associated with significantly increased risk of hospitalization for heart failure in patients with established cardiovascular/HF disease.",
+        "Avoid Saxagliptin. If incretin therapy is needed, prefer GLP-1 RA.",
+        "2026 AACE Consensus Statement Figure 6 Footnote; SAVOR-TIMI 53"
+    ));
+end

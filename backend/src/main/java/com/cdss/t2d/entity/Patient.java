@@ -36,6 +36,9 @@ public class Patient {
 
     private Boolean costAccessBarrier = false;
 
+    @Column(name = "doctor_id")
+    private String doctorId; // e.g. "DOC-101"
+
     @Column(columnDefinition = "TEXT")
     private String patientPreferenceNotes;
 
@@ -94,6 +97,9 @@ public class Patient {
 
     public Boolean getCostAccessBarrier() { return costAccessBarrier; }
     public void setCostAccessBarrier(Boolean costAccessBarrier) { this.costAccessBarrier = costAccessBarrier; }
+
+    public String getDoctorId() { return doctorId; }
+    public void setDoctorId(String doctorId) { this.doctorId = doctorId; }
 
     public String getPatientPreferenceNotes() { return patientPreferenceNotes; }
     public void setPatientPreferenceNotes(String patientPreferenceNotes) { this.patientPreferenceNotes = patientPreferenceNotes; }

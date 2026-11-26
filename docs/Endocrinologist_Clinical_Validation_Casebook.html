@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clinical Decision Support System (CDSS) - Expert Endocrinologist Validation Casebook</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background-color: #f1f5f9;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .no-print-bar {
+      background: #0f766e;
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .no-print-bar button {
+      background: #ffffff;
+      color: #0f766e;
+      border: none;
+      padding: 8px 18px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .no-print-bar button:hover {
+      background: #f8fafc;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 18mm 18mm 16mm 18mm;
+      margin: 15px auto;
+      background: #ffffff;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media print {
+      body {
+        background: transparent;
+      }
+      .no-print-bar {
+        display: none !important;
+      }
+      .page {
+        margin: 0;
+        width: 100%;
+        min-height: auto;
+        padding: 14mm 14mm 14mm 14mm;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+
+    .header {
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-title h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f766e;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .header-title p {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .case-badge {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #f8fafc;
+      padding: 4px 8px;
+      border-left: 3px solid #0f766e;
+      margin: 10px 0 6px 0;
+    }
+
+    table.info-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+    table.info-grid td, table.info-grid th {
+      border: 1px solid #e2e8f0;
+      padding: 4px 8px;
+    }
+    table.info-grid th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      width: 22%;
+    }
+    table.info-grid td {
+      color: #0f172a;
+    }
+
+    .highlight-card {
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .highlight-card strong {
+      color: #0f766e;
+    }
+
+    .alert-box {
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+    .alert-red {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .alert-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+
+    .validation-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fafafa;
+      margin-top: 10px;
+    }
+    .validation-box h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    table.rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin: 6px 0;
+    }
+    table.rubric-table th, table.rubric-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      text-align: center;
+    }
+    table.rubric-table th {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    table.rubric-table td:first-child {
+      text-align: left;
+    }
+
+    .footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print-bar">
+    <div>
+      <strong>Expert Clinical Validation Casebook</strong> | 6-Page Formatted Document
+    </div>
+    <button onclick="window.print()">🖨️ Print / Save as PDF (6 Pages)</button>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PAGE 1: CASE 1 (Heart Failure + Stage 3b Albuminuric CKD) -->
+  <!-- ======================================================== -->
+  <div class="page">
+    <div>
+      <div class="header">
+        <div class="header-title">
+          <h1>Clinical Decision Support System (CDSS)</h1>
+          <p>2026 AACE Consensus Algorithm Guideline Concordance Study</p>
+        </div>
+        <div class="case-badge">
+          CASE 1 OF 5<br><strong>MRN-SYN-007</strong>
+        </div>
+      </div>
+
+      <div class="section-title">1. Patient Intake & Baseline Lab Profile</div>
+      <table class="info-grid">
+        <tr>
+          <th>Patient Name</th>
+          <td>George Bailey (71y M)</td>
+          <th>BMI & Habitus</th>
+          <td>29.4 kg/m² (85 kg, 170 cm) | Overweight</td>
+        </tr>
+        <tr>
+          <th>Glycemic Control</th>
+          <td>Current A1C: <strong>7.7%</strong> (FBG: 150 mg/dL)</td>
+          <th>Target & Gap</th>
+          <td>Target: <strong>&le; 7.0%</strong> (Glycemic Gap: +0.7%)</td>
+        </tr>
+        <tr>
+          <th>Renal Panel</th>
+          <td>eGFR: <strong>38 mL/min/1.73m²</strong> (KDIGO G3b)</td>
+          <th>Albuminuria</th>
+          <td>UACR: <strong>180 mg/g</strong> (Microalbuminuria A2)</td>
+        </tr>
+        <tr>
+          <th>Cardiovascular</th>
+          <td>BP: <strong>134 / 80 mmHg</strong></td>
+          <th>Comorbidities</th>
+          <td><strong>Heart Failure (NYHA Class III)</strong> + CKD 3b</td>
+        </tr>
+        <tr>
+          <th>Active Regimen</th>
+          <td colspan="3">Metformin 500 mg BID (Total: 1000 mg/day monotherapy)</td>
+        </tr>
+      </table>
+
+      <div class="section-title">2. CDSS Generated 16-Section Engine Output</div>
+      
+      <div class="highlight-card">
+        <strong>Selected Pathway (Sec. 8 & 9):</strong> COMORBIDITY-CENTRIC (Heart Failure Priority &gt; CKD Protection)<br>
+        <strong>Primary First-Line Directive:</strong> <strong>SGLT2 Inhibitor</strong> (Empagliflozin 10 mg QD or Dapagliflozin 10 mg QD).<br>
+        <em>Evidence Rationale:</em> Mandatory Class 1A recommendation for Heart Failure and albuminuric CKD independent of baseline A1C (DAPA-HF, EMPEROR-Reduced, EMPA-KIDNEY).<br>
+        <strong>Secondary Synergistic Add-On:</strong> <strong>GLP-1 RA</strong> (Semaglutide 0.5 mg/wk) or <strong>Finerenone 10–20 mg QD</strong> (non-steroidal MRA for UACR &gt;30 mg/g with eGFR &ge;25).
+      </div>
+
+      <div class="highlight-card">
+        <strong>Cardiorenal Staging (Sec. 5, 6 & 7):</strong> KDIGO Stage <strong>G3b / A2 (High Risk)</strong>. Strict BP Target: <strong>&lt; 120/70 mmHg</strong>. Mandates first-line <strong>ACEi or ARB</strong> for antiproteinuric benefit. Statin: High-Intensity (Target LDL &lt;70 mg/dL).
+      </div>
+
+      <div class="alert-box alert-amber">
+        <strong>[SAFETY WARNING - RENAL DOSING (Sec. 13)]:</strong> eGFR is 38 mL/min. Metformin is capped at <strong>max 1000 mg/day</strong>. Patient's current dose is acceptable, but quarterly eGFR monitoring is required; discontinue immediately if eGFR &lt; 30 mL/min.
+      </div>
+
+      <div class="alert-box alert-red">
+        <strong>[CRITICAL CONTRAINDICATION (Sec. 13)]:</strong> <strong>Thiazolidinediones (TZDs / Pioglitazone) are STRICTLY CONTRAINDICATED</strong> due to fluid retention and risk of worsening NYHA Class III Heart Failure.
+      </div>
+    </div>
+
+    <div>
+      <div class="validation-box">
+        <h4>3. Endocrinologist Clinical Evaluation & Validation</h4>
+        <table class="rubric-table">
+          <tr>
+            <th>Clinical Assessment Parameter</th>
+            <th>Strongly Agree (5)</th>
+            <th>Agree (4)</th>
+            <th>Neutral (3)</th>
+            <th>Disagree (2)</th>
+            <th>Strongly Disagree (1)</th>
+          </tr>
+          <tr>
+            <td>SGLT2i comorbidity prioritization for Heart Failure</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>KDIGO G3b/A2 staging and BP target (&lt;120/70)</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Metformin dose ceiling (1000 mg) & TZD contraindication</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+        </table>
+        <div style="margin-top: 6px; font-size: 11px;">
+          <strong>Clinician Verdict:</strong> &nbsp; [ &nbsp; ] ACCEPT Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] MODIFY Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] REJECT Regimen<br>
+          <strong>Remarks:</strong> __________________________________________________________________________________
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>AACE 2026 Clinical Decision Support System</span>
+        <span>Page 1 of 6</span>
+        <span>Case ID: MRN-SYN-007</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- PAGE 2: CASE 2 (Drug Interaction: DPP-4i + GLP-1 RA)     -->
+  <!-- ======================================================== -->
+  <div class="page">
+    <div>
+      <div class="header">
+        <div class="header-title">
+          <h1>Clinical Decision Support System (CDSS)</h1>
+          <p>2026 AACE Consensus Algorithm Guideline Concordance Study</p>
+        </div>
+        <div class="case-badge">
+          CASE 2 OF 5<br><strong>MRN-SYN-017</strong>
+        </div>
+      </div>
+
+      <div class="section-title">1. Patient Intake & Baseline Lab Profile</div>
+      <table class="info-grid">
+        <tr>
+          <th>Patient Name</th>
+          <td>Quentin Coldwater (53y M)</td>
+          <th>BMI & Habitus</th>
+          <td>30.7 kg/m² (95 kg, 176 cm) | Class I Obesity</td>
+        </tr>
+        <tr>
+          <th>Glycemic Control</th>
+          <td>Current A1C: <strong>8.3%</strong> (FBG: 170 mg/dL)</td>
+          <th>Target & Gap</th>
+          <td>Target: <strong>&le; 6.5%</strong> (Glycemic Gap: +1.8%)</td>
+        </tr>
+        <tr>
+          <th>Renal Panel</th>
+          <td>eGFR: <strong>82 mL/min/1.73m²</strong> (G2 Normal)</td>
+          <th>Albuminuria</th>
+          <td>UACR: <strong>18 mg/g</strong> (Normoalbuminuria A1)</td>
+        </tr>
+        <tr>
+          <th>Cardiovascular</th>
+          <td>BP: <strong>128 / 82 mmHg</strong></td>
+          <th>Comorbidities</th>
+          <td><strong>Established ASCVD</strong> (Prior Stent 2y ago)</td>
+        </tr>
+        <tr>
+          <th>Active Regimen</th>
+          <td colspan="3"><strong>Sitagliptin 100 mg QD (DPP-4 inhibitor)</strong> + Atorvastatin 40 mg QD</td>
+        </tr>
+      </table>
+
+      <div class="section-title">2. CDSS Generated 16-Section Engine Output</div>
+      
+      <div class="highlight-card">
+        <strong>Selected Pathway (Sec. 8 & 9):</strong> COMORBIDITY-CENTRIC (ASCVD MACE Reduction Priority)<br>
+        <strong>Primary First-Line Directive:</strong> Initiate <strong>GLP-1 Receptor Agonist</strong> with proven cardiovascular benefit (Semaglutide 0.5–1.0 mg SQ weekly or Dulaglutide 1.5 mg SQ weekly).<br>
+        <em>Evidence Rationale:</em> Substantial MACE reduction, secondary stroke prevention, and weight loss benefit in established coronary artery disease (SUSTAIN-6, LEADER, SELECT).
+      </div>
+
+      <div class="alert-box alert-red">
+        <strong>[CRITICAL SAFETY INTERCEPTION — INCRETIN DUPLICATION BLOCK (Sec. 13)]:</strong><br>
+        &bull; <strong>Trigger Condition:</strong> Patient is actively taking <em>Sitagliptin 100 mg</em> (DPP-4i) and proposed escalation is <em>Semaglutide</em> (GLP-1 RA).<br>
+        &bull; <strong>Engine Enforcement:</strong> <strong>STRICT DRUG INTERACTION BLOCK.</strong> DPP-4 inhibitors and GLP-1 receptor agonists share the identical incretin mechanism. Co-administration provides <strong>ZERO additive glycemic efficacy</strong>, significantly increases GI adverse events, and causes financial waste.<br>
+        &bull; <strong>Mandatory Directive:</strong> <strong>DISCONTINUE Sitagliptin 100 mg immediately upon initiating Semaglutide.</strong>
+      </div>
+
+      <div class="highlight-card">
+        <strong>ASCVD Lipid Management (Sec. 5):</strong> ASCVD Very High Risk mandates LDL-C target <strong>&lt; 55 mg/dL</strong> (or &ge;50% reduction). Recommends adding <strong>Ezetimibe 10 mg QD</strong> to current high-intensity statin therapy.
+      </div>
+    </div>
+
+    <div>
+      <div class="validation-box">
+        <h4>3. Endocrinologist Clinical Evaluation & Validation</h4>
+        <table class="rubric-table">
+          <tr>
+            <th>Clinical Assessment Parameter</th>
+            <th>Strongly Agree (5)</th>
+            <th>Agree (4)</th>
+            <th>Neutral (3)</th>
+            <th>Disagree (2)</th>
+            <th>Strongly Disagree (1)</th>
+          </tr>
+          <tr>
+            <td>GLP-1 RA selection for established ASCVD MACE benefit</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Automated Incretin Duplication Block (Stop Sitagliptin)</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Escalation to Statin + Ezetimibe for LDL &lt;55 mg/dL goal</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+        </table>
+        <div style="margin-top: 6px; font-size: 11px;">
+          <strong>Clinician Verdict:</strong> &nbsp; [ &nbsp; ] ACCEPT Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] MODIFY Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] REJECT Regimen<br>
+          <strong>Remarks:</strong> __________________________________________________________________________________
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>AACE 2026 Clinical Decision Support System</span>
+        <span>Page 2 of 6</span>
+        <span>Case ID: MRN-SYN-017</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- PAGE 3: CASE 3 (Severe Stable Hyperglycemia & Insulin)    -->
+  <!-- ======================================================== -->
+  <div class="page">
+    <div>
+      <div class="header">
+        <div class="header-title">
+          <h1>Clinical Decision Support System (CDSS)</h1>
+          <p>2026 AACE Consensus Algorithm Guideline Concordance Study</p>
+        </div>
+        <div class="case-badge">
+          CASE 3 OF 5<br><strong>MRN-SYN-014</strong>
+        </div>
+      </div>
+
+      <div class="section-title">1. Patient Intake & Baseline Lab Profile</div>
+      <table class="info-grid">
+        <tr>
+          <th>Patient Name</th>
+          <td>Natasha Romanoff (55y F)</td>
+          <th>BMI & Habitus</th>
+          <td>29.8 kg/m² (<strong>84 kg</strong>, 168 cm) | Overweight</td>
+        </tr>
+        <tr>
+          <th>Glycemic Control</th>
+          <td>Current A1C: <strong>10.8%</strong> (FBG: <strong>260 mg/dL</strong>)</td>
+          <th>Target & Gap</th>
+          <td>Target: <strong>&le; 6.5%</strong> (Glycemic Gap: <strong>+4.3%</strong>)</td>
+        </tr>
+        <tr>
+          <th>Symptoms</th>
+          <td>Polyuria, polydipsia; <strong>No DKA / ketosis</strong></td>
+          <th>Clinical Acuity</th>
+          <td>Severe Stable Symptomatic Hyperglycemia</td>
+        </tr>
+        <tr>
+          <th>Renal Panel</th>
+          <td>eGFR: <strong>82 mL/min/1.73m²</strong> | UACR: 20 mg/g</td>
+          <th>Cardiovascular</th>
+          <td>BP: 132 / 84 mmHg</td>
+        </tr>
+        <tr>
+          <th>Active Regimen</th>
+          <td colspan="3">Metformin 1000 mg BID + Glimepiride 4 mg QD (Maximal oral therapy failing)</td>
+        </tr>
+      </table>
+
+      <div class="section-title">2. CDSS Generated 16-Section Engine Output</div>
+      
+      <div class="highlight-card">
+        <strong>Insulin Indication & Trigger (Sec. 10 — Figure 8):</strong><br>
+        &bull; <strong>Trigger:</strong> <code>SEVERE_STABLE_HYPERGLYCEMIA</code> (A1C &gt;10.0% and Blood Glucose &gt;250 mg/dL).<br>
+        &bull; <strong>Verdict:</strong> <strong>Basal Insulin Initiation is MANDATED.</strong> Oral therapy alone is insufficient.<br>
+        &bull; <strong>Starting Basal Dose Calculation:</strong>
+        <div style="font-family: monospace; font-size: 12px; margin: 4px 0; color: #0f766e; font-weight: 700;">
+          Dose = 84 kg &times; 0.25 U/kg/day = 21 Units/day (Basal Glargine U-100 or Degludec U-100 once daily)
+        </div>
+        &bull; <strong>Titration Protocol:</strong> Increase by <strong>2 Units every 2–3 days</strong> until fasting glucose reaches 80–130 mg/dL without hypoglycemia.
+      </div>
+
+      <div class="alert-box alert-red">
+        <strong>[CRITICAL CO-THERAPY SAFETY DIRECTIVE (Sec. 10 & 13)]:</strong><br>
+        <strong>DISCONTINUE Glimepiride 4 mg QD immediately upon initiating basal insulin.</strong> Combining full-dose Sulfonylurea with Basal Insulin dramatically amplifies the hazard of severe, protracted hypoglycemia without additional glycemic benefit. Maintain Metformin.
+      </div>
+
+      <div class="alert-box alert-amber">
+        <strong>[OVERBASALIZATION & BeAM ALERT (Sec. 10)]:</strong> Monitor Bedtime-to-Morning fasting glucose difference (BeAM). If fasting glucose is at target but A1C remains elevated, or if daily basal exceeds <strong>0.5 U/kg/day (&gt;42 Units)</strong> or BeAM &gt; 50 mg/dL, freeze basal escalation and intensify with Prandial Insulin or GLP-1 RA co-formulation.
+      </div>
+    </div>
+
+    <div>
+      <div class="validation-box">
+        <h4>3. Endocrinologist Clinical Evaluation & Validation</h4>
+        <table class="rubric-table">
+          <tr>
+            <th>Clinical Assessment Parameter</th>
+            <th>Strongly Agree (5)</th>
+            <th>Agree (4)</th>
+            <th>Neutral (3)</th>
+            <th>Disagree (2)</th>
+            <th>Strongly Disagree (1)</th>
+          </tr>
+          <tr>
+            <td>Weight-based starting basal insulin dose (21 Units = 0.25 U/kg)</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Mandatory Glimepiride discontinuation upon insulin start</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Overbasalization guardrail (BeAM &gt;50 mg/dL / &gt;0.5 U/kg)</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+        </table>
+        <div style="margin-top: 6px; font-size: 11px;">
+          <strong>Clinician Verdict:</strong> &nbsp; [ &nbsp; ] ACCEPT Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] MODIFY Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] REJECT Regimen<br>
+          <strong>Remarks:</strong> __________________________________________________________________________________
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>AACE 2026 Clinical Decision Support System</span>
+        <span>Page 3 of 6</span>
+        <span>Case ID: MRN-SYN-014</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- PAGE 4: CASE 4 (Elderly Frail + Hypoglycemia Risk)       -->
+  <!-- ======================================================== -->
+  <div class="page">
+    <div>
+      <div class="header">
+        <div class="header-title">
+          <h1>Clinical Decision Support System (CDSS)</h1>
+          <p>2026 AACE Consensus Algorithm Guideline Concordance Study</p>
+        </div>
+        <div class="case-badge">
+          CASE 4 OF 5<br><strong>MRN-SYN-010</strong>
+        </div>
+      </div>
+
+      <div class="section-title">1. Patient Intake & Baseline Lab Profile</div>
+      <table class="info-grid">
+        <tr>
+          <th>Patient Name</th>
+          <td>Julia Roberts (74y F)</td>
+          <th>BMI & Habitus</th>
+          <td>25.6 kg/m² (64 kg, 158 cm) | Normal/Lean</td>
+        </tr>
+        <tr>
+          <th>Glycemic Control</th>
+          <td>Current A1C: <strong>7.2%</strong> (FBG: 130 mg/dL)</td>
+          <th>T2D Duration</th>
+          <td>15.0 years (Longstanding disease)</td>
+        </tr>
+        <tr>
+          <th>Clinical Vulnerability</th>
+          <td colspan="3"><strong>History of Recurrent Severe Hypoglycemia with Documented Hypoglycemia Unawareness</strong></td>
+        </tr>
+        <tr>
+          <th>Renal Panel</th>
+          <td>eGFR: <strong>55 mL/min/1.73m²</strong> (KDIGO G3a)</td>
+          <th>Cardiovascular</th>
+          <td>BP: 134 / 82 mmHg</td>
+        </tr>
+        <tr>
+          <th>Active Regimen</th>
+          <td colspan="3">Glimepiride 2 mg QD + Metformin 500 mg BID</td>
+        </tr>
+      </table>
+
+      <div class="section-title">2. CDSS Generated 16-Section Engine Output</div>
+      
+      <div class="highlight-card">
+        <strong>Individualized Glycemic Target Relaxation (Sec. 2 & 9 — Figure 7):</strong><br>
+        &bull; <strong>Individualized Target A1C:</strong> <strong>&le; 7.5% – 8.0%</strong> (Strict &lt;6.5% target is <strong>deliberately relaxed</strong>).<br>
+        &bull; <strong>Clinical Rationale:</strong> In older adults with hypoglycemia unawareness and longstanding disease, intensive glycemic lowering increases arrhythmia, fall fractures, and cardiovascular mortality. Patient's current A1C of 7.2% is already within safe range.
+      </div>
+
+      <div class="alert-box alert-red">
+        <strong>[CRITICAL SAFETY ALERT — DEPRESCRIBING MANDATE (Sec. 13)]:</strong><br>
+        &bull; <strong>Alert:</strong> Glimepiride (Sulfonylurea) in a 74-year-old with hypoglycemia unawareness and reduced renal clearance (eGFR 55) poses an immediate, potentially lethal hazard of neuroglycopenia.<br>
+        &bull; <strong>Mandatory Action:</strong> <strong>Deprescribe / discontinue Glimepiride.</strong><br>
+        &bull; <strong>Safe Alternative:</strong> If additional glycemic stability is needed, switch to a drug with zero intrinsic hypoglycemia risk: <strong>DPP-4 inhibitor</strong> (<em>Linagliptin 5 mg QD</em>, requiring no renal dosage adjustment) or low-dose SGLT2i.
+      </div>
+
+      <div class="highlight-card">
+        <strong>Vaccine Recommendations for Older Adult (Sec. 12 — Figure 11):</strong><br>
+        ACIP Audit confirms due: <strong>Shingrix (Recombinant Zoster, 2 doses)</strong>, High-Dose Annual Influenza, Pneumococcal conjugate (PCV20), and COVID-19 booster.
+      </div>
+    </div>
+
+    <div>
+      <div class="validation-box">
+        <h4>3. Endocrinologist Clinical Evaluation & Validation</h4>
+        <table class="rubric-table">
+          <tr>
+            <th>Clinical Assessment Parameter</th>
+            <th>Strongly Agree (5)</th>
+            <th>Agree (4)</th>
+            <th>Neutral (3)</th>
+            <th>Disagree (2)</th>
+            <th>Strongly Disagree (1)</th>
+          </tr>
+          <tr>
+            <td>Target relaxation to 7.5–8.0% for hypoglycemia unawareness</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Mandatory deprescribing of Glimepiride in high-risk geriatric patient</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Substitution with renal-safe non-hypoglycemic agent (Linagliptin)</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+        </table>
+        <div style="margin-top: 6px; font-size: 11px;">
+          <strong>Clinician Verdict:</strong> &nbsp; [ &nbsp; ] ACCEPT Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] MODIFY Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] REJECT Regimen<br>
+          <strong>Remarks:</strong> __________________________________________________________________________________
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>AACE 2026 Clinical Decision Support System</span>
+        <span>Page 4 of 6</span>
+        <span>Case ID: MRN-SYN-010</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- PAGE 5: CASE 5 (MASLD / MASH with Class II Obesity)      -->
+  <!-- ======================================================== -->
+  <div class="page">
+    <div>
+      <div class="header">
+        <div class="header-title">
+          <h1>Clinical Decision Support System (CDSS)</h1>
+          <p>2026 AACE Consensus Algorithm Guideline Concordance Study</p>
+        </div>
+        <div class="case-badge">
+          CASE 5 OF 5<br><strong>MRN-SYN-020</strong>
+        </div>
+      </div>
+
+      <div class="section-title">1. Patient Intake & Baseline Lab Profile</div>
+      <table class="info-grid">
+        <tr>
+          <th>Patient Name</th>
+          <td>Michael Scott (48y M)</td>
+          <th>BMI & Habitus</th>
+          <td><strong>34.8 kg/m²</strong> (103 kg, 172 cm) | Class II Obesity</td>
+        </tr>
+        <tr>
+          <th>Glycemic Control</th>
+          <td>Current A1C: <strong>8.2%</strong> (FBG: 172 mg/dL)</td>
+          <th>Target & Gap</th>
+          <td>Target: <strong>&le; 6.5%</strong> (Glycemic Gap: +1.7%)</td>
+        </tr>
+        <tr>
+          <th>Hepatic Markers</th>
+          <td colspan="3"><strong>MASLD / MASH confirmed:</strong> ALT: 58 U/L, AST: 44 U/L, Hepatic Steatosis on US, FIB-4: 1.45</td>
+        </tr>
+        <tr>
+          <th>Renal Panel</th>
+          <td>eGFR: <strong>92 mL/min/1.73m²</strong> | UACR: 14 mg/g</td>
+          <th>Cardiovascular</th>
+          <td>BP: 136 / 86 mmHg</td>
+        </tr>
+        <tr>
+          <th>Active Regimen</th>
+          <td colspan="3">Metformin 1000 mg BID</td>
+        </tr>
+      </table>
+
+      <div class="section-title">2. CDSS Generated 16-Section Engine Output</div>
+      
+      <div class="highlight-card">
+        <strong>Comorbidity Pathway (Sec. 8 & 9 — Figure 6):</strong> Dominant Condition: <strong>MASLD / MASH with Obesity</strong>.<br>
+        <strong>Primary First-Line Directive:</strong> <strong>Dual GIP/GLP-1 RA (*Tirzepatide 5–15 mg SQ weekly*)</strong> or <strong>GLP-1 RA (*Semaglutide 1.0–2.4 mg SQ weekly*)</strong>.<br>
+        <em>Evidence Rationale:</em> Direct histologic resolution of steatohepatitis and regression of liver fibrosis without worsening of fibrosis (SYNERGY-NASH, ESSENCE trials).<br>
+        <em>Oral Alternative:</em> <strong>Pioglitazone 30 mg QD</strong> (proven histologic benefit in biopsy-proven MASH; rule confirms absence of Heart Failure prior to initiation).
+      </div>
+
+      <div class="highlight-card">
+        <strong>Obesity & Lifestyle Staging (Sec. 11 — Figure 10):</strong><br>
+        &bull; <strong>Weight Loss Target:</strong> <strong>&ge; 10% – 15% of total body weight</strong> (&ge; 10.3 – 15.5 kg reduction required for MASH fibrosis reversal).<br>
+        &bull; <strong>Pharmacotherapy Tier:</strong> <strong>Tier 1 (Highest Efficacy):</strong> Tirzepatide or Semaglutide 2.4 mg (SURMOUNT-2, STEP-2).
+      </div>
+
+      <div class="alert-box alert-amber">
+        <strong>[SAFETY & PREGNANCY SCREEN (Sec. 13)]:</strong> Male patient; pregnancy safety check clear. Monitor gallbladder symptoms (cholelithiasis alert with rapid weight loss).
+      </div>
+    </div>
+
+    <div>
+      <div class="validation-box">
+        <h4>3. Endocrinologist Clinical Evaluation & Validation</h4>
+        <table class="rubric-table">
+          <tr>
+            <th>Clinical Assessment Parameter</th>
+            <th>Strongly Agree (5)</th>
+            <th>Agree (4)</th>
+            <th>Neutral (3)</th>
+            <th>Disagree (2)</th>
+            <th>Strongly Disagree (1)</th>
+          </tr>
+          <tr>
+            <td>Dual GIP/GLP-1 RA or GLP-1 RA selection for MASH resolution</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>&ge;10–15% body weight loss target for hepatic histologic benefit</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+          <tr>
+            <td>Pioglitazone as valid oral alternative under HF absence check</td>
+            <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+          </tr>
+        </table>
+        <div style="margin-top: 6px; font-size: 11px;">
+          <strong>Clinician Verdict:</strong> &nbsp; [ &nbsp; ] ACCEPT Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] MODIFY Regimen &nbsp;&nbsp;&nbsp; [ &nbsp; ] REJECT Regimen<br>
+          <strong>Remarks:</strong> __________________________________________________________________________________
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>AACE 2026 Clinical Decision Support System</span>
+        <span>Page 5 of 6</span>
+        <span>Case ID: MRN-SYN-020</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- PAGE 6: MASTER SUMMARY EVALUATION SHEET & CLINICAL SEAL  -->
+  <!-- ======================================================== -->
+  <div class="page">
+    <div>
+      <div class="header">
+        <div class="header-title">
+          <h1>Clinical Decision Support System (CDSS)</h1>
+          <p>Master Expert Validation Certificate & Guideline Concordance Report</p>
+        </div>
+        <div class="case-badge">
+          COHORT SUMMARY<br><strong>N = 5 BENCHMARK CASES</strong>
+        </div>
+      </div>
+
+      <div class="section-title">1. Benchmark Cohort Concordance Audit Table</div>
+      <table class="rubric-table" style="font-size: 10.5px; margin-bottom: 12px;">
+        <tr>
+          <th>Case ID</th>
+          <th>Clinical Profile</th>
+          <th>Key CDSS Decision Evaluated</th>
+          <th>Safety Alert Triggered</th>
+          <th>Clinician Concordance</th>
+        </tr>
+        <tr>
+          <td><strong>Case 1</strong></td>
+          <td>Heart Failure + CKD 3b</td>
+          <td>SGLT2i priority independent of A1C</td>
+          <td>Metformin dose cap; TZD HF block</td>
+          <td>[ &nbsp; ] Pass &nbsp; [ &nbsp; ] Fail</td>
+        </tr>
+        <tr>
+          <td><strong>Case 2</strong></td>
+          <td>ASCVD on active Sitagliptin</td>
+          <td>Escalate to GLP-1 RA for MACE</td>
+          <td>Incretin Duplication Block (Stop DPP-4i)</td>
+          <td>[ &nbsp; ] Pass &nbsp; [ &nbsp; ] Fail</td>
+        </tr>
+        <tr>
+          <td><strong>Case 3</strong></td>
+          <td>Severe Hyperglycemia (A1C 10.8%)</td>
+          <td>Starting Basal Dose: 21 U (0.25 U/kg)</td>
+          <td>Stop Glimepiride; BeAM &gt;50 mg/dL guard</td>
+          <td>[ &nbsp; ] Pass &nbsp; [ &nbsp; ] Fail</td>
+        </tr>
+        <tr>
+          <td><strong>Case 4</strong></td>
+          <td>Frail Geriatric + Hypoglycemia</td>
+          <td>Target relaxed to &le;7.5%–8.0%</td>
+          <td>Glimepiride deprescribing mandate</td>
+          <td>[ &nbsp; ] Pass &nbsp; [ &nbsp; ] Fail</td>
+        </tr>
+        <tr>
+          <td><strong>Case 5</strong></td>
+          <td>MASLD / MASH + Class II Obesity</td>
+          <td>Tirzepatide / Semaglutide priority</td>
+          <td>&ge;10–15% weight loss target</td>
+          <td>[ &nbsp; ] Pass &nbsp; [ &nbsp; ] Fail</td>
+        </tr>
+      </table>
+
+      <div class="section-title">2. Overall System Decision Quality Rubric (5-Point Likert Scale)</div>
+      <table class="rubric-table" style="font-size: 11px; margin-bottom: 12px;">
+        <tr>
+          <th>System Evaluation Dimension</th>
+          <th>1 (Poor)</th>
+          <th>2 (Fair)</th>
+          <th>3 (Neutral)</th>
+          <th>4 (Good)</th>
+          <th>5 (Excellent)</th>
+        </tr>
+        <tr>
+          <td><strong>1. AACE 2026 Guideline Concordance:</strong> Recommendations faithfully match published algorithms.</td>
+          <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+        </tr>
+        <tr>
+          <td><strong>2. Comorbidity-First Architecture:</strong> Organ protection is appropriately prioritized over glucose alone.</td>
+          <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+        </tr>
+        <tr>
+          <td><strong>3. Medication Safety Guardrails:</strong> Renal cutoffs, drug duplications, and contraindications prevent errors.</td>
+          <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+        </tr>
+        <tr>
+          <td><strong>4. Insulin Titration & Dosing Logic:</strong> Basal starting dose formulas and safety stops are clinically safe.</td>
+          <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+        </tr>
+        <tr>
+          <td><strong>5. Explainability & Trial Evidence:</strong> The 16-section report provides clear justification and citations.</td>
+          <td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td><td>[ &nbsp; ]</td>
+        </tr>
+      </table>
+
+      <div class="section-title">3. Overall Clinical Certification Verdict</div>
+      <div style="font-size: 11.5px; margin: 6px 0 10px 0;">
+        [ &nbsp; ] <strong>CLINICALLY VALIDATED:</strong> System demonstrates high guideline concordance and safe decision support.<br>
+        [ &nbsp; ] <strong>VALIDATED WITH MINOR REVISIONS:</strong> Acceptable with clinical notes annotated above.<br>
+        [ &nbsp; ] <strong>NON-CONCORDANT / CLINICALLY UNSAFE:</strong> Requires significant rule restructuring.
+      </div>
+
+      <div style="font-size: 11px; margin-bottom: 10px;">
+        <strong>Evaluator Qualitative Comments & Recommendations:</strong><br>
+        ____________________________________________________________________________________________________________<br>
+        ____________________________________________________________________________________________________________
+      </div>
+    </div>
+
+    <div>
+      <div style="border: 1.5px solid #0f766e; border-radius: 8px; padding: 12px; background: #f0fdfa; margin-top: 10px;">
+        <div style="display: flex; justify-content: space-between;">
+          <div style="width: 60%;">
+            <strong>Evaluating Endocrinologist Information:</strong><br>
+            Name: ________________________________________________________________<br>
+            Designation / Specialty: _______________________________________________<br>
+            Medical Registration Number: __________________________________________<br>
+            Hospital / Institution: __________________________________________________
+          </div>
+          <div style="width: 35%; text-align: center; border-left: 1px dashed #0f766e; padding-left: 10px;">
+            <div style="height: 55px; border: 1px dashed #94a3b8; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 10px;">
+              [ Doctor's Signature & Official Seal ]
+            </div>
+            Date: ________________________
+          </div>
+        </div>
+      </div>
+
+      <div class="footer" style="margin-top: 10px;">
+        <span>AACE 2026 Clinical Decision Support System</span>
+        <span>Page 6 of 6 — Final Certification</span>
+        <span>Cohort Validation Protocol</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
