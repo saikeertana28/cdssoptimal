@@ -59,63 +59,63 @@ public class Module5HypertensionService {
 
         // 1. Individualized BP Target (Fig. 5 Footnote b)
         if (isFrail) {
-            res.setTargetBp("<140/90 mmHg (Relaxed target due to frailty, orthostatic vulnerability, or limited life expectancy).");
+            res.setTargetBp("<140/90 mmHg (relaxed — frailty)");
         } else if (hasAlbuminuria || hasAscvd || hasStroke || hasCkd) {
-            res.setTargetBp("<120/70 mmHg (Intensive target considered for adults with micro/macroalbuminuria, established ASCVD, stroke/TIA, or diabetic kidney disease).");
+            res.setTargetBp("<120/70 mmHg (intensive — CKD/ASCVD/albuminuria)");
         } else {
-            res.setTargetBp("<130/80 mmHg (Standard AACE target for the majority of adults with T2D).");
+            res.setTargetBp("<130/80 mmHg (standard T2D target)");
         }
 
         // 2. BP Staging
         if (sbp == null || dbp == null) {
             res.setBpClassification("BP NOT ASSESSED");
-            res.setInitialTherapyRecommendation("Blood pressure measurement is required to evaluate hypertensive cardiovascular risk.");
+            res.setInitialTherapyRecommendation("Measure sitting BP to stage risk.");
             return res;
         }
 
         if (sbp < 120 && dbp < 80) {
             res.setBpClassification("OPTIMAL / NORMAL BP (" + sbp + "/" + dbp + " mmHg)");
-            res.setInitialTherapyRecommendation("Blood pressure is within target. Maintain healthy lifestyle; reassess at each clinical encounter.");
+            res.setInitialTherapyRecommendation("At target — maintain lifestyle.");
         } else if (sbp <= 129 && dbp < 80) {
             res.setBpClassification("ELEVATED BP (" + sbp + "/" + dbp + " mmHg)");
-            res.setInitialTherapyRecommendation("Implement nonpharmacological lifestyle therapy (DASH diet, sodium reduction, physical activity, weight loss).");
+            res.setInitialTherapyRecommendation("DASH diet, low sodium, exercise, weight loss.");
         } else if (sbp >= 150 || dbp >= 100) {
-            res.setBpClassification("STAGE 2 HYPERTENSION - MARKED ELEVATION (" + sbp + "/" + dbp + " mmHg)");
+            res.setBpClassification("STAGE 2 HYPERTENSION (" + sbp + "/" + dbp + " mmHg)");
             if (hasAlbuminuria) {
-                res.setInitialTherapyRecommendation("INITIAL DUAL THERAPY MANDATED: Baseline SBP >150 and/or DBP >100 mmHg with albuminuria. Start ARB (or ACEi) PLUS Dihydropyridine Calcium Channel Blocker (Amlodipine 5-10 mg) OR Thiazide-like Diuretic (Chlorthalidone 12.5-25 mg / Indapamide).");
+                res.setInitialTherapyRecommendation("Start dual therapy: ARB/ACEi + Amlodipine 5–10 mg or Chlorthalidone 12.5–25 mg.");
             } else {
-                res.setInitialTherapyRecommendation("INITIAL DUAL THERAPY RECOMMENDED: Baseline SBP >150 and/or DBP >100 mmHg. Initiate 2 first-line agents of different classes: ARB (or ACEi) + Dihydropyridine CCB or Thiazide-like diuretic.");
+                res.setInitialTherapyRecommendation("Start dual therapy: ARB/ACEi + CCB or thiazide-like diuretic.");
             }
         } else {
             // Stage 1: SBP 130-149 or DBP 80-99
             res.setBpClassification("STAGE 1 HYPERTENSION (" + sbp + "/" + dbp + " mmHg)");
             if (hasAlbuminuria) {
-                res.setInitialTherapyRecommendation("FIRST-LINE THERAPY: ARB or ACE inhibitor is mandatory as first-line due to demonstrated nephroprotective delay in CKD progression (e.g., Losartan 50-100 mg, Telmisartan 40-80 mg, or Lisinopril 10-20 mg).");
+                res.setInitialTherapyRecommendation("First-line ARB or ACEi (e.g., Losartan 50–100 mg or Lisinopril 10–20 mg) for albuminuria.");
             } else {
-                res.setInitialTherapyRecommendation("FIRST-LINE THERAPY: ARB or ACE inhibitor (preferred), or Dihydropyridine CCB (Amlodipine 5 mg), or Thiazide-like diuretic (Chlorthalidone 12.5-25 mg).");
+                res.setInitialTherapyRecommendation("First-line: ARB/ACEi, Amlodipine 5 mg, or Chlorthalidone 12.5–25 mg.");
             }
         }
 
         // 3. Stepwise Add-on Titration every 2-3 months (Fig. 5 Sequence)
-        res.getAddOnTherapySteps().add("Step 2 (If not at goal on monotherapy): Add Dihydropyridine CCB (Amlodipine 5-10 mg QD) OR Thiazide-like diuretic (Chlorthalidone 12.5-25 mg or Indapamide 1.25-2.5 mg QD; preferred over HCTZ due to superior 24h duration and CV reduction).");
-        res.getAddOnTherapySteps().add("Step 3 (Triple Therapy): ARB/ACEi + Dihydropyridine CCB + Thiazide-like Diuretic titrated to maximal tolerated doses.");
-        res.getAddOnTherapySteps().add("Step 4 (Resistant Hypertension >140/90 on 3 agents): Add Mineralocorticoid Receptor Antagonist (Spironolactone 25-50 mg or Eplerenone) with frequent potassium/creatinine monitoring; or Combined Alpha-Beta Blocker (Carvedilol 12.5-25 mg BID / Labetalol); or Beta-1 Selective Blocker (Nebivolol).");
-        res.getAddOnTherapySteps().add("Step 5 (Refractory Add-ons): Central alpha-2 agonist (Clonidine), Peripheral alpha-1 blocker (Doxazosin), or Hydralazine.");
+        res.getAddOnTherapySteps().add("Step 2: Add Amlodipine 5–10 mg or Chlorthalidone 12.5–25 mg / Indapamide.");
+        res.getAddOnTherapySteps().add("Step 3: ARB/ACEi + CCB + thiazide-like diuretic.");
+        res.getAddOnTherapySteps().add("Step 4 (Resistant): Add Spironolactone 25–50 mg, Eplerenone, or Carvedilol/Nebivolol.");
+        res.getAddOnTherapySteps().add("Step 5 (Refractory): Clonidine, Doxazosin, or Hydralazine.");
 
         // Special Finerenone Cardiorenal note
         if (hasAlbuminuria && egfr != null && egfr >= 25.0) {
-            res.getAddOnTherapySteps().add("Non-Steroidal MRA Note: Finerenone (10-20 mg QD) is indicated for CKD in T2D with UACR ≥30 mg/g and eGFR ≥25 mL/min; it provides cardiorenal protection and mild ancillary blood pressure lowering (1.5-3 mmHg SBP).");
+            res.getAddOnTherapySteps().add("Consider Finerenone 10–20 mg QD (CKD + UACR ≥30, eGFR ≥25).");
         }
 
         // 4. Safety Guardrails & Contraindications (Fig. 5 Footnotes c, f)
-        res.getCautionsAndContraindications().add("CRITICAL GUARDRAIL: ACE inhibitors and ARBs must NEVER be used concomitantly or with direct renin inhibitors (aliskiren) due to increased risk of hyperkalemia, syncope, and acute kidney injury without cardiovascular benefit (ONTARGET trial).");
-        res.getCautionsAndContraindications().add("PREGNANCY CONTRAINDICATION: ACE inhibitors, ARBs, and MRAs are strictly contraindicated in pregnancy and women of childbearing potential without reliable contraception due to severe fetopathy and renal dysgenesis.");
-        res.getCautionsAndContraindications().add("ELECTROLYTE MONITORING: Check serum creatinine and potassium within 1-2 weeks after initiating or titrating an ACEi, ARB, diuretic, or MRA.");
+        res.getCautionsAndContraindications().add("ACE inhibitors and ARBs must NEVER be used concomitantly (hyperkalemia / AKI risk).");
+        res.getCautionsAndContraindications().add("Avoid ACEi, ARB, and MRA in pregnancy.");
+        res.getCautionsAndContraindications().add("Recheck Cr and K+ in 1–2 weeks after starting/titrating RAASi, diuretic, or MRA.");
 
         // 5. Lifestyle Guidance
-        res.getLifestyleGuidance().add("Sodium Restriction: Target <2,300 mg/day (ideally <1,500 mg/day in hypertension).");
-        res.getLifestyleGuidance().add("DASH / Mediterranean Dietary Pattern: Emphasize potassium-rich fresh fruits, vegetables, whole grains, and low-fat dairy.");
-        res.getLifestyleGuidance().add("Weight Reduction: Each 1 kg reduction in body weight produces ~1 mmHg drop in SBP.");
+        res.getLifestyleGuidance().add("Sodium <2,300 mg/day (ideal <1,500 mg/day).");
+        res.getLifestyleGuidance().add("DASH or Mediterranean diet.");
+        res.getLifestyleGuidance().add("1 kg weight loss ≈ 1 mmHg SBP drop.");
 
         return res;
     }

@@ -99,22 +99,22 @@ public class Module3ClassificationService {
         // 4. Classification Determination & Autoimmunity Rules (Step D & Corrigendum)
         if (isLean && (hasCatabolic || youngOnset)) {
             res.setClassificationVerdict("SUSPECT_T1D_LADA");
-            res.setSpecialistReferralAdvice("URGENT ENDOCRINOLOGY REFERRAL: High suspicion of Latent Autoimmune Diabetes in Adults (LADA) or adult-onset Type 1 Diabetes.");
-            res.getRecommendedWorkup().add("Order Islet Autoantibody Panel: Anti-GAD65, IA-2, ZnT8, and ICA (Note: ~10% of adult T1D may be autoantibody negative).");
-            res.getRecommendedWorkup().add("Order Fasting C-peptide with Concomitant Glucose: Glucose must be >72 mg/dL (>4.0 mmol/L) for accurate C-peptide interpretation.");
-            res.getRecommendedWorkup().add("2026 CORRIGENDUM RULE: Low C-peptide threshold is <300 pmol/L (0.9 ng/mL). Values <0.9 ng/mL confirm severe beta-cell failure and mandate insulin therapy.");
-            res.setRoutingDirective("Initiate basal insulin; avoid SGLT2 inhibitors due to elevated risk of euglycemic DKA in insulin-deficient states.");
+            res.setSpecialistReferralAdvice("Urgent Endocrinology referral (suspect LADA/T1D).");
+            res.getRecommendedWorkup().add("Order GAD65, IA-2, ZnT8 autoantibodies.");
+            res.getRecommendedWorkup().add("Fasting C-peptide (with BG >72 mg/dL).");
+            res.getRecommendedWorkup().add("Low C-peptide <300 pmol/L (0.9 ng/mL) confirms insulin need.");
+            res.setRoutingDirective("Start basal insulin; avoid SGLT2i (eDKA risk).");
         } else if (youngOnset && !hasOverweight) {
             res.setClassificationVerdict("MONOGENIC_MODY");
-            res.setSpecialistReferralAdvice("Refer to Endocrinologist / Clinical Genetics for Monogenic Diabetes (MODY) screening.");
-            res.getRecommendedWorkup().add("Evaluate multi-generational family history of non-insulin dependent diabetes (3 successive generations).");
-            res.getRecommendedWorkup().add("Perform genetic testing for HNF1A, HNF4A, and GCK mutations. HNF1A/HNF4A MODY often responds exquisitely to low-dose sulfonylureas.");
-            res.setRoutingDirective("Proceed with caution. Screen for monogenic diabetes markers before committing to long-term T2D multi-agent therapy.");
+            res.setSpecialistReferralAdvice("Refer for MODY / genetics screening.");
+            res.getRecommendedWorkup().add("Check 3-generation family diabetes history.");
+            res.getRecommendedWorkup().add("Test HNF1A, HNF4A, GCK mutations.");
+            res.setRoutingDirective("Screen for MODY before long-term T2D regimen.");
         } else {
             // Confirmed T2D
             res.setClassificationVerdict("CONFIRMED_T2D");
-            res.setSpecialistReferralAdvice("Patient meets consensus clinical criteria for established Type 2 Diabetes Mellitus.");
-            res.setRoutingDirective("Proceed to Algorithm 6 (Comorbidities- and Complications-Centric Glycemic Control) and Algorithm 7 (Glucose-Centric Glycemic Control).");
+            res.setSpecialistReferralAdvice("Established T2D confirmed.");
+            res.setRoutingDirective("Follow Algorithm 6/7 pathway.");
         }
 
         return res;

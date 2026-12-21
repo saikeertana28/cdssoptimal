@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { IconAlert, IconPill, IconScale, IconShield } from '../components/Icons';
 
 export default function MedicationDecisionPage() {
   const [activeTab, setActiveTab] = useState('safety');
@@ -213,27 +214,15 @@ export default function MedicationDecisionPage() {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-        <button
-          className={`btn ${activeTab === 'safety' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setActiveTab('safety')}
-          style={{ fontSize: '0.85rem' }}
-        >
-          🛡️ Real-Time Safety Engine Grid
+      <div className="tab-bar">
+        <button className={`tab-btn ${activeTab === 'safety' ? 'active' : ''}`} onClick={() => setActiveTab('safety')}>
+          <IconShield size={14} /> Safety Engine Grid
         </button>
-        <button
-          className={`btn ${activeTab === 'fig9' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setActiveTab('fig9')}
-          style={{ fontSize: '0.85rem' }}
-        >
-          💊 Algorithm Fig. 9: 10 T2D Drug Profiles
+        <button className={`tab-btn ${activeTab === 'fig9' ? 'active' : ''}`} onClick={() => setActiveTab('fig9')}>
+          <IconPill size={14} /> Fig. 9: 10 Drug Profiles
         </button>
-        <button
-          className={`btn ${activeTab === 'fig10' ? 'btn-primary' : 'btn-outline'}`}
-          onClick={() => setActiveTab('fig10')}
-          style={{ fontSize: '0.85rem' }}
-        >
-          ⚖️ Algorithm Fig. 10: Obesity Pharmacotherapy
+        <button className={`tab-btn ${activeTab === 'fig10' ? 'active' : ''}`} onClick={() => setActiveTab('fig10')}>
+          <IconScale size={14} /> Fig. 10: Obesity Agents
         </button>
       </div>
 
@@ -252,58 +241,57 @@ export default function MedicationDecisionPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
             {/* Renal Cutoffs */}
-            <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span className="badge badge-red" style={{ fontSize: '0.72rem' }}>Renal Safety</span>
-                <strong style={{ color: '#9f1239', fontSize: '0.98rem' }}>eGFR Cutoffs & Contraindications</strong>
+            <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                <span className="badge badge-red">Renal Safety</span>
+                <strong style={{ color: '#9f1239', fontSize: '0.94rem' }}>eGFR Cutoffs</strong>
               </div>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#881337', lineHeight: '1.6' }}>
-                <li><strong>Metformin:</strong> eGFR 30–44 mL/min &rarr; Max 1000 mg/day. eGFR &lt;30 mL/min &rarr; <strong>CONTRAINDICATED</strong> (fatal lactic acidosis risk).</li>
-                <li><strong>SGLT2 Inhibitors:</strong> Initiate down to eGFR &ge;20 mL/min/1.73m² for cardiorenal protection; maintain until dialysis.</li>
-                <li><strong>Finerenone:</strong> eGFR &ge;25 mL/min/1.73m² and serum K+ &le;5.0 mEq/L required prior to initiation.</li>
-                <li><strong>Exenatide:</strong> Avoid if eGFR &lt;45; strictly contraindicated if eGFR &lt;30 mL/min.</li>
-                <li><strong>Acarbose:</strong> Contraindicated if eGFR &lt;25 mL/min or serum creatinine &gt;2.0 mg/dL.</li>
+              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.1rem', color: '#881337', lineHeight: '1.55' }}>
+                <li><strong>Metformin:</strong> eGFR 30–44 max 1000 mg/d; &lt;30 stop.</li>
+                <li><strong>SGLT2i:</strong> Start down to eGFR &ge;20 (HF/CKD).</li>
+                <li><strong>Finerenone:</strong> Needs eGFR &ge;25 and K+ &le;4.8.</li>
+                <li><strong>Exenatide:</strong> Avoid if eGFR &lt;45; stop &lt;30.</li>
+                <li><strong>Acarbose:</strong> Stop if eGFR &lt;25 or Cr &gt;2.0.</li>
               </ul>
             </div>
 
             {/* Incretin Duplication Block */}
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span className="badge badge-amber" style={{ fontSize: '0.72rem' }}>Guardrail</span>
-                <strong style={{ color: '#92400e', fontSize: '0.98rem' }}>Incretin Duplication Blocker</strong>
+            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                <span className="badge badge-amber">Guardrail</span>
+                <strong style={{ color: '#92400e', fontSize: '0.94rem' }}>No Incretin Duplication</strong>
               </div>
               <p style={{ fontSize: '0.82rem', color: '#78350f', lineHeight: '1.5', marginBottom: '0.5rem' }}>
-                <strong>Strict Rule:</strong> Combining a <strong>DPP-4 inhibitor</strong> (Sitagliptin, Linagliptin, Saxagliptin, Alogliptin) with a <strong>GLP-1 RA</strong> (Semaglutide, Dulaglutide) or <strong>dual GIP/GLP-1 RA</strong> (Tirzepatide) provides <strong>ZERO additive glycemic efficacy</strong> and increases expense and adverse event risk.
+                Do not combine <strong>DPP-4i</strong> with <strong>GLP-1 RA</strong> or <strong>Tirzepatide</strong> (no added benefit).
               </p>
-              <div style={{ background: '#ffffff', padding: '0.65rem 0.85rem', borderRadius: '4px', border: '1px solid #fde68a', fontSize: '0.78rem', color: '#78350f' }}>
-                <strong>Clinician Action:</strong> System issues a high-priority warning to prompt discontinuation of the DPP-4 inhibitor upon initiation of GLP-1 RA or Tirzepatide.
+              <div style={{ background: '#ffffff', padding: '0.5rem 0.7rem', borderRadius: '4px', border: '1px solid #fde68a', fontSize: '0.78rem', color: '#78350f' }}>
+                <strong>Action:</strong> Stop DPP-4i when starting GLP-1 RA / Tirzepatide.
               </div>
             </div>
 
             {/* Heart Failure Contraindications */}
-            <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span className="badge badge-red" style={{ fontSize: '0.72rem' }}>Heart Failure</span>
-                <strong style={{ color: '#1e293b', fontSize: '0.98rem' }}>Heart Failure Black-Box Contraindications</strong>
+            <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                <span className="badge badge-red">Heart Failure</span>
+                <strong style={{ color: '#1e293b', fontSize: '0.94rem' }}>Avoid in HF</strong>
               </div>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#334155', lineHeight: '1.6' }}>
-                <li><strong>Thiazolidinediones (Pioglitazone):</strong> Strictly CONTRAINDICATED in NYHA Class II–IV symptomatic heart failure (renal sodium retention precipitates acute pulmonary edema).</li>
-                <li><strong>Saxagliptin (DPP-4i):</strong> AVOID in patients with heart failure or high HF risk (SAVOR-TIMI 53: 27% increase in HF hospitalization).</li>
-                <li><strong>Alogliptin:</strong> Potential cautionary signal for HF hospitalization; prefer Linagliptin or Sitagliptin if DPP-4i needed.</li>
+              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.1rem', color: '#334155', lineHeight: '1.55' }}>
+                <li><strong>Pioglitazone (TZD):</strong> Avoid in NYHA II–IV (fluid retention).</li>
+                <li><strong>Saxagliptin:</strong> Avoid (higher HF admission risk).</li>
+                <li><strong>Alogliptin:</strong> Use caution; prefer Linagliptin if needed.</li>
               </ul>
             </div>
 
             {/* Pregnancy & Teratogenicity */}
-            <div style={{ background: '#fdf4ff', border: '1px solid #f5d0fe', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span className="badge badge-purple" style={{ fontSize: '0.72rem' }}>Reproductive</span>
-                <strong style={{ color: '#86198f', fontSize: '0.98rem' }}>Pregnancy & Lactation Safety</strong>
+            <div style={{ background: '#fdf4ff', border: '1px solid #f5d0fe', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                <span className="badge badge-purple">Pregnancy</span>
+                <strong style={{ color: '#86198f', fontSize: '0.94rem' }}>Pregnancy Safety</strong>
               </div>
-              <p style={{ fontSize: '0.82rem', color: '#701a75', lineHeight: '1.5' }}>
-                • <strong>Absolute Contraindication:</strong> All oral antihyperglycemic agents, SGLT2i, GLP-1 RA, dual GIP/GLP-1 RA, RAAS inhibitors (ACEi/ARB/MRA), statins, and anti-obesity medications are contraindicated during pregnancy.
-                <br />
-                • <strong>Mandatory Standard of Care:</strong> Immediately discontinue non-insulin agents and transition to <strong>Insulin Therapy</strong> (Detemir, Glargine, Aspart, Lispro) with intensive SMBG/CGM.
-              </p>
+              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.1rem', color: '#701a75', lineHeight: '1.55' }}>
+                <li><strong>Avoid:</strong> Oral drugs, SGLT2i, GLP-1, RAASi, statins, obesity drugs.</li>
+                <li><strong>Use:</strong> Insulin with CGM/SMBG.</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -482,43 +470,42 @@ export default function MedicationDecisionPage() {
             <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                 <span className="badge badge-blue" style={{ fontWeight: 700 }}>Tier 2: Moderate Efficacy</span>
-                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e40af' }}>8–15% Weight Loss</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e40af' }}>6–8% Weight Loss</span>
               </div>
               <h3 style={{ fontSize: '1.05rem', color: '#1e3a8a', marginBottom: '0.5rem' }}>
-                Qsymia & Saxenda
+                Saxenda (Liraglutide 3.0 mg)
               </h3>
               <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#1d4ed8', lineHeight: '1.6' }}>
-                <li><strong>Phentermine / Topiramate ER (Qsymia):</strong> 8–10% weight loss. REMS program (teratogenicity risk). Avoid in glaucoma or hyperthyroidism.</li>
-                <li><strong>Liraglutide 3.0 mg (Saxenda):</strong> Daily SubQ GLP-1 RA; achieves ~8% mean weight reduction with established safety profile.</li>
+                <li><strong>Liraglutide 3.0 mg (Saxenda):</strong> Daily SubQ GLP-1 RA; achieves ~6–8% mean weight reduction with established CV safety profile (LEADER) and delays prediabetes progression to T2D.</li>
+                <li><strong>Clinical Role:</strong> Alternative incretin option if once-weekly dual GIP/GLP-1 or GLP-1 agents are contraindicated or unavailable.</li>
               </ul>
             </div>
 
             {/* Tier 3 */}
             <div style={{ background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <span className="badge badge-purple" style={{ fontWeight: 700 }}>Tier 3: Modest Efficacy</span>
-                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#6b21a8' }}>5–8% Weight Loss</span>
+                <span className="badge badge-purple" style={{ fontWeight: 700 }}>Tier 3: Non-Incretin Alternative</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#6b21a8' }}>~5% Weight Loss</span>
               </div>
               <h3 style={{ fontSize: '1.05rem', color: '#581c87', marginBottom: '0.5rem' }}>
-                Contrave & Orlistat
+                Orlistat (Xenical)
               </h3>
               <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#6b21a8', lineHeight: '1.6' }}>
-                <li><strong>Naltrexone / Bupropion (Contrave):</strong> 5–6% weight loss. Useful for food craving control and smoking cessation; contraindicated in seizure disorders or uncontrolled hypertension.</li>
-                <li><strong>Orlistat (Xenical):</strong> Gastric/pancreatic lipase inhibitor; 5% weight loss. Gastrointestinal fat malabsorption and fecal urgency limit long-term compliance.</li>
+                <li><strong>Orlistat (Xenical):</strong> Gastric/pancreatic lipase inhibitor; ~5% weight loss. Gastrointestinal fat malabsorption and fecal urgency limit long-term compliance.</li>
+                <li><strong>Clinical Role:</strong> Non-systemic option strictly reserved when all incretin-based therapies are contraindicated or not tolerated.</li>
               </ul>
             </div>
           </div>
 
-          {/* Short-Term & Pregnancy Warning Alert */}
+          {/* Critical Obesity Pharmacotherapy Warnings */}
           <div style={{ marginTop: '1.25rem', background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: '#9f1239', fontSize: '0.85rem' }}>
-              <span>⚠️ Critical Obesity Pharmacotherapy Warnings:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, color: '#9f1239', fontSize: '0.85rem' }}>
+              <IconAlert size={15} /> Key Warnings
             </div>
-            <p style={{ margin: '0.35rem 0 0 0', fontSize: '0.82rem', color: '#881337', lineHeight: '1.5' }}>
-              1. <strong>Phentermine Monotherapy:</strong> Approved for short-term use only (&le;3 months, Schedule IV). Requires close monitoring of heart rate and blood pressure; avoid in CAD.
-              <br />
-              2. <strong>Absolute Pregnancy Contraindication:</strong> All anti-obesity agents are contraindicated during pregnancy due to potential fetal toxicity and maternal-fetal nutritional deprivation.
-            </p>
+            <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.82rem', color: '#881337', lineHeight: '1.5' }}>
+              <li><strong>Deprecated:</strong> Phentermine, Qsymia, and Contrave removed (favor incretins).</li>
+              <li><strong>Pregnancy:</strong> All anti-obesity drugs are strictly contraindicated.</li>
+            </ul>
           </div>
         </div>
       )}

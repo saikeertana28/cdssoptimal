@@ -113,15 +113,15 @@ public class MedicationAdjustmentService {
                         if (!currentDoseStr.contains("2000") && a1cGap > 0.0) {
                             result.getDoseOptimizationOptions().add(new MedicationAdjustmentOptionDTO(
                                     "DOSE_OPTIMIZATION",
-                                    "Optimize Metformin to Maximum Approved Dose (2000 mg/day)",
+                                    "Increase Metformin to 2000 mg/day",
                                     "Metformin",
                                     med.getMedicationName() + " (" + med.getDosage() + " " + med.getFrequency() + ")",
-                                    "Metformin 1000 mg twice daily with meals (Total 2000 mg/day)",
+                                    "Metformin 1000 mg BID with meals",
                                     "1000 mg",
                                     "Twice daily with meals",
-                                    "Patient's eGFR is " + egfr + " mL/min (≥45 mL/min), permitting full dose titration. Titrating Metformin from 1000 mg to 2000 mg/day provides up to 0.5-0.8% further A1C reduction with low hypoglycemia risk.",
-                                    "AACE/ADA 2026: Titrate by 500 mg weekly with meals up to 2000 mg/day maximum maintenance dose.",
-                                    "Monitor for gastrointestinal tolerability. Advise patient to take with meals.",
+                                    "eGFR " + egfr + " (≥45) allows full dose; adds ~0.5–0.8% A1C drop.",
+                                    "Titrate +500 mg weekly up to 2000 mg/day.",
+                                    "Take with meals; monitor GI symptoms.",
                                     "RECOMMENDED"
                             ));
                         }
@@ -135,15 +135,15 @@ public class MedicationAdjustmentService {
                     if (a1cGap > 0.0) {
                         result.getDoseOptimizationOptions().add(new MedicationAdjustmentOptionDTO(
                                 "DOSE_OPTIMIZATION",
-                                "Titrate Semaglutide SC from 0.5 mg to 1.0 mg Weekly",
+                                "Increase Semaglutide to 1.0 mg weekly",
                                 "Semaglutide SC",
                                 med.getMedicationName() + " (" + med.getDosage() + " " + med.getFrequency() + ")",
-                                "Semaglutide SC 1.0 mg subcutaneously once weekly",
+                                "Semaglutide 1.0 mg SC weekly",
                                 "1.0 mg",
                                 "Once weekly",
-                                "Patient has completed initial 4-week dose-escalation. A1C remains above target (" + updatedA1c + "% vs target " + targetA1c + "%). Escalating to 1.0 mg weekly significantly improves glycemic efficacy and cardiorenal risk reduction.",
-                                "AACE/ADA 2026: Maintenance dose 0.5 mg weekly may be escalated to 1.0 mg weekly, and further up to 2.0 mg weekly after ≥4 weeks if needed.",
-                                "Reinforce dietary portion control to minimize transient nausea.",
+                                "A1C " + updatedA1c + "% above target (" + targetA1c + "%). Higher dose improves A1C and CV protection.",
+                                "Step up every ≥4 weeks (0.5 → 1.0 → max 2.0 mg).",
+                                "Watch for nausea; smaller meals help.",
                                 "RECOMMENDED"
                         ));
                     }
@@ -151,15 +151,15 @@ public class MedicationAdjustmentService {
                     if (a1cGap > 0.5) {
                         result.getDoseOptimizationOptions().add(new MedicationAdjustmentOptionDTO(
                                 "DOSE_OPTIMIZATION",
-                                "Titrate Semaglutide SC to Maximum Approved Dose 2.0 mg Weekly",
+                                "Increase Semaglutide to 2.0 mg weekly",
                                 "Semaglutide SC",
                                 med.getMedicationName() + " (" + med.getDosage() + " " + med.getFrequency() + ")",
-                                "Semaglutide SC 2.0 mg subcutaneously once weekly",
+                                "Semaglutide 2.0 mg SC weekly",
                                 "2.0 mg",
                                 "Once weekly",
-                                "A1C gap of +" + a1cGap + "% persists. Increasing Semaglutide to maximum approved 2.0 mg weekly dose provides potent additional glycemic lowering and weight loss.",
-                                "FDA/AACE Approved Maximum Dose: 2.0 mg SC once weekly.",
-                                "Verify patient tolerance to 1.0 mg dose prior to escalation.",
+                                "A1C gap +" + a1cGap + "%. Max dose gives added A1C and weight drop.",
+                                "Max approved dose: 2.0 mg weekly.",
+                                "Confirm 1.0 mg tolerated first.",
                                 "ROUTINE"
                         ));
                     }
@@ -171,15 +171,15 @@ public class MedicationAdjustmentService {
                 if (currentDoseStr.contains("10") && egfr >= 30 && a1cGap > 0.0) {
                     result.getDoseOptimizationOptions().add(new MedicationAdjustmentOptionDTO(
                             "DOSE_OPTIMIZATION",
-                            "Titrate Empagliflozin from 10 mg to 25 mg Once Daily",
+                            "Increase Empagliflozin to 25 mg QD",
                             "Empagliflozin",
                             med.getMedicationName() + " (" + med.getDosage() + " " + med.getFrequency() + ")",
-                            "Empagliflozin 25 mg orally once daily in the morning",
+                            "Empagliflozin 25 mg PO QD",
                             "25 mg",
-                            "Once daily in the morning",
-                            "eGFR is " + egfr + " mL/min (≥30 mL/min). Titrating to 25 mg daily provides additional glycemic control while maintaining proven cardiorenal protective benefits.",
-                            "AACE/ADA 2026: 10 mg daily may be increased to 25 mg daily for additional glycemic lowering in eligible patients with eGFR ≥ 30.",
-                            "Ensure adequate hydration; monitor for mycotic genital infections.",
+                            "Once daily",
+                            "eGFR " + egfr + " (≥30). Higher dose lowers A1C further.",
+                            "10 mg → 25 mg QD if eGFR ≥30.",
+                            "Hydration; genital infection risk.",
                             "ROUTINE"
                     ));
                 }
@@ -190,15 +190,15 @@ public class MedicationAdjustmentService {
                 if ((currentDoseStr.contains("2.5") || currentDoseStr.contains("5")) && a1cGap > 0.0) {
                     result.getDoseOptimizationOptions().add(new MedicationAdjustmentOptionDTO(
                             "DOSE_OPTIMIZATION",
-                            "Titrate Tirzepatide (GIP/GLP-1 RA) to 7.5 mg or 10 mg Weekly",
+                            "Increase Tirzepatide to 7.5 mg weekly",
                             "Tirzepatide",
                             med.getMedicationName() + " (" + med.getDosage() + " " + med.getFrequency() + ")",
-                            "Tirzepatide 7.5 mg subcutaneously once weekly",
+                            "Tirzepatide 7.5 mg SC weekly",
                             "7.5 mg",
                             "Once weekly",
-                            "Tirzepatide titration by 2.5 mg every 4 weeks provides potent dose-dependent A1C and weight reduction for glycemic goal attainment.",
-                            "Authoritative Titration: 2.5 mg -> 5 mg -> 7.5 mg -> 10 mg -> 12.5 mg -> max 15 mg weekly.",
-                            "Monitor for gastrointestinal symptoms; ensure gradual dose steps.",
+                            "Step-up titration adds further A1C and weight loss.",
+                            "2.5 → 5 → 7.5 → 10 → 12.5 → 15 mg (q4 wks).",
+                            "Monitor GI tolerability.",
                             "RECOMMENDED"
                     ));
                 }
@@ -213,15 +213,15 @@ public class MedicationAdjustmentService {
             if (hasHF && !activeClasses.contains("SGLT2I")) {
                 result.getClassAdditionOptions().add(new MedicationAdjustmentOptionDTO(
                         "CLASS_ADDITION",
-                        "Add SGLT2 Inhibitor with Proven Heart Failure Benefit (Dapagliflozin / Empagliflozin)",
+                        "Add SGLT2i (Dapagliflozin / Empagliflozin)",
                         "SGLT2 Inhibitor",
-                        "None currently active",
-                        "Dapagliflozin 10 mg QD OR Empagliflozin 10 mg QD",
+                        "None",
+                        "Dapagliflozin 10 mg or Empagliflozin 10 mg QD",
                         "10 mg",
-                        "Once daily in the morning",
-                        "Patient has established Heart Failure. AACE 2026 & ADA guidelines place SGLT2 inhibitors as Priority 1 therapy to reduce HF hospitalizations and cardiovascular mortality, regardless of baseline A1C.",
-                        "Authoritative guideline: SGLT2i initiation supported down to eGFR ≥ 20 mL/min for heart failure benefit.",
-                        "Assess volume status and diuretic dose. Counsel on genital hygiene and euglycemic DKA precautions.",
+                        "Once daily",
+                        "Priority 1 for Heart Failure — lowers HF hospitalization and CV death.",
+                        "Can start down to eGFR ≥20 mL/min.",
+                        "Check volume/diuretics; counsel on eDKA.",
                         "URGENT_SAFETY"
                 ));
             }
@@ -230,15 +230,15 @@ public class MedicationAdjustmentService {
             if (hasCKD && !activeClasses.contains("SGLT2I") && egfr >= 20) {
                 result.getClassAdditionOptions().add(new MedicationAdjustmentOptionDTO(
                         "CLASS_ADDITION",
-                        "Add SGLT2 Inhibitor for Renal Progression Delay (Empagliflozin / Dapagliflozin)",
+                        "Add SGLT2i for CKD Protection",
                         "SGLT2 Inhibitor",
-                        "None currently active",
-                        "Empagliflozin 10 mg QD OR Dapagliflozin 10 mg QD",
+                        "None",
+                        "Empagliflozin 10 mg or Dapagliflozin 10 mg QD",
                         "10 mg",
                         "Once daily",
-                        "Patient has Chronic Kidney Disease (eGFR " + egfr + " mL/min or albuminuria). SGLT2 inhibitors slow CKD progression, reduce doubling of serum creatinine, and lower cardiovascular events.",
-                        "ADA/AACE 2026: Initiate SGLT2i at eGFR ≥ 20 mL/min for organ protection.",
-                        "Check baseline renal function; transient eGFR dip (up to 30%) upon initiation reflects hemodynamic reduction of intraglomerular pressure and is expected.",
+                        "CKD (eGFR " + egfr + ") — slows kidney decline and lowers CV events.",
+                        "Initiate down to eGFR ≥20 mL/min.",
+                        "Mild initial eGFR dip (≤30%) is expected.",
                         "RECOMMENDED"
                 ));
             }
@@ -248,15 +248,15 @@ public class MedicationAdjustmentService {
                     && !activeClasses.contains("GLP1_RA") && !activeClasses.contains("GIP_GLP1_RA")) {
                 result.getClassAdditionOptions().add(new MedicationAdjustmentOptionDTO(
                         "CLASS_ADDITION",
-                        "Add GLP-1 Receptor Agonist with Proven Cardiovascular & Renal Benefit (Semaglutide)",
+                        "Add GLP-1 RA (Semaglutide)",
                         "GLP-1 RA",
-                        "None currently active",
-                        "Semaglutide SC 0.25 mg once weekly x 4 weeks, then titrate to 0.5 mg once weekly",
-                        "0.25 mg weekly x 4 wks -> 0.5 mg weekly",
-                        "Once weekly subcutaneously",
-                        "Patient has established ASCVD, vascular risk, or significant weight/renal management goals. GLP-1 RAs reduce MACE (nonfatal MI, nonfatal stroke, CV death) and provide profound glycemic and weight control.",
-                        "ADA 2026 / AACE 2026: Preferred first-line/add-on agent with proven CV and renal benefits.",
-                        "CRITICAL GUARDRAIL: If patient is taking a DPP-4 inhibitor, discontinue DPP-4i prior to initiating GLP-1 RA.",
+                        "None",
+                        "Semaglutide 0.25 mg weekly × 4 wks, then 0.5 mg weekly",
+                        "0.25 mg → 0.5 mg",
+                        "Once weekly SC",
+                        "Reduces MACE, supports weight loss, and protects kidneys.",
+                        "AACE 2026 preferred cardiorenal add-on.",
+                        "Stop DPP-4i before starting.",
                         "RECOMMENDED"
                 ));
             }
@@ -265,15 +265,15 @@ public class MedicationAdjustmentService {
             if (!activeClasses.contains("METFORMIN") && egfr >= 30 && !hasHF) {
                 result.getClassAdditionOptions().add(new MedicationAdjustmentOptionDTO(
                         "CLASS_ADDITION",
-                        "Add Metformin Foundation Therapy (eGFR " + egfr + " mL/min)",
+                        "Add Metformin (eGFR " + egfr + ")",
                         "Metformin",
-                        "None currently active",
-                        "Metformin 500 mg once daily with evening meal, titrate to 500 mg BID after 1 week",
+                        "None",
+                        "Metformin 500 mg daily, then 500 mg BID after 1 wk",
                         "500 mg BID",
                         "With meals",
-                        "Metformin remains an effective, weight-neutral, affordable foundation therapy when eGFR ≥ 30 mL/min.",
-                        "Start at 500 mg daily with food and titrate weekly to minimize gastrointestinal effects.",
-                        "Contraindicated if eGFR drops below 30 mL/min.",
+                        "Affordable, weight-neutral first-line agent (eGFR ≥30).",
+                        "Titrate slowly with food.",
+                        "Stop if eGFR <30 mL/min.",
                         "ROUTINE"
                 ));
             }
@@ -286,15 +286,15 @@ public class MedicationAdjustmentService {
         if (activeClasses.contains("METFORMIN") && (tolerability.contains("diarrhea") || tolerability.contains("nausea") || tolerability.contains("gi") || tolerability.contains("vomit"))) {
             result.getMedicationSwitchOptions().add(new MedicationAdjustmentOptionDTO(
                     "MEDICATION_SWITCH",
-                    "Switch Metformin to SGLT2 Inhibitor or DPP-4 Inhibitor due to GI Intolerance",
+                    "Switch Metformin → SGLT2i or DPP-4i",
                     "Metformin",
-                    "Metformin active with reported gastrointestinal intolerance",
-                    "Discontinue Metformin -> Initiate Empagliflozin 10 mg QD OR Linagliptin 5 mg QD",
+                    "Metformin (GI intolerance)",
+                    "Stop Metformin; start Empagliflozin 10 mg or Linagliptin 5 mg QD",
                     "Empagliflozin 10 mg",
                     "Once daily",
-                    "Patient reports persistent GI adverse effects (nausea/diarrhea) impairing tolerability and adherence. Switching to an SGLT2 inhibitor (Empagliflozin) maintains effective glycemic control with cardiorenal protection and zero GI distress.",
-                    "Clinical Practice Consensus: In severe biguanide intolerance, switch to an alternative well-tolerated class without delay.",
-                    "Confirm complete resolution of GI symptoms after Metformin cessation.",
+                    "Persistent GI side effects; alternatives maintain control without GI distress.",
+                    "Switch when intolerance impairs adherence.",
+                    "Confirm GI symptoms resolve.",
                     "URGENT_SAFETY"
             ));
         }
@@ -303,15 +303,15 @@ public class MedicationAdjustmentService {
         if (activeClasses.contains("SULFONYLUREA") && (hypoEvents > 0 || tolerability.contains("hypo") || updatedA1c < 6.5)) {
             result.getMedicationSwitchOptions().add(new MedicationAdjustmentOptionDTO(
                     "MEDICATION_SWITCH",
-                    "Switch Sulfonylurea to GLP-1 RA or SGLT2i to Eliminate Severe Hypoglycemia Risk",
-                    "Sulfonylurea (Glimepiride/Gliclazide)",
-                    "Active Sulfonylurea with documented hypoglycemia events (" + hypoEvents + " episodes)",
-                    "Discontinue Sulfonylurea -> Initiate Semaglutide SC 0.25 mg weekly OR Empagliflozin 10 mg QD",
+                    "Switch Sulfonylurea → GLP-1 RA or SGLT2i",
+                    "Sulfonylurea",
+                    "Sulfonylurea (" + hypoEvents + " hypo events)",
+                    "Stop SU; start Semaglutide 0.25 mg weekly or Empagliflozin 10 mg QD",
                     "Semaglutide 0.25 mg / Empagliflozin 10 mg",
-                    "Once weekly / Once daily",
-                    "Sulfonylureas stimulate uncoupled insulin secretion, posing substantial risk of dangerous hypoglycemia. Switching to GLP-1 RA or SGLT2i eliminates intrinsic hypoglycemia risk while delivering weight loss and organ protection.",
-                    "ADA/AACE 2026: De-prescribe or switch secretagogues in patients experiencing recurrent hypoglycemia.",
-                    "Instruct patient to monitor blood glucose during transition period.",
+                    "Weekly / Daily",
+                    "Eliminates SU hypoglycemia risk; adds organ protection.",
+                    "De-prescribe SU after hypoglycemia.",
+                    "Monitor BG during switch.",
                     "URGENT_SAFETY"
             ));
         }
@@ -320,15 +320,15 @@ public class MedicationAdjustmentService {
         if (activeClasses.contains("DPP4I") && (a1cGap > 0.8 || isObese || hasASCVD || hasMASLD)) {
             result.getMedicationSwitchOptions().add(new MedicationAdjustmentOptionDTO(
                     "MEDICATION_SWITCH",
-                    "Switch DPP-4 Inhibitor to GLP-1 RA (Semaglutide) or GIP/GLP-1 RA (Tirzepatide)",
-                    "DPP-4 Inhibitor (Sitagliptin/Linagliptin)",
-                    "Active DPP-4 inhibitor with unmet glycemic/weight target (A1C " + updatedA1c + "%)",
-                    "Discontinue DPP-4i -> Initiate Semaglutide SC 0.25 mg weekly OR Tirzepatide 2.5 mg weekly",
+                    "Switch DPP-4i → Semaglutide or Tirzepatide",
+                    "DPP-4 Inhibitor",
+                    "DPP-4i (A1C " + updatedA1c + "%)",
+                    "Stop DPP-4i; start Semaglutide 0.25 mg or Tirzepatide 2.5 mg weekly",
                     "Semaglutide 0.25 mg / Tirzepatide 2.5 mg",
-                    "Once weekly subcutaneously",
-                    "DPP-4 inhibitors have modest A1C reduction (~0.6-0.8%) and are weight neutral without proven MACE or weight benefit. Switching to injectable GLP-1 RA or dual incretin Tirzepatide provides 1.5-2.5% A1C lowering and profound cardiorenal/weight efficacy.",
-                    "STRICT COMBINATION RULE: DPP-4 inhibitor must be discontinued on the day GLP-1 RA is initiated.",
-                    "Counsel on injection technique and gradual dose titration.",
+                    "Once weekly SC",
+                    "Stronger A1C drop (1.5–2.5%), weight loss, and CV/renal benefit.",
+                    "Stop DPP-4i the day GLP-1 RA starts.",
+                    "Review injection technique & titration.",
                     "RECOMMENDED"
             ));
         }
@@ -341,29 +341,29 @@ public class MedicationAdjustmentService {
             if (egfr < 30.0) {
                 result.getSafetyReductionDiscontinuationOptions().add(new MedicationAdjustmentOptionDTO(
                         "SAFETY_DISCONTINUATION",
-                        "MANDATORY CONTRAINDICATION: Discontinue Metformin Immediately (eGFR < 30 mL/min)",
+                        "Stop Metformin (eGFR <30)",
                         "Metformin",
-                        "Active Metformin with severe renal impairment (eGFR: " + egfr + " mL/min)",
-                        "DISCONTINUE Metformin completely",
+                        "Metformin (eGFR " + egfr + ")",
+                        "Discontinue Metformin",
                         "0 mg",
                         "Discontinued",
-                        "CRITICAL RENAL CONTRAINDICATION: Metformin is strictly contraindicated when eGFR < 30 mL/min/1.73m² due to impaired clearance and high risk of life-threatening lactic acidosis.",
-                        "FDA Boxed Warning & ADA/AACE 2026: Metformin is contraindicated in severe renal impairment (eGFR < 30).",
-                        "Provide alternative renal-safe therapy (e.g. SGLT2i, GLP-1 RA, or Insulin).",
+                        "Contraindicated at eGFR <30 (lactic acidosis risk).",
+                        "FDA Boxed Warning; AACE 2026.",
+                        "Use renal-safe option (SGLT2i/GLP-1/Insulin).",
                         "CRITICAL"
                 ));
             } else if (egfr < 45.0) {
                 result.getSafetyReductionDiscontinuationOptions().add(new MedicationAdjustmentOptionDTO(
                         "SAFETY_REDUCTION",
-                        "Renal Dose Reduction: Reduce Metformin to Maximum 1000 mg/day (eGFR 30-44 mL/min)",
+                        "Reduce Metformin to Max 1000 mg/day",
                         "Metformin",
-                        "Active Metformin at higher dose with moderate renal impairment (eGFR: " + egfr + " mL/min)",
-                        "Reduce Metformin to 500 mg twice daily (Max 1000 mg/day)",
+                        "Metformin (eGFR " + egfr + ")",
+                        "500 mg BID (max 1000 mg/day)",
                         "500 mg BID",
                         "Twice daily with meals",
-                        "Patient's eGFR has declined to " + egfr + " mL/min (stage 3b CKD). Maximum safe Metformin dose is 1000 mg/day. Monitor renal function every 3 months.",
-                        "Authoritative guideline: In patients with eGFR 30-44 mL/min, halve dose to maximum 1000 mg daily.",
-                        "Reassess eGFR in 3 months; discontinue if eGFR drops below 30 mL/min.",
+                        "eGFR 30–44 — cap dose at 1000 mg/day.",
+                        "AACE 2026 renal dosing rule.",
+                        "Recheck eGFR in 3 months; stop if <30.",
                         "URGENT_SAFETY"
                 ));
             }
@@ -373,15 +373,15 @@ public class MedicationAdjustmentService {
         if (activeClasses.contains("DPP4I") && (activeClasses.contains("GLP1_RA") || activeClasses.contains("GIP_GLP1_RA"))) {
             result.getSafetyReductionDiscontinuationOptions().add(new MedicationAdjustmentOptionDTO(
                     "SAFETY_DISCONTINUATION",
-                    "MANDATORY GUARDRAIL: Discontinue DPP-4 Inhibitor (Incretin Duplication)",
+                    "Stop DPP-4i (Incretin Duplication)",
                     "DPP-4 Inhibitor",
-                    "Simultaneous active DPP-4 inhibitor and GLP-1 RA / GIP-GLP-1 RA detected",
-                    "DISCONTINUE DPP-4 inhibitor immediately; continue GLP-1 RA",
+                    "DPP-4i + GLP-1/GIP-GLP-1 active",
+                    "Discontinue DPP-4i; continue GLP-1 RA",
                     "0 mg",
                     "Discontinued",
-                    "AACE 2026 STRICT RULE: Concurrent use of a DPP-4 inhibitor with a GLP-1 RA or GIP/GLP-1 RA is inappropriate. DPP-4 inhibitors provide no additive glycemic efficacy over pharmacological GLP-1 concentrations and unnecessarily increase drug burden.",
-                    "AACE 2026 Consensus Statement Algorithm Step 8: Do not combine DPP-4i with GLP-1 RA or GIP/GLP-1 RA.",
-                    "Stop DPP-4 inhibitor immediately without washout period.",
+                    "No added benefit with GLP-1 RA; avoid duplication.",
+                    "AACE 2026 Fig. 7/9.",
+                    "Stop immediately (no washout needed).",
                     "CRITICAL"
             ));
         }
@@ -390,15 +390,15 @@ public class MedicationAdjustmentService {
         if (hasHF && activeClasses.contains("TZD")) {
             result.getSafetyReductionDiscontinuationOptions().add(new MedicationAdjustmentOptionDTO(
                     "SAFETY_DISCONTINUATION",
-                    "MANDATORY CONTRAINDICATION: Discontinue Pioglitazone (Heart Failure Exacerbation)",
+                    "Stop Pioglitazone (Heart Failure)",
                     "Pioglitazone (TZD)",
-                    "Active Pioglitazone in patient with documented Heart Failure",
-                    "DISCONTINUE Pioglitazone immediately",
+                    "Active TZD in HF",
+                    "Discontinue Pioglitazone",
                     "0 mg",
                     "Discontinued",
-                    "CONTRAINDICATION: Thiazolidinediones cause renal sodium reabsorption and fluid retention, precipitating congestive heart failure and cardiac decompensation.",
-                    "FDA Boxed Warning: TZDs cause or exacerbate congestive heart failure; contraindicated in symptomatic HF.",
-                    "Switch to SGLT2 inhibitor (Dapagliflozin/Empagliflozin) for heart failure benefit.",
+                    "Fluid retention worsens Heart Failure.",
+                    "FDA Boxed Warning.",
+                    "Switch to SGLT2i.",
                     "CRITICAL"
             ));
         }
@@ -407,15 +407,15 @@ public class MedicationAdjustmentService {
         if (hypoEvents > 0 && activeClasses.contains("SULFONYLUREA")) {
             result.getSafetyReductionDiscontinuationOptions().add(new MedicationAdjustmentOptionDTO(
                     "SAFETY_REDUCTION",
-                    "Safety De-escalation: Reduce Sulfonylurea Dose by 50% or Taper Off",
+                    "Cut Sulfonylurea Dose by 50%",
                     "Sulfonylurea",
-                    "Active Sulfonylurea with recurrent hypoglycemia (" + hypoEvents + " events)",
-                    "Reduce Sulfonylurea dose by 50% (or discontinue in favor of low-hypoglycemia agent)",
+                    "SU (" + hypoEvents + " hypo events)",
+                    "Reduce by 50% or discontinue",
                     "50% of current dose",
                     "Once daily with meals",
-                    "Patient has experienced documented hypoglycemia. De-escalating sulfonylurea dose is necessary to protect against falls, cardiac arrhythmias, and cognitive impairment.",
-                    "ADA Standards of Care 2026: Re-evaluate and reduce secretagogue dosing whenever hypoglycemia occurs.",
-                    "Provide fast-acting carbohydrate rescue guidance and review glucose monitoring.",
+                    "Prevents recurrent hypoglycemia.",
+                    "AACE/ADA 2026 safety rule.",
+                    "Review rescue carbs & glucose log.",
                     "URGENT_SAFETY"
             ));
         }
@@ -431,44 +431,43 @@ public class MedicationAdjustmentService {
                 // Insulin Initiation
                 result.getInsulinPathwayOptions().add(new MedicationAdjustmentOptionDTO(
                         "INSULIN_TITRATION",
-                        "Verified Basal Insulin Initiation Pathway (A1C " + updatedA1c + "% - High Glycemic Gap)",
-                        "Basal Insulin (Glargine U-100 or Degludec)",
-                        "Non-insulin regimen (A1C gap of +" + a1cGap + "%)",
-                        "Initiate Basal Insulin 10 units once daily at bedtime (or 0.1 - 0.2 units/kg/day = " + Math.round(weight * 0.15) + " units/day)",
-                        "10 units (or 0.15 units/kg)",
-                        "Once daily at bedtime or consistent time",
-                        "Indication: Severe hyperglycemia (A1C ≥10.0%) or persistent failure to achieve glycemic control despite combination non-insulin therapies. Basal insulin rapidly overcomes glucotoxicity with predictable glucose lowering.",
-                        "ADA/AACE 2026 Verified Protocol: Start 10 units daily or 0.1-0.2 units/kg/day. Titrate by 2 units every 3 days until fasting BG reaches 80-130 mg/dL without hypoglycemia. If fasting BG < 70 mg/dL, decrease dose by 10-20% immediately.",
-                        "Patient education required: injection technique, glucose log, hypoglycemia recognition and rule of 15 rescue.",
+                        "Start Basal Insulin (A1C " + updatedA1c + "%)",
+                        "Basal Insulin (Glargine / Degludec)",
+                        "Non-insulin (gap +" + a1cGap + "%)",
+                        "10 U QD or ~" + Math.round(weight * 0.15) + " U/day (0.15 U/kg)",
+                        "10 units (0.15 U/kg)",
+                        "Once daily",
+                        "A1C ≥10% or high gap despite dual therapy.",
+                        "Titrate +2 U q3d to FBG 80–130; cut 10–20% if <70.",
+                        "Teach injection, glucose log & Rule of 15.",
                         severeHyperglycemia ? "CRITICAL" : "RECOMMENDED"
                 ));
             } else {
                 // Insulin Titration for Existing Insulin User
                 result.getInsulinPathwayOptions().add(new MedicationAdjustmentOptionDTO(
                         "INSULIN_TITRATION",
-                        "Verified Basal Insulin Titration Algorithm (Fasting Target 80 - 130 mg/dL)",
+                        "Titrate Basal Insulin (Target FBG 80–130)",
                         "Basal Insulin",
-                        "Currently on Basal Insulin with A1C " + updatedA1c + "% (Gap: +" + a1cGap + "%)",
-                        "Titrate Basal Insulin by 2 units every 3 days based on fasting blood glucose",
-                        "+2 units every 3 days",
-                        "Guided by fasting BG pattern",
-                        "Patient's A1C remains above target. Structured patient-driven or clinician-guided titration by 2 units every 3 days safely normalizes fasting hyperglycemia while avoiding sudden hypoglycemia.",
-                        "Authoritative Titration: Fasting BG > 130 mg/dL -> +2 units every 3 days. Fasting BG 80-130 mg/dL -> Maintain dose. Fasting BG < 70 mg/dL -> Reduce dose by 2-4 units (or 10-20%).",
-                        "Monitor for overbasalization (basal dose > 0.5 units/kg/day). If basal dose exceeds 0.5 units/kg, assess for prandial insulin or GLP-1 RA addition.",
+                        "Active basal (A1C " + updatedA1c + "%)",
+                        "+2 U every 3 days if FBG >130 mg/dL",
+                        "+2 U q3d",
+                        "Per fasting BG",
+                        "A1C above target — structured basal titration.",
+                        "FBG >130: +2 U | 80–130: hold | <70: cut 10–20%.",
+                        "Watch overbasalization (>0.5 U/kg/day).",
                         "RECOMMENDED"
                 ));
             }
         }
 
         // Summary statement
-        result.setClinicalSummary(
-                "Follow-up visit assessment: Current HbA1c is " + updatedA1c + "% vs individualized target of " + targetA1c +
-                "% (A1C Gap: " + (a1cGap > 0 ? "+" + a1cGap : a1cGap) + "%). " +
-                (inertia ? "THERAPEUTIC INERTIA WARNING: Treatment intensification is indicated within ≤3 months. " : "") +
-                "Active medications reviewed: " + activeMeds.size() + " agent(s). eGFR is " + egfr + " mL/min. " +
-                "CDSS generated " + (result.getDoseOptimizationOptions().size() + result.getClassAdditionOptions().size() +
+        int totalOpts = result.getDoseOptimizationOptions().size() + result.getClassAdditionOptions().size() +
                 result.getMedicationSwitchOptions().size() + result.getSafetyReductionDiscontinuationOptions().size() +
-                result.getInsulinPathwayOptions().size()) + " source-supported adjustment options for clinician review."
+                result.getInsulinPathwayOptions().size();
+        result.setClinicalSummary(
+                "A1C " + updatedA1c + "% vs ≤" + targetA1c + "% (Gap " + (a1cGap > 0 ? "+" + a1cGap : a1cGap) + "%) · eGFR " + egfr + " · " +
+                activeMeds.size() + " meds · " + totalOpts + " options" +
+                (inertia ? " · Intensify within 3 mo" : "")
         );
 
         return result;

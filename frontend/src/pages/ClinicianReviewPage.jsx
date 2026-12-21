@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { IconUser } from '../components/Icons';
 
 export default function ClinicianReviewPage() {
   const location = useLocation();
@@ -76,19 +77,31 @@ export default function ClinicianReviewPage() {
           <span className="badge badge-teal">Decision Verification</span>
         </div>
 
-        <div className="alert-box alert-high" style={{ marginBottom: '1.5rem' }}>
-          <strong>MANDATORY CLINICAL RULE:</strong> Clinical decision support recommendation — clinician review required. 
-          The system provides decision support only. The treating clinician makes the final treatment decision and maintains full authorization responsibility.
+        <div className="alert-box alert-high" style={{ marginBottom: '1.25rem' }}>
+          <strong>Advisory only:</strong> The treating clinician retains final prescribing authority.
         </div>
 
         {/* Patient & CDSS Summary Context */}
-        <div style={{ background: 'var(--bg-subtle)', padding: '1rem', borderRadius: 'var(--radius-sm)', marginBottom: '1.5rem' }}>
-          <div style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--text-muted)' }}>CDSS PATHWAY RECOMMENDATION</div>
-          <div style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--primary)', margin: '0.2rem 0' }}>
+        <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: 'var(--radius-sm)', border: '1px solid #e2e8f0', marginBottom: '1.5rem' }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            CDSS Pathway Recommendation
+          </div>
+          <div style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--primary)', margin: '0.25rem 0 0.75rem 0' }}>
             {result.selectedPathwayName}
           </div>
-          <div style={{ fontSize: '0.88rem' }}>
-            Patient: <strong>{result.patientName}</strong> | Current A1C: {result.currentA1c}% | Target: &le;{result.targetA1c}% | eGFR: {result.egfr} mL/min
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <span className="p16-pill" style={{ background: '#ffffff', color: '#0f766e', fontWeight: 700 }}>
+              <IconUser size={13} /> {result.patientName}
+            </span>
+            <span className="p16-pill" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#fde68a' }}>
+              Current A1C: {result.currentA1c}%
+            </span>
+            <span className="p16-pill" style={{ background: '#e0f2fe', color: '#0369a1', borderColor: '#bae6fd' }}>
+              Target: &le;{result.targetA1c}%
+            </span>
+            <span className="p16-pill" style={{ background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' }}>
+              eGFR: {result.egfr} mL/min
+            </span>
           </div>
         </div>
 

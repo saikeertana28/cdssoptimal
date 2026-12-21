@@ -12,9 +12,9 @@ when
     $k : KidneyFact( egfr == null )
 then
     insert(new MissingDataFact(
-        "eGFR (Kidney Function)",
-        "Missing eGFR prevents assessment of renal safety cutoffs, SGLT2i initiation eligibility (threshold >=20 mL/min), Metformin safety (contraindicated if <30 mL/min), and KDIGO staging.",
-        "Obtain serum creatinine / eGFR before finalizing medication orders."
+        "eGFR",
+        "Needed for Metformin/SGLT2i renal cutoffs and KDIGO staging.",
+        "Order serum creatinine / eGFR."
     ));
 end
 
@@ -23,9 +23,9 @@ when
     $k : KidneyFact( uacrMgG == null )
 then
     insert(new MissingDataFact(
-        "UACR (Urine Albumin-to-Creatinine Ratio)",
-        "Missing UACR prevents accurate KDIGO micro/macroalbuminuria staging and evaluation of Finerenone eligibility (UACR >=30 mg/g).",
-        "Order spot urine albumin-to-creatinine ratio."
+        "UACR",
+        "Needed for KDIGO staging and Finerenone check (≥30 mg/g).",
+        "Order spot urine ACR."
     ));
 end
 
@@ -35,8 +35,8 @@ when
 then
     insert(new MissingDataFact(
         "Blood Pressure",
-        "Missing blood pressure prevents cardiovascular risk reduction assessment and staging per AACE Figure 5.",
-        "Measure sitting blood pressure."
+        "Needed for BP staging (AACE Fig. 5).",
+        "Measure sitting BP."
     ));
 end
 
@@ -45,9 +45,9 @@ when
     $cv : CardiovascularFact( ldlMgDl == null )
 then
     insert(new MissingDataFact(
-        "Lipid Panel (LDL-C)",
-        "Missing LDL-C prevents assessment of statin adequacy and non-statin (Ezetimibe / PCSK9i) add-on thresholds per AACE Figure 4.",
-        "Order fasting or non-fasting lipid profile."
+        "LDL-C",
+        "Needed for statin / add-on goal (AACE Fig. 4).",
+        "Order lipid panel."
     ));
 end
 
@@ -56,8 +56,8 @@ when
     $c : ComorbidityFact( state == ComorbidityState.UNKNOWN || state == ComorbidityState.NOT_ASSESSED )
 then
     insert(new MissingDataFact(
-        "Comorbidity Assessment: " + $c.getType().getDisplayName(),
-        "Condition status is " + $c.getState() + ". Cannot rule out presence of " + $c.getType().getDisplayName() + "; clinical considerations may be missed.",
-        "Clinician must review clinical records or diagnostic workup to confirm if " + $c.getType().getDisplayName() + " is PRESENT or ABSENT."
+        $c.getType().getDisplayName(),
+        "Status is " + $c.getState() + " — not confirmed.",
+        "Confirm PRESENT or ABSENT."
     ));
 end

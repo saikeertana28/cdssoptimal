@@ -17,10 +17,10 @@ then
         "Diabetes Diagnosis & Classification",
         RecommendationType.PRIMARY,
         "DIAGNOSIS_VERIFICATION",
-        "Overt Diabetes Confirmed (A1C >=6.5% or FPG >=126 mg/dL). Proceed to Algorithm 6 & Algorithm 7.",
+        "Overt diabetes confirmed — follow Algorithm 6/7.",
         1,
-        "AACE 2026 Figure 3 Step A: Laboratory criteria verified for overt diabetes mellitus.",
-        "2026 AACE Consensus Statement Figure 3",
+        "A1C ≥6.5% or FPG ≥126 mg/dL.",
+        "AACE 2026 Fig. 3",
         "A1C: " + $g.getCurrentA1c() + "%, FPG: " + $g.getBloodGlucoseMgDl() + " mg/dL"
     ));
 end
@@ -37,18 +37,18 @@ then
         "Atypical Diabetes / LADA Workup",
         RecommendationType.CAUTION,
         "WORKUP_LADA",
-        "Urgent Endocrinology Referral: Suspect Latent Autoimmune Diabetes in Adults (LADA) or adult-onset Type 1 Diabetes.",
+        "Urgent Endocrinology referral — suspect LADA / T1D.",
         2,
-        "AACE 2026 Figure 3 Step C & 2026 Corrigendum: Lean body habitus (BMI <23 kg/m²), young onset (<35), or rapid catabolism strongly suggests autoimmune beta-cell failure. Order islet autoantibodies (GAD65, IA-2, ZnT8) and fasting C-peptide with concomitant glucose >72 mg/dL. 2026 CORRIGENDUM RULE: Low C-peptide threshold is <300 pmol/L (0.9 ng/mL). Values <0.9 ng/mL confirm absolute insulin deficiency.",
-        "2026 AACE Consensus Statement Figure 3 & 2026 Corrigendum (PubMed 42283653)",
+        "Lean (<23), young (<35), or catabolic. Order GAD65/IA-2/ZnT8 & fasting C-peptide (<300 pmol/L = 0.9 ng/mL confirms insulin need).",
+        "AACE 2026 Fig. 3 & Corrigendum",
         "Young Age (" + $p.getAge() + " yrs), Lean BMI (" + $ls.getBmi() + " kg/m²), Catabolic Symptoms"
     ));
     insert(new SafetyAlertFact(
         "R-SAFE-03-LADA-AVOID-SGLT2I",
         "HIGH",
         "CONTRAINDICATION",
-        "In patients with suspected or confirmed LADA/Type 1 Diabetes, SGLT2 inhibitors are strictly contraindicated due to high risk of Euglycemic Diabetic Ketoacidosis (euDKA).",
-        "Withhold SGLT2 inhibitors. Initiate basal insulin therapy.",
-        "2026 AACE Consensus Statement Figure 3 & 2026 Corrigendum"
+        "Avoid SGLT2i in suspected LADA/T1D (eDKA risk).",
+        "Hold SGLT2i; start basal insulin.",
+        "AACE 2026 Fig. 3"
     ));
 end

@@ -59,99 +59,99 @@ public class Module11VaccineService {
         res.getVaccineSchedule().add(new VaccineItemDTO(
                 "Influenza (Flu)",
                 "DUE_ANNUALLY",
-                "Administer 1 dose of seasonal influenza vaccine annually (inactivated or recombinant).",
-                "Adults with diabetes have significantly higher rates of flu-related hospitalizations and ICU admissions. Standard or high-dose (if age ≥65)."
+                "1 dose every year.",
+                "High-dose preferred if age ≥65."
         ));
         due++;
         // 2. COVID-19
         res.getVaccineSchedule().add(new VaccineItemDTO(
                 "COVID-19",
                 "DUE_PER_SCHEDULE",
-                "Administer 1 or more updated doses per current CDC/ACIP recommendations and FDA approvals.",
-                "Diabetes triples risk of severe COVID-19 illness, acute ketoacidosis, and mortality."
+                "Updated annual CDC dose(s).",
+                "Reduces severe illness and DKA risk."
         ));
         due++;
         // 3. Pneumococcal Conjugate (All adults with DM age ≥19)
         res.getVaccineSchedule().add(new VaccineItemDTO(
-                "Pneumococcal (PCV20 / PCV21 or PCV15 + PPSV23)",
+                "Pneumococcal (PCV20 / PCV21)",
                 "STRONGLY_RECOMMENDED",
-                "Administer 1 dose of PCV20 OR PCV21; OR 1 dose of PCV15 followed by PPSV23 at ≥1 year (≥8 weeks if immunocompromised).",
-                "Mandatory for all adults with diabetes mellitus age 19 and older due to increased risk of invasive pneumococcal disease and pneumonia bacteremia."
+                "1 dose PCV20/21, or PCV15 + PPSV23.",
+                "All adults with diabetes age ≥19."
         ));
         due++;
         // 4. Hepatitis B
         if (age <= 59) {
             res.getVaccineSchedule().add(new VaccineItemDTO(
                     "Hepatitis B",
-                    "STRONGLY_RECOMMENDED (Age ≤59)",
-                    "Complete a 2-, 3-, or 4-dose Hepatitis B vaccine series if not previously vaccinated.",
-                    "ACIP guideline recommends universal Hepatitis B vaccination for all adults with diabetes aged 19 through 59 years due to blood-glucose monitoring exposure risks."
+                    "STRONGLY_RECOMMENDED",
+                    "2-, 3-, or 4-dose series (age 19–59).",
+                    "Universal ACIP recommendation."
             ));
             due++;
         } else {
             res.getVaccineSchedule().add(new VaccineItemDTO(
                     "Hepatitis B",
-                    "SHARED_CLINICAL_DECISION (Age ≥60)",
-                    "Consider Hepatitis B vaccination based on risk of infection and quality of immune response.",
-                    "In adults aged 60 and older, assess potential need for assisted monitoring or long-term care exposure."
+                    "SHARED_DECISION",
+                    "Consider if exposure risk (age ≥60).",
+                    "Shared clinical decision."
             ));
         }
         // 5. RSV (Respiratory Syncytial Virus) (Fig. 11 Footnote c)
         boolean highRsvRisk = hasCkd || hasHf || hasAscvd || usesInsulin || usesSglt2i || (bmi != null && bmi > 40.0);
         if (age >= 60) {
             res.getVaccineSchedule().add(new VaccineItemDTO(
-                    "RSV (Respiratory Syncytial Virus)",
-                    "STRONGLY_RECOMMENDED (Age ≥60)",
-                    "Administer single dose of RSV vaccine (Arexvy, Abrysvo, or mRESVIA).",
-                    "All adults with diabetes aged 60 and older are at elevated risk for severe RSV lower respiratory tract disease."
+                    "RSV",
+                    "STRONGLY_RECOMMENDED",
+                    "Single dose (age ≥60).",
+                    "Prevents severe lower respiratory disease."
             ));
             due++;
         } else if (age >= 50 && highRsvRisk) {
             res.getVaccineSchedule().add(new VaccineItemDTO(
-                    "RSV (Respiratory Syncytial Virus)",
-                    "INDICATED_HIGH_RISK (Age 50-59 + Comorbidities)",
-                    "Administer single dose of RSV vaccine.",
-                    "AACE 2026 Footnote c: Indicated for adults aged 50-59 years with diabetes complicated by CKD, cardiovascular disease, severe obesity (BMI >40), or on insulin/SGLT2i therapy."
+                    "RSV",
+                    "INDICATED_HIGH_RISK",
+                    "Single dose (age 50–59 + high risk).",
+                    "CKD, CVD, BMI >40, or insulin/SGLT2i."
             ));
             due++;
         } else {
             res.getVaccineSchedule().add(new VaccineItemDTO(
-                    "RSV (Respiratory Syncytial Virus)",
-                    "NOT_CURRENTLY_INDICATED",
-                    "Not routine for age <50 or age 50-59 without severe complications.",
-                    "Re-evaluate at age 60 or upon complication onset."
+                    "RSV",
+                    "NOT_INDICATED",
+                    "Not routine at this age/risk.",
+                    "Reassess at age 60."
             ));
         }
         // 6. Zoster (Shingrix / RZV) (All adults age ≥50)
         if (age >= 50) {
             res.getVaccineSchedule().add(new VaccineItemDTO(
-                    "Recombinant Zoster Vaccine (RZV / Shingrix)",
-                    "STRONGLY_RECOMMENDED (Age ≥50)",
-                    "Administer 2 doses of Recombinant Zoster Vaccine (RZV) 2 to 6 months apart.",
-                    "Prevents herpes zoster and postherpetic neuralgia; diabetes is an established independent risk factor for shingles reactivation."
+                    "Shingrix (Zoster / RZV)",
+                    "STRONGLY_RECOMMENDED",
+                    "2 doses, 2–6 months apart (age ≥50).",
+                    "Prevents shingles & neuralgia."
             ));
             due++;
         } else {
             res.getVaccineSchedule().add(new VaccineItemDTO(
-                    "Recombinant Zoster Vaccine (RZV / Shingrix)",
-                    "AGE_RESTRICTED (Routine at Age ≥50)",
-                    "Indicated starting at age 50 (or age ≥19 if severely immunocompromised).",
-                    "Schedule upon patient reaching 50 years of age."
+                    "Shingrix (Zoster / RZV)",
+                    "AGE_RESTRICTED",
+                    "Routine at age ≥50.",
+                    "Earlier if immunocompromised."
             ));
         }
         // 7. TDAP (Tetanus, Diphtheria, Pertussis)
         res.getVaccineSchedule().add(new VaccineItemDTO(
-                "Tetanus, Diphtheria, Pertussis (Tdap / Td)",
+                "Tdap / Td",
                 "DUE_EVERY_10_YEARS",
-                "Administer Tdap booster every 10 years following completion of primary series.",
-                "Routine decennial booster protection."
+                "Booster every 10 years.",
+                "Routine adult protection."
         ));
         due++;
         res.setTotalVaccinesAssessed(res.getVaccineSchedule().size());
         res.setVaccinesDueCount(due);
-        res.getClinicalPracticeStandards().add("ASSESS: Review and update immunization status at every outpatient diabetes encounter.");
-        res.getClinicalPracticeStandards().add("RECOMMEND: Clinician recommendation is the single strongest predictor of adult vaccine uptake; address patient hesitancy.");
-        res.getClinicalPracticeStandards().add("DOCUMENT: Record all administered immunizations in state vaccine registries and patient EHR.");
+        res.getClinicalPracticeStandards().add("Review vaccine status at every visit.");
+        res.getClinicalPracticeStandards().add("Recommend due vaccines clearly.");
+        res.getClinicalPracticeStandards().add("Document in EHR / registry.");
         return res;
     }
 }

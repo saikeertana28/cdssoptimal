@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+import Comprehensive16SectionReport from '../components/Comprehensive16SectionReport';
+import {
+  IconAlert,
+  IconFileText,
+  IconHeart,
+  IconPill,
+  IconScale,
+  IconSearch,
+  IconShield,
+  IconSyringe,
+  IconZap
+} from '../components/Icons';
 
 export default function CDSSRecommendationPage() {
   const location = useLocation();
@@ -76,7 +88,7 @@ export default function CDSSRecommendationPage() {
               {selectedPathwayName}
             </h1>
             <p style={{ opacity: 0.9, fontSize: '0.85rem' }}>
-              Patient: <strong>{patientName}</strong> (MRN: {mrn}) | Evidence-Based Rule Engine
+              Patient: <strong>{patientName}</strong> (MRN: {mrn}) • AACE 2026 Evidence Engine
             </p>
           </div>
           <div>
@@ -92,55 +104,27 @@ export default function CDSSRecommendationPage() {
       </div>
 
       {/* Clinical Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap', borderBottom: '2px solid var(--border-color)', paddingBottom: '0.5rem' }}>
-        <button
-          className={`btn ${activeTab === 'primary' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('primary')}
-        >
-          ⚡ Primary Recommendation
+      <div className="tab-bar">
+        <button className={`tab-btn ${activeTab === 'primary' ? 'active' : ''}`} onClick={() => setActiveTab('primary')}>
+          <IconZap size={14} /> Primary Plan
         </button>
-        <button
-          className={`btn ${activeTab === 'report16' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('report16')}
-        >
-          📑 16-Section CDS Report
+        <button className={`tab-btn ${activeTab === 'report16' ? 'active' : ''}`} onClick={() => setActiveTab('report16')}>
+          <IconFileText size={14} /> 16-Section Report
         </button>
-        <button
-          className={`btn ${activeTab === 'cardio' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('cardio')}
-        >
-          ❤️ ASCVD Prevention (BP & Lipids)
+        <button className={`tab-btn ${activeTab === 'cardio' ? 'active' : ''}`} onClick={() => setActiveTab('cardio')}>
+          <IconHeart size={14} /> BP &amp; Lipids
         </button>
-        <button
-          className={`btn ${activeTab === 'insulin' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('insulin')}
-        >
-          💉 Insulin Pathway (Fig. 8)
+        <button className={`tab-btn ${activeTab === 'insulin' ? 'active' : ''}`} onClick={() => setActiveTab('insulin')}>
+          <IconSyringe size={14} /> Insulin (Fig. 8)
         </button>
-        <button
-          className={`btn ${activeTab === 'obesity' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('obesity')}
-        >
-          ⚖️ Obesity Pharmacotherapy (Fig. 10)
+        <button className={`tab-btn ${activeTab === 'obesity' ? 'active' : ''}`} onClick={() => setActiveTab('obesity')}>
+          <IconScale size={14} /> Obesity (Fig. 10)
         </button>
-        <button
-          className={`btn ${activeTab === 'vaccines' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('vaccines')}
-        >
-          🛡️ Vaccines (Fig. 11)
+        <button className={`tab-btn ${activeTab === 'vaccines' ? 'active' : ''}`} onClick={() => setActiveTab('vaccines')}>
+          <IconShield size={14} /> Vaccines (Fig. 11)
         </button>
-        <button
-          className={`btn ${activeTab === 'kb' ? 'btn-primary' : 'btn-outline'}`}
-          style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-          onClick={() => setActiveTab('kb')}
-        >
-          💊 Drug Knowledge Base (Fig. 9)
+        <button className={`tab-btn ${activeTab === 'kb' ? 'active' : ''}`} onClick={() => setActiveTab('kb')}>
+          <IconPill size={14} /> Drug Profiles (Fig. 9)
         </button>
       </div>
 
@@ -212,8 +196,8 @@ export default function CDSSRecommendationPage() {
                 {selectedPathwayName}
               </span>
               {activeComorbiditiesList.length > 1 && (
-                <span className="badge badge-red" style={{ marginLeft: '0.5rem', fontSize: '0.82rem' }}>
-                  ⚡ Multi-Morbid Patient ({activeComorbiditiesList.length} Coexisting Conditions)
+                <span className="badge badge-red" style={{ marginLeft: '0.5rem', fontSize: '0.76rem' }}>
+                  <IconZap size={12} /> Multi-Morbid ({activeComorbiditiesList.length} Conditions)
                 </span>
               )}
             </div>
@@ -259,8 +243,8 @@ export default function CDSSRecommendationPage() {
               </h3>
               <ul style={{ paddingLeft: '1.2rem', margin: 0, fontSize: '0.88rem', lineHeight: '1.6', color: '#134e4a' }}>
                 {overlappingBenefits.map((benefit, i) => (
-                  <li key={i} style={{ marginBottom: '0.4rem' }}>
-                    <strong>{benefit}</strong>
+                  <li key={i} style={{ marginBottom: '0.3rem', fontWeight: 500 }}>
+                    {benefit}
                   </li>
                 ))}
               </ul>
@@ -271,12 +255,9 @@ export default function CDSSRecommendationPage() {
           {clinicalConflicts && clinicalConflicts.length > 0 && (
             <div className="card" style={{ borderLeft: '5px solid var(--accent-amber)', background: '#fffbeb' }}>
               <h3 className="card-title" style={{ color: '#b45309' }}>
-                <span>⚠️ UNRESOLVED CLINICAL CONFLICTS (CLINICIAN REVIEW REQUIRED)</span>
+                <span className="card-title-icon"><IconAlert size={16} /> Clinical Conflicts (Review Required)</span>
                 <span className="badge badge-amber" style={{ background: '#fef3c7', color: '#b45309' }}>Action Required</span>
               </h3>
-              <p style={{ fontSize: '0.84rem', color: '#92400e', marginBottom: '0.6rem' }}>
-                The Drools engine identified competing clinical considerations across coexisting conditions. Per clinical decision support requirements, these considerations are presented for explicit clinician review rather than resolved autonomously:
-              </p>
               {clinicalConflicts.map((conflict, i) => (
                 <div key={i} className="alert-box alert-medium" style={{ margin: '0.4rem 0', fontSize: '0.86rem' }}>
                   {conflict}
@@ -289,7 +270,7 @@ export default function CDSSRecommendationPage() {
           {missingDataAudits && missingDataAudits.length > 0 && (
             <div className="card" style={{ borderLeft: '5px solid #64748b', background: '#f8fafc' }}>
               <h3 className="card-title" style={{ color: '#475569' }}>
-                <span>🔍 MISSING CLINICAL INFORMATION & UNASSESSED CONDITIONS AUDIT</span>
+                <span className="card-title-icon"><IconSearch size={16} /> Missing Data Audit</span>
                 <span className="badge badge-blue">Audit Check</span>
               </h3>
               <ul style={{ paddingLeft: '1.2rem', margin: 0, fontSize: '0.85rem', lineHeight: '1.5', color: '#334155' }}>
@@ -318,7 +299,7 @@ export default function CDSSRecommendationPage() {
               </ul>
               {earlyCombinationRecommended && (
                 <div className="alert-box alert-medium" style={{ marginTop: '0.75rem', fontSize: '0.82rem' }}>
-                  <strong>EARLY COMBINATION MANDATED:</strong> Baseline A1C is &ge;7.5% or A1C gap &gt;1.5%. AACE guidelines recommend starting 2 or more combination therapies at outset.
+                  <strong>Early combination:</strong> start 2+ drugs (A1C &ge;7.5% or gap &gt;1.5%).
                 </div>
               )}
             </div>
@@ -348,20 +329,22 @@ export default function CDSSRecommendationPage() {
             </h3>
 
             {safetyAlerts.length === 0 ? (
-              <div className="alert-box alert-info">
-                <strong>Safety Engine Clearance:</strong> Zero critical contraindications, renal safety breaches, or incretin combination duplications detected.
+              <div className="alert-box alert-info" style={{ marginBottom: 0 }}>
+                No safety issues found.
               </div>
             ) : (
               safetyAlerts.map((alert, idx) => (
-                <div key={idx} className={`alert-box ${alert.severity === 'HIGH' ? 'alert-high' : 'alert-medium'}`}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                    <strong>[{alert.severity}] Category: {alert.category}</strong>
-                    <span className="badge badge-red">{alert.severity}</span>
+                <div key={idx} className={`alert-box ${alert.severity === 'HIGH' ? 'alert-high' : 'alert-medium'}`} style={{ padding: '0.65rem 0.9rem', marginBottom: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
+                    <strong style={{ fontSize: '0.84rem' }}>{alert.category?.replace(/_/g, ' ')}</strong>
+                    <span className={`badge ${alert.severity === 'HIGH' ? 'badge-red' : 'badge-amber'}`}>{alert.severity}</span>
                   </div>
-                  <div style={{ fontSize: '0.88rem', marginBottom: '0.3rem' }}>{alert.message}</div>
-                  <div style={{ fontSize: '0.82rem', fontStyle: 'italic', fontWeight: '600' }}>
-                    Required Action: {alert.clinicianAction}
-                  </div>
+                  <div style={{ fontSize: '0.84rem' }}>{alert.message}</div>
+                  {alert.clinicianAction && (
+                    <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: '0.2rem' }}>
+                      Action: {alert.clinicianAction}
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -369,11 +352,10 @@ export default function CDSSRecommendationPage() {
 
           {/* Structured Clinical Rationale */}
           {explanationBreakdown && (
-            <div className="card">
-              <h3 className="card-title">
-                <span>EXPLANATION ENGINE - TRANSPARENT RATIONALE</span>
-                <span className="badge badge-teal">Auditable Evidence</span>
-              </h3>
+            <details className="card">
+              <summary className="card-title" style={{ cursor: 'pointer' }}>
+                <span>Why this recommendation? (click to show)</span>
+              </summary>
               <div className="explain-card">
                 <div className="explain-title">Patient Clinical Metrics & Context</div>
                 <div className="explain-body">{explanationBreakdown.patientFactor}</div>
@@ -402,7 +384,7 @@ export default function CDSSRecommendationPage() {
                   </div>
                 </div>
               )}
-            </div>
+            </details>
           )}
         </>
       )}
@@ -411,118 +393,10 @@ export default function CDSSRecommendationPage() {
       {/* TAB 2: COMPREHENSIVE 16-SECTION CLINICAL CDS REPORT */}
       {/* ========================================================================= */}
       {activeTab === 'report16' && comprehensive16SectionReport && (
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
-            <div>
-              <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)', fontSize: '1.3rem', margin: 0 }}>
-                16-Section Explainable Clinical Decision Support Report
-              </h2>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
-                Structured audit summary formatted in accordance with clinical decision support standards
-              </p>
-            </div>
-            <button
-              className="btn btn-outline"
-              style={{ fontSize: '0.85rem' }}
-              onClick={() => window.print()}
-            >
-              🖨️ Print / Export Report
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div className="explain-card">
-              <div className="explain-title">Section 1: Patient Overview & Identifiers</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec1PatientOverview}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 2: Key Clinical Measurements & Lab History</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec2KeyClinicalMeasurements}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 3: Diabetes Diagnosis & Classification Considerations (Figure 3)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec3DiagnosisAndClassification}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 4: Prediabetes or Glycemic Control Assessment (Figure 2)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec4PrediabetesOrGlycemicControl}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 5: ASCVD Risk Reduction - Dyslipidemia (Figure 4 & Table 2)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec5CardiovascularRiskAndLipids}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 6: ASCVD Risk Reduction - Hypertension (Figure 5)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec6HypertensionAssessment}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 7: Kidney Function & Albuminuria Staging (KDIGO Grid)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec7KidneyFunctionKdigo}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 8: Comorbidities & Complications Hierarchy (Figure 6)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec8ComorbiditiesHierarchy}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 9: Potential Pharmacological Management Pathways (Figures 6 & 7)</div>
-              <div className="explain-body" style={{ whiteSpace: 'pre-line' }}>{comprehensive16SectionReport.sec9PotentialPharmacologyPathways}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 10: Insulin Considerations & Titration Workflow (Figure 8)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec10InsulinTitrationWorkflow}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 11: Obesity & Lifestyle Management (Figures 10 & 1)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec11ObesityAndLifestyle}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 12: Vaccine Recommendations for Adults with DM (Figure 11)</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec12VaccineRecommendations}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 13: Safety Alerts, Guardrails & Missing Information Audit</div>
-              <div className="explain-body" style={{ whiteSpace: 'pre-line' }}>{comprehensive16SectionReport.sec13SafetyAlertsAndMissingData}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 14: Evidence Summary & Landmark Trial Citations</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec14EvidenceSummaryAndLandmarkTrials}</div>
-            </div>
-
-            <div className="explain-card">
-              <div className="explain-title">Section 15: Monitoring Schedule & Shared Decision-Making</div>
-              <div className="explain-body">{comprehensive16SectionReport.sec15MonitoringSchedule}</div>
-            </div>
-
-            <div className="explain-card" style={{ borderColor: 'var(--primary)', background: '#f0fdf4' }}>
-              <div className="explain-title" style={{ color: 'var(--primary)' }}>Section 16: Clinician Review & Legal Notice</div>
-              <div className="explain-body">
-                <strong>{comprehensive16SectionReport.sec16ClinicianReviewAndApprovalNotice}</strong>
-                <div style={{ marginTop: '0.75rem' }}>
-                  <button
-                    className="btn btn-primary"
-                    style={{ fontSize: '0.85rem' }}
-                    onClick={() => navigate('/review', { state: { result, formData } })}
-                  >
-                    Open Clinician Authorization Form &rarr;
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Comprehensive16SectionReport
+          report={comprehensive16SectionReport}
+          onAuthorize={() => navigate('/review', { state: { result, formData } })}
+        />
       )}
 
       {/* ========================================================================= */}
@@ -707,7 +581,7 @@ export default function CDSSRecommendationPage() {
                   </span>
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
-                  Class: <strong>{med.drugClass}</strong> | Dose Schedule: <strong>{med.startingAndMaxDose}</strong>
+                  Class: <strong>{med.drugClass}</strong> • Dose Schedule: <strong>{med.startingAndMaxDose}</strong>
                 </div>
                 <div style={{ fontSize: '0.88rem', marginBottom: '0.35rem' }}>
                   <strong>Cardiometabolic Benefits:</strong> {med.cardiometabolicBenefits}
@@ -823,9 +697,6 @@ export default function CDSSRecommendationPage() {
       <div className="disclaimer-banner" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', color: '#166534', marginTop: '1.5rem' }}>
         <div style={{ flex: 1 }}>
           <strong style={{ fontSize: '0.98rem' }}>{disclaimer}</strong>
-          <div style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-            The system provides clinical decision support recommendations. Final prescribing and treatment authorization remains strictly with the clinician.
-          </div>
         </div>
         <button
           className="btn btn-primary"

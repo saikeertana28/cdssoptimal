@@ -18,10 +18,10 @@ then
         "Prediabetes Assessment",
         RecommendationType.PRIMARY,
         "PREVENTION_LIFESTYLE",
-        "Comprehensive Prediabetes Prevention: Intensive lifestyle intervention + cardiometabolic risk reduction",
+        "Lifestyle + CV risk reduction (>7–10% weight loss)",
         1,
-        "AACE 2026 Figure 2: Goals of prediabetes management: prevent progression to overt T2D, prevent progression of MASLD to cirrhosis, reduce ASCVD risk, achieve sustained weight loss (>7-10%), and improve cardiometabolic parameters.",
-        "2026 AACE Consensus Statement Figure 2",
+        "Prevents progression to T2D and MASLD.",
+        "AACE 2026 Fig. 2",
         "Prediabetes Range: A1C " + $g.getCurrentA1c() + "%, FPG " + $g.getBloodGlucoseMgDl() + " mg/dL"
     ));
 end
@@ -37,10 +37,10 @@ then
         "Prediabetes with Overweight/Obesity",
         RecommendationType.PRIMARY,
         "ANTI_OBESITY_INCRETIN",
-        "Tirzepatide (GIP/GLP-1 RA) or Semaglutide (GLP-1 RA) for >10-15% weight loss and diabetes prevention",
+        "Tirzepatide or Semaglutide (delays T2D)",
         2,
-        "AACE 2026 Figure 2: In patients with prediabetes and overweight/obesity, high-potency incretins achieve profound weight loss and substantially delay or reverse progression to overt diabetes.",
-        "2026 AACE Consensus Statement Figure 2; SURMOUNT-1, STEP-1",
+        "High-potency incretins drive weight loss and delay T2D.",
+        "AACE 2026 Fig. 2; SURMOUNT-1, STEP-1",
         "Prediabetes with BMI: " + $ls.getBmi() + " kg/m²"
     ));
 end
@@ -56,10 +56,10 @@ then
         "Prediabetes (Normal Weight)",
         RecommendationType.PRIMARY,
         "METFORMIN",
-        "Consider Metformin (850mg BID or 1000mg BID), Pioglitazone, or Acarbose to delay T2D onset",
+        "Metformin 850–1000 mg BID, Pioglitazone, or Acarbose",
         3,
-        "AACE 2026 Figure 2: In individuals with prediabetes without overweight/obesity, oral prevention agents delay progression to overt T2D. Screen for autoimmune diabetes markers.",
-        "2026 AACE Consensus Statement Figure 2; DPP / DPPOS",
+        "Delays T2D onset; consider autoimmune screen if lean.",
+        "AACE 2026 Fig. 2; DPP/DPPOS",
         "Prediabetes with Normal Weight (BMI <25 kg/m²)"
     ));
 end

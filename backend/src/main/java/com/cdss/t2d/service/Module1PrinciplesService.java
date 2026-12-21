@@ -48,18 +48,18 @@ public class Module1PrinciplesService {
         Module1ResultDTO result = new Module1ResultDTO();
 
         // 1. Foundational Lifestyle Intervention
-        result.setLifestylePrescription("Healthy lifestyle therapy is the foundation of all diabetes management and must accompany every pharmacological regimen.");
-        result.getLifestyleDomains().add("Nutrition: Structured dietary pattern emphasizing high fiber, plant-rich foods, Mediterranean or DASH pattern, minimizing added sugars and ultra-processed carbohydrates.");
-        result.getLifestyleDomains().add("Physical Activity: Minimum 150 minutes/week of moderate-to-vigorous aerobic exercise spread over at least 3 days, plus 2-3 sessions/week of resistance training.");
-        result.getLifestyleDomains().add("Sleep Hygiene: Target 7-9 hours of consistent, restorative sleep nightly; screen for obstructive sleep apnea if snoring, daytime somnolence, or resistant hypertension is present.");
-        result.getLifestyleDomains().add("Behavioral Support: Ongoing behavioral counseling, stress reduction, and structured smoking cessation support.");
+        result.setLifestylePrescription("Lifestyle therapy accompanies every diabetes regimen.");
+        result.getLifestyleDomains().add("Diet: Mediterranean or DASH; high fiber, low added sugar.");
+        result.getLifestyleDomains().add("Activity: ≥150 min/wk aerobic + 2–3x/wk resistance.");
+        result.getLifestyleDomains().add("Sleep: 7–9 hrs/night; screen for OSA.");
+        result.getLifestyleDomains().add("Support: Stress care and smoking cessation.");
 
         // 2. Personalized Glycemic Target Guidance
         if (targetA1c != null) {
             if (targetA1c <= 6.5) {
-                result.setGlycemicTargetGuidance("Individualized A1C Target ≤6.5%: Appropriate for this patient to prevent microvascular and macrovascular complications without undue hypoglycemia risk.");
+                result.setGlycemicTargetGuidance("A1C target ≤6.5% (standard low-risk goal).");
             } else {
-                result.setGlycemicTargetGuidance("Individualized A1C Target " + targetA1c + "%: Relaxed target selected due to elevated hypoglycemia risk, frailty, advanced complications, or limited life expectancy.");
+                result.setGlycemicTargetGuidance("A1C target " + targetA1c + "% (relaxed for safety).");
             }
         }
 
@@ -70,17 +70,17 @@ public class Module1PrinciplesService {
 
         if (aboveGoal && previousA1c != null && previousA1c > targetA1c) {
             result.setTherapeuticInertiaFlagged(true);
-            result.setTherapeuticInertiaAlert("THERAPEUTIC INERTIA WARNING: Current A1C (" + currentA1c + "%) and previous A1C (" + previousA1c + "%) remain above the individualized target (≤" + targetA1c + "%). AACE 2026 guidelines recommend timely treatment intensification every ≤3 months to avoid clinical inertia and reduce long-term complication risks.");
+            result.setTherapeuticInertiaAlert("A1C " + currentA1c + "% (prev " + previousA1c + "%) above goal ≤" + targetA1c + "% — intensify within 3 mo.");
         } else if (aboveGoal) {
             result.setTherapeuticInertiaFlagged(false);
-            result.setTherapeuticInertiaAlert("A1C is currently above target (" + currentA1c + "% vs. goal ≤" + targetA1c + "%). Reassess glycemic control and consider dose optimization or class addition within 3 months.");
+            result.setTherapeuticInertiaAlert("A1C " + currentA1c + "% above goal ≤" + targetA1c + "% — reassess within 3 mo.");
         } else {
             result.setTherapeuticInertiaFlagged(false);
-            result.setTherapeuticInertiaAlert("Glycemic control is at or below target. Maintain current regimen with monitoring at least twice yearly.");
+            result.setTherapeuticInertiaAlert("At target — monitor twice yearly.");
         }
 
         // 4. Diabetes Self-Management Education and Support (DSMES)
-        result.setDsmesRecommendation("Refer or re-enroll patient in Diabetes Self-Management Education and Support (DSMES) at diagnosis, annually, and upon any therapeutic change or complication onset.");
+        result.setDsmesRecommendation("Offer DSMES at diagnosis, yearly, and with therapy changes.");
 
         // 5. Continuous Glucose Monitoring (CGM) Indication
         boolean usesInsulin = dto.getActiveMedications() != null && dto.getActiveMedications().stream()
@@ -88,9 +88,9 @@ public class Module1PrinciplesService {
         boolean hypoRisk = "SEVERE".equalsIgnoreCase(dto.getHypoglycemiaHistory()) || "UNAWARENESS".equalsIgnoreCase(dto.getHypoglycemiaHistory());
 
         if (usesInsulin || hypoRisk || currentA1c > 8.5) {
-            result.setCgmIndication("STRONGLY RECOMMENDED: Implement Continuous Glucose Monitoring (CGM) as early as feasible. Patient is at high risk for hypoglycemia, on insulin, or has significant glycemic variability. CGM provides Time-in-Range (TIR >70%) and Glucose Management Indicator (GMI) data.");
+            result.setCgmIndication("CGM strongly recommended (insulin/hypo risk/A1C >8.5%; goal TIR >70%).");
         } else {
-            result.setCgmIndication("RECOMMENDED: Consider real-time or intermittently scanned CGM for biofeedback, lifestyle modification, and glycemic pattern identification.");
+            result.setCgmIndication("Consider CGM for glucose patterns and lifestyle feedback.");
         }
 
         return result;

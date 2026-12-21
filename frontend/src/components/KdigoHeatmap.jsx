@@ -95,8 +95,10 @@ export default function KdigoHeatmap({ egfr, uacr, showPatientLocation = true })
                 ● Current: Stage {currentG}{currentA} ({patientRisk.level})
               </span>
             ) : (
-              <span className="badge badge-amber" style={{ fontSize: '0.78rem' }}>
-                {egfr == null ? '⚠️ eGFR needed' : '⚠️ UACR needed for 2D staging'}
+              <span className="badge badge-teal" style={{ fontSize: '0.78rem', background: '#f1f5f9', color: '#64748b', borderColor: '#cbd5e1' }}>
+                {(!egfr && !uacr)
+                  ? 'Enter eGFR & UACR to plot KDIGO risk'
+                  : (!egfr ? 'eGFR needed for staging' : 'UACR needed for 2D staging')}
               </span>
             )}
           </div>

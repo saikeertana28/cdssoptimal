@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BrandLogo } from '../components/Icons';
 
 export default function LoginPage() {
   const [doctors, setDoctors] = useState([]);
@@ -66,14 +67,17 @@ export default function LoginPage() {
     <div style={{ maxWidth: '980px', margin: '2rem auto', padding: '0 1rem' }}>
       {/* Header Banner */}
       <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <div className="brand-badge" style={{ display: 'inline-block', marginBottom: '0.5rem', background: '#ccfbf1', color: '#0f766e', fontSize: '0.85rem' }}>
-          Hospital Clinician Portal • AACE 2026 Guidelines
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem' }}>
+          <BrandLogo size={52} />
         </div>
-        <h1 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)', fontSize: '2rem', fontWeight: 700 }}>
-          Clinical Decision Support System
+        <div className="brand-badge" style={{ display: 'inline-flex', marginBottom: '0.5rem', background: '#ccfbf1', color: '#0f766e', fontSize: '0.76rem' }}>
+          Clinician Portal · AACE 2026
+        </div>
+        <h1 style={{ fontFamily: 'var(--font-heading)', color: 'var(--text-dark)', fontSize: '1.85rem', fontWeight: 700 }}>
+          CDSS Diabetes Platform
         </h1>
-        <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-          Personalized Type 2 Diabetes Mellitus Treatment Pathway & Medication Adjustment Engine
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+          Evidence-based T2D pathways &amp; dose adjustments
         </p>
       </div>
 
@@ -111,7 +115,7 @@ export default function LoginPage() {
                     {doc.role} • {doc.specialization}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    ID: {doc.doctorId} | License: {doc.licenseNumber}
+                    ID: {doc.doctorId} • License: {doc.licenseNumber}
                   </div>
                 </div>
                 <button
@@ -127,7 +131,7 @@ export default function LoginPage() {
           </div>
 
           <div className="alert-box alert-info" style={{ marginTop: '1.25rem', fontSize: '0.82rem', marginBottom: 0 }}>
-            <strong>Audit Guarantee:</strong> Every medication adjustment, dose titration, and treatment change is immutably logged with the approving clinician's name and license number.
+            Every treatment change is logged with the approving clinician.
           </div>
         </div>
 
@@ -180,7 +184,7 @@ export default function LoginPage() {
           </form>
 
           <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid var(--border-color)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            <strong>Clinical Safety Statement:</strong> This decision support tool assists clinicians by evaluating treatment pathways against ADA/AACE 2026 standards. The treating clinician makes all final prescribing decisions.
+            Advisory tool. The clinician makes all final decisions.
           </div>
         </div>
       </div>

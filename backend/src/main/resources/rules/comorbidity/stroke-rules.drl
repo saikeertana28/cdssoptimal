@@ -16,10 +16,10 @@ then
         "Prior Stroke / TIA",
         RecommendationType.PRIMARY,
         "GLP1_RA",
-        "GLP-1 RA with proven CV/Stroke benefit (Semaglutide subcutaneous, Dulaglutide, or Liraglutide)",
+        "GLP-1 RA: Semaglutide, Dulaglutide, or Liraglutide",
         40,
-        "AACE 2026 Figure 6: GLP-1 RA is preferred for secondary neurovascular protection; demonstrated significant reduction in fatal and non-fatal ischemic stroke across CV outcomes trials.",
-        "2026 AACE Consensus Statement Figure 6; REWIND, SUSTAIN-6",
+        "Reduces recurrent ischemic stroke risk.",
+        "AACE 2026 Fig. 6; REWIND, SUSTAIN-6",
         "Confirmed Prior Stroke / TIA"
     ));
 end
@@ -34,10 +34,10 @@ then
         "Prior Stroke / TIA",
         RecommendationType.ALTERNATIVE,
         "TZD",
-        "Pioglitazone (15-30mg QD) in selected patients with insulin resistance and prior ischemic stroke/TIA",
+        "Pioglitazone 15–30 mg QD (no HF)",
         45,
-        "AACE 2026 Figure 6: Pioglitazone demonstrated secondary prevention of recurrent stroke and myocardial infarction in patients with insulin resistance (IRIS trial). Use with caution regarding edema, heart failure, weight gain, and bone fracture.",
-        "2026 AACE Consensus Statement Figure 6; IRIS Trial",
+        "Secondary stroke prevention (IRIS); avoid in HF.",
+        "AACE 2026 Fig. 6; IRIS",
         "Prior Ischemic Stroke / TIA without Heart Failure"
     ));
 end

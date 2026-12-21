@@ -22,10 +22,10 @@ then
         "Basal Insulin Regimen",
         RecommendationType.PRIMARY,
         "INSULIN_BASAL",
-        "Basal Insulin Analog (Glargine U-300 or Degludec): Starting dose " + (int)units + " Units/day (" + String.format("%.2f", dosePerKg) + " U/kg/d)",
+        "Basal Insulin (Glargine/Degludec): start " + (int)units + " U/day (" + String.format("%.2f", dosePerKg) + " U/kg)",
         5,
-        "AACE 2026 Figure 8: Basal insulin starting dose based on total body weight and baseline A1C (" + ($g.getCurrentA1c() != null && $g.getCurrentA1c() < 8.0 ? "0.1-0.2 U/kg/d for A1C <8%" : "0.2-0.3 U/kg/d for A1C >=8%") + "). Second-generation basal analogs preferred for significantly lower nocturnal hypoglycemia.",
-        "2026 AACE Consensus Statement Figure 8",
+        "Start " + ($g.getCurrentA1c() != null && $g.getCurrentA1c() < 8.0 ? "0.1–0.2" : "0.2–0.3") + " U/kg/day; basal analogs cut nocturnal hypoglycemia.",
+        "AACE 2026 Fig. 8",
         "Weight: " + wt + " kg, A1C: " + $g.getCurrentA1c() + "%"
     ));
 end
@@ -42,10 +42,10 @@ then
         "Overbasalization Guardrail",
         RecommendationType.CAUTION,
         "INSULIN_OVERBASALIZATION",
-        "Overbasalization Vigilance: Cap basal dose at 0.5 U/kg/day (" + (int)maxBasal + " U/day). If fasting is controlled but daytime A1C remains elevated, progress to Prandial Insulin",
+        "Max basal 0.5 U/kg/d (" + (int)maxBasal + " U/d) — add prandial if A1C high",
         8,
-        "AACE 2026 Figure 8 Footnote k: Overbasalization occurs when basal exceeds 0.5 U/kg/d or BeAM score >50 mg/dL. Escalating basal insulin beyond this threshold increases hypoglycemia and weight gain without glycemic improvement. Add rapid-acting prandial insulin (10% of basal or 5 U with largest meal).",
-        "2026 AACE Consensus Statement Figure 8 Footnote k",
+        "If basal >0.5 U/kg/d or BeAM >50 mg/dL, add prandial insulin (5 U or 10% of basal).",
+        "AACE 2026 Fig. 8",
         "Overbasalization Threshold: >" + (int)maxBasal + " U/day"
     ));
 end
@@ -58,8 +58,8 @@ then
         "R-SAFE-08-STOP-SU-INSULIN",
         "HIGH",
         "CONTRAINDICATION",
-        "Sulfonylureas and Glinides must be discontinued upon initiating basal insulin therapy to avoid dangerous synergistic hypoglycemia.",
-        "Discontinue Sulfonylurea/Glinide immediately when starting insulin. Continue Metformin and SGLT2i/GLP-1 RA if appropriate.",
-        "2026 AACE Consensus Statement Figure 8 Footnotes a & d"
+        "Stop Sulfonylurea / Glinide when starting basal insulin (hypoglycemia risk).",
+        "Stop SU/glinide; continue Metformin, SGLT2i, or GLP-1 RA.",
+        "AACE 2026 Fig. 8"
     ));
 end

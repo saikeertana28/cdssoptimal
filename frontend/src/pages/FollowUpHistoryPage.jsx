@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import {
+  IconAlert,
+  IconBook,
+  IconPlusCircle,
+  IconRefresh,
+  IconShield,
+  IconSyringe,
+  IconTrendingUp,
+  IconX,
+  IconZap
+} from '../components/Icons';
 
 export default function FollowUpHistoryPage() {
   const location = useLocation();
@@ -296,7 +307,7 @@ export default function FollowUpHistoryPage() {
               style={{ background: '#ffffff', color: '#0f766e', border: 'none', fontWeight: 600 }}
               onClick={() => setShowPrescribingModal(true)}
             >
-              📖 Prescribing Limits Guide
+              <IconBook size={15} /> Prescribing Limits
             </button>
             <button
               className="btn btn-primary"
@@ -304,7 +315,7 @@ export default function FollowUpHistoryPage() {
               onClick={handleEvaluateAdjustments}
               disabled={evaluatingAdjustments}
             >
-              {evaluatingAdjustments ? 'Evaluating Options...' : '⚡ Evaluate CDSS Dose Adjustments'}
+              {evaluatingAdjustments ? 'Evaluating...' : (<><IconZap size={15} /> Evaluate Adjustments</>)}
             </button>
           </div>
         </div>
@@ -325,7 +336,7 @@ export default function FollowUpHistoryPage() {
             >
               {patients.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.fullName} (MRN: {p.mrn}) — Age: {p.age} yrs | BMI: {p.bmi} kg/m²
+                  {p.fullName} (MRN: {p.mrn}) — Age: {p.age} yrs • BMI: {p.bmi} kg/m²
                 </option>
               ))}
             </select>
@@ -493,12 +504,11 @@ export default function FollowUpHistoryPage() {
         {/* Therapeutic Inertia Alert */}
         {latestFollowup?.therapeuticInertiaWarning && (
           <div className="alert-box alert-high" style={{ marginBottom: '1.25rem' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-              ⚠️ THERAPEUTIC INERTIA WARNING — 3-MONTH TREATMENT INTENSIFICATION MANDATE
+            <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <IconAlert size={16} /> Therapeutic Inertia Alert — Reassess &amp; Intensify
             </div>
-            <div style={{ fontSize: '0.88rem', marginTop: '0.2rem' }}>
-              HbA1c remains above individualized target ({latestFollowup.newA1c}% vs target &le;{latestFollowup.targetA1c}%).
-              AACE 2026 guidelines mandate prompt treatment adjustment (dose titration, class addition, or switch) to prevent diabetic vascular complications.
+            <div style={{ fontSize: '0.85rem', marginTop: '0.2rem' }}>
+              A1C {latestFollowup.newA1c}% vs target &le;{latestFollowup.targetA1c}%. Titrate, add, or switch therapy (AACE 2026).
             </div>
           </div>
         )}
@@ -507,8 +517,8 @@ export default function FollowUpHistoryPage() {
         <div style={{ marginTop: '1rem' }}>
           <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>Current Active Medications ({activeMeds.length})</span>
-            <button className="btn btn-primary" style={{ padding: '0.25rem 0.65rem', fontSize: '0.78rem' }} onClick={handleEvaluateAdjustments}>
-              ⚡ Evaluate Adjustments for These Meds
+            <button className="btn btn-primary" style={{ padding: '0.28rem 0.7rem', fontSize: '0.78rem' }} onClick={handleEvaluateAdjustments}>
+              <IconZap size={13} /> Evaluate Adjustments
             </button>
           </div>
 
@@ -559,13 +569,9 @@ export default function FollowUpHistoryPage() {
           </div>
 
           {/* Navigation Filter Tabs */}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem', marginBottom: '1rem' }}>
-            <button
-              className={`btn ${activeTab === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
-              onClick={() => setActiveTab('ALL')}
-            >
-              All Options ({
+          <div className="tab-bar">
+            <button className={`tab-btn ${activeTab === 'ALL' ? 'active' : ''}`} onClick={() => setActiveTab('ALL')}>
+              All ({
                 adjustmentResult.doseOptimizationOptions.length +
                 adjustmentResult.classAdditionOptions.length +
                 adjustmentResult.medicationSwitchOptions.length +
@@ -573,40 +579,20 @@ export default function FollowUpHistoryPage() {
                 adjustmentResult.insulinPathwayOptions.length
               })
             </button>
-            <button
-              className={`btn ${activeTab === 'OPTIMIZATION' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
-              onClick={() => setActiveTab('OPTIMIZATION')}
-            >
-              📈 Dose Optimization ({adjustmentResult.doseOptimizationOptions.length})
+            <button className={`tab-btn ${activeTab === 'OPTIMIZATION' ? 'active' : ''}`} onClick={() => setActiveTab('OPTIMIZATION')}>
+              <IconTrendingUp size={13} /> Optimize ({adjustmentResult.doseOptimizationOptions.length})
             </button>
-            <button
-              className={`btn ${activeTab === 'ADDITION' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
-              onClick={() => setActiveTab('ADDITION')}
-            >
-              ➕ Add Suitable Class ({adjustmentResult.classAdditionOptions.length})
+            <button className={`tab-btn ${activeTab === 'ADDITION' ? 'active' : ''}`} onClick={() => setActiveTab('ADDITION')}>
+              <IconPlusCircle size={13} /> Add Class ({adjustmentResult.classAdditionOptions.length})
             </button>
-            <button
-              className={`btn ${activeTab === 'SWITCH' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
-              onClick={() => setActiveTab('SWITCH')}
-            >
-              🔄 Switch Medication ({adjustmentResult.medicationSwitchOptions.length})
+            <button className={`tab-btn ${activeTab === 'SWITCH' ? 'active' : ''}`} onClick={() => setActiveTab('SWITCH')}>
+              <IconRefresh size={13} /> Switch ({adjustmentResult.medicationSwitchOptions.length})
             </button>
-            <button
-              className={`btn ${activeTab === 'SAFETY' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
-              onClick={() => setActiveTab('SAFETY')}
-            >
-              🛡️ Safety De-escalation ({adjustmentResult.safetyReductionDiscontinuationOptions.length})
+            <button className={`tab-btn ${activeTab === 'SAFETY' ? 'active' : ''}`} onClick={() => setActiveTab('SAFETY')}>
+              <IconShield size={13} /> Safety Stop ({adjustmentResult.safetyReductionDiscontinuationOptions.length})
             </button>
-            <button
-              className={`btn ${activeTab === 'INSULIN' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '0.35rem 0.75rem', fontSize: '0.82rem' }}
-              onClick={() => setActiveTab('INSULIN')}
-            >
-              💉 Insulin Pathway ({adjustmentResult.insulinPathwayOptions.length})
+            <button className={`tab-btn ${activeTab === 'INSULIN' ? 'active' : ''}`} onClick={() => setActiveTab('INSULIN')}>
+              <IconSyringe size={13} /> Insulin ({adjustmentResult.insulinPathwayOptions.length})
             </button>
           </div>
 
@@ -617,19 +603,19 @@ export default function FollowUpHistoryPage() {
               adjustmentResult.doseOptimizationOptions.map((opt, i) => (
                 <div key={'opt-' + i} style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#166534' }}>
-                      📈 1. {opt.title}
+                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#166534', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <IconTrendingUp size={15} /> 1. {opt.title}
                     </div>
                     <span className="badge badge-teal">Dose Optimization</span>
                   </div>
                   <div style={{ fontSize: '0.88rem', color: '#14532d', marginBottom: '0.5rem' }}>
                     <strong>Current Regimen:</strong> {opt.currentRegimen} &rarr; <strong>Proposed Target Dose:</strong> {opt.proposedRegimen}
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.5rem' }}>
-                    <strong>Clinical Rationale:</strong> {opt.clinicalRationale}
+                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.4rem' }}>
+                    {opt.clinicalRationale}
                   </div>
-                  <div style={{ fontSize: '0.82rem', background: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #dcfce7', color: '#334155', marginBottom: '0.75rem' }}>
-                    <strong>Authoritative Prescribing Schedule:</strong> {opt.authoritativeGuidance}
+                  <div style={{ fontSize: '0.8rem', background: '#ffffff', padding: '0.45rem 0.65rem', borderRadius: '4px', border: '1px solid #dcfce7', color: '#334155', marginBottom: '0.6rem' }}>
+                    <strong>Schedule:</strong> {opt.authoritativeGuidance}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.78rem', color: '#15803d' }}>Safety Note: {opt.safetyNotice}</span>
@@ -645,19 +631,19 @@ export default function FollowUpHistoryPage() {
               adjustmentResult.classAdditionOptions.map((opt, i) => (
                 <div key={'add-' + i} style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#1e40af' }}>
-                      ➕ 2. {opt.title}
+                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#1e40af', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <IconPlusCircle size={15} /> 2. {opt.title}
                     </div>
                     <span className="badge badge-blue">Class Addition</span>
                   </div>
                   <div style={{ fontSize: '0.88rem', color: '#1e3a8a', marginBottom: '0.5rem' }}>
                     <strong>Proposed Initiation:</strong> {opt.proposedRegimen}
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.5rem' }}>
-                    <strong>Comorbidity & Glycemic Rationale:</strong> {opt.clinicalRationale}
+                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.4rem' }}>
+                    {opt.clinicalRationale}
                   </div>
-                  <div style={{ fontSize: '0.82rem', background: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #dbeafe', color: '#334155', marginBottom: '0.75rem' }}>
-                    <strong>Guideline Evidence:</strong> {opt.authoritativeGuidance}
+                  <div style={{ fontSize: '0.8rem', background: '#ffffff', padding: '0.45rem 0.65rem', borderRadius: '4px', border: '1px solid #dbeafe', color: '#334155', marginBottom: '0.6rem' }}>
+                    <strong>Note:</strong> {opt.authoritativeGuidance}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.78rem', color: '#1d4ed8' }}>Safety Note: {opt.safetyNotice}</span>
@@ -673,8 +659,8 @@ export default function FollowUpHistoryPage() {
               adjustmentResult.medicationSwitchOptions.map((opt, i) => (
                 <div key={'switch-' + i} style={{ background: '#fef3c7', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#92400e' }}>
-                      🔄 3. {opt.title}
+                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#92400e', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <IconRefresh size={15} /> 3. {opt.title}
                     </div>
                     <span className="badge badge-amber">Medication Switch</span>
                   </div>
@@ -698,8 +684,8 @@ export default function FollowUpHistoryPage() {
               adjustmentResult.safetyReductionDiscontinuationOptions.map((opt, i) => (
                 <div key={'safe-' + i} style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#991b1b' }}>
-                      🛡️ 4. {opt.title}
+                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#991b1b', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <IconShield size={15} /> 4. {opt.title}
                     </div>
                     <span className="badge badge-red">{opt.urgency}</span>
                   </div>
@@ -723,8 +709,8 @@ export default function FollowUpHistoryPage() {
               adjustmentResult.insulinPathwayOptions.map((opt, i) => (
                 <div key={'ins-' + i} style={{ background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#6b21a8' }}>
-                      💉 5. {opt.title}
+                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#6b21a8', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <IconSyringe size={15} /> 5. {opt.title}
                     </div>
                     <span className="badge badge-blue">Verified Insulin Protocol</span>
                   </div>
@@ -762,7 +748,7 @@ export default function FollowUpHistoryPage() {
                 <span style={{ color: 'var(--primary)', fontSize: '1.2rem' }}>Clinician Treatment Adjustment Authorization</span>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Review and authorize clinical prescription modification</div>
               </div>
-              <button className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem' }} onClick={() => setSelectedAdjustment(null)}>✕</button>
+              <button className="btn btn-secondary" style={{ padding: '0.25rem 0.45rem' }} onClick={() => setSelectedAdjustment(null)} aria-label="Close"><IconX size={15} /></button>
             </div>
 
             <form onSubmit={handleConfirmAdjustment}>
@@ -893,7 +879,7 @@ export default function FollowUpHistoryPage() {
               No treatment adjustments recorded yet for {selectedPatient?.fullName}.
             </p>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-              Click <strong>"⚡ Evaluate CDSS Dose Adjustments"</strong> above to generate and approve evidence-based treatment changes.
+              Click <strong>Evaluate Adjustments</strong> above to generate dose and class options.
             </p>
           </div>
         ) : (
@@ -1036,7 +1022,7 @@ export default function FollowUpHistoryPage() {
                   FDA Prescribing Information & ADA/AACE 2026 Standards of Care
                 </div>
               </div>
-              <button className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem' }} onClick={() => setShowPrescribingModal(false)}>✕</button>
+              <button className="btn btn-secondary" style={{ padding: '0.25rem 0.45rem' }} onClick={() => setShowPrescribingModal(false)} aria-label="Close"><IconX size={15} /></button>
             </div>
 
             <div className="table-container">

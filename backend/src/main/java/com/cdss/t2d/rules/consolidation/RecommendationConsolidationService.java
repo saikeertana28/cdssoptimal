@@ -87,21 +87,19 @@ public class RecommendationConsolidationService {
             }
         }
 
-        // 3. Process Overlapping Benefits
+        // 3. Process Overlapping Benefits (keep short & scannable)
         for (OverlappingBenefitFact ob : rawOutput.getOverlappingBenefits()) {
-            String summary = String.format("[%s] Overlapping indication across %s: %s (Trials: %s)",
+            String summary = String.format("%s — covers %s (%s)",
                     ob.getDrugClass(),
-                    String.join(" & ", ob.getBenefitingConditions()),
-                    ob.getClinicalRationale(),
-                    ob.getLandmarkTrials());
+                    String.join(" + ", ob.getBenefitingConditions()),
+                    ob.getClinicalRationale());
             out.getOverlappingBenefitsSummaries().add(summary);
         }
 
-        // 4. Process Clinical Conflicts (Crucial: Do not automatically resolve conflicts; present for clinician review)
+        // 4. Process Clinical Conflicts (short clinician-review line)
         for (ClinicalConflictFact cc : rawOutput.getClinicalConflicts()) {
-            String conflictStr = String.format("CLINICAL CONFLICT: %s. Competing Considerations: %s. Rationale: %s -> %s",
+            String conflictStr = String.format("%s: %s → %s",
                     String.join(" vs ", cc.getConflictingConditions()),
-                    cc.getCompetingTherapies(),
                     cc.getClinicalRationale(),
                     cc.getClinicianReviewPrompt());
             out.getClinicalConflictsSummaries().add(conflictStr);
@@ -109,7 +107,7 @@ public class RecommendationConsolidationService {
 
         // 5. Missing Data Audits
         for (MissingDataFact mdf : rawOutput.getMissingDataFacts()) {
-            out.getMissingDataSummaries().add(mdf.getFieldName() + ": " + mdf.getClinicalImpact() + " [Action: " + mdf.getRecommendedAction() + "]");
+            out.getMissingDataSummaries().add(mdf.getFieldName() + ": " + mdf.getRecommendedAction());
         }
 
         // 6. Filter Recommendations to ONLY Section 9 Diabetes Pharmacotherapy (Figures 6 & 7)
@@ -135,8 +133,8 @@ public class RecommendationConsolidationService {
 
             // Check if blocked by confirmed contraindication
             if ("TZD".equalsIgnoreCase(drugClass) && hasHfContraindicationTzd) {
-                out.getAlternativeOptionsList().add("WITHHELD OPTION: Pioglitazone (TZD) — Considered for stroke/MASLD but withheld due to active Heart Failure contraindication.");
-                rationaleSteps.add("SAFETY RESTRICTION APPLIED: Pioglitazone excluded from active options due to confirmed Heart Failure (fluid retention risk).");
+                out.getAlternativeOptionsList().add("Withheld: Pioglitazone (avoid in HF)");
+                rationaleSteps.add("Pioglitazone excluded due to Heart Failure.");
                 continue;
             }
 
@@ -149,10 +147,10 @@ public class RecommendationConsolidationService {
             ClinicalRecommendationFact leadFact = facts.get(0);
             String title = leadFact.getMedicationOrDirective();
 
-            // If multiple rules supported this drug class, explain the multi-indication benefit
+            // If multiple rules supported this drug class, append concise condition tag
             if (facts.size() > 1) {
                 Set<String> conditions = facts.stream().map(ClinicalRecommendationFact::getConditionName).collect(Collectors.toCollection(LinkedHashSet::new));
-                title = title + " [Multiple Indications: " + String.join(" + ", conditions) + "]";
+                title = title + " (" + String.join(" + ", conditions) + ")";
             }
 
             if (isPrimary) {
@@ -166,8 +164,8 @@ public class RecommendationConsolidationService {
             }
 
             for (ClinicalRecommendationFact f : facts) {
-                rationaleSteps.add(String.format("[%s - %s] %s: %s (Source: %s)",
-                        f.getRuleId(), f.getModuleName(), f.getConditionName(), f.getRationale(), f.getEvidenceSource()));
+                rationaleSteps.add(String.format("%s — %s (%s)",
+                        f.getConditionName(), f.getRationale(), f.getEvidenceSource()));
             }
         }
 
@@ -175,43 +173,43 @@ public class RecommendationConsolidationService {
         boolean hasComorbidities = !presentConditions.isEmpty();
         if (out.getAlternativeOptionsList().isEmpty()) {
             if (presentConditions.contains("Heart Failure")) {
-                out.getAlternativeOptionsList().add("GLP-1 RA (Semaglutide SQ 0.5-2.0mg weekly) — Step-up intensification partner for glycemic control and obesity-related HFpEF (STEP-HFpEF Trial).");
-                out.getAlternativeOptionsList().add("Metformin (titrated up to 2000 mg/day if eGFR >=45 mL/min; max 1000 mg/day if eGFR 30-44 mL/min) — Oral foundation if additional A1C reduction needed.");
+                out.getAlternativeOptionsList().add("Semaglutide 0.5–2.0 mg weekly (if obesity / A1C high)");
+                out.getAlternativeOptionsList().add("Metformin up to 2000 mg/d (max 1000 mg if eGFR 30–44)");
             } else if (presentConditions.contains("Chronic Kidney Disease")) {
-                out.getAlternativeOptionsList().add("GLP-1 RA (Semaglutide SQ weekly, FLOW Trial) — Proven slowing of kidney progression and cardiovascular risk reduction in diabetic kidney disease.");
-                out.getAlternativeOptionsList().add("Renal-adjusted DPP-4 Inhibitor (Linagliptin 5mg QD — no renal dose adjustment required) or Basal Insulin if eGFR <30 mL/min.");
+                out.getAlternativeOptionsList().add("Semaglutide weekly (renal & CV protection — FLOW)");
+                out.getAlternativeOptionsList().add("Linagliptin 5 mg QD or basal insulin if eGFR <30");
             } else if (presentConditions.contains("Established ASCVD / High Risk")) {
-                out.getAlternativeOptionsList().add("SGLT2 Inhibitor with proven CV benefit (Empagliflozin 10-25mg QD or Canagliflozin 100-300mg QD) — Additive cardiovascular and all-cause mortality reduction.");
+                out.getAlternativeOptionsList().add("SGLT2i (Empagliflozin 10–25 mg or Canagliflozin 100–300 mg QD)");
             } else {
-                out.getAlternativeOptionsList().add("DPP-4 Inhibitor (Sitagliptin 100mg QD or Linagliptin 5mg QD) — Alternative oral incretin if GLP-1 RA is not tolerated or inaccessible.");
-                out.getAlternativeOptionsList().add("Pioglitazone (15-30mg QD) — Alternative insulin sensitizer (monitor for fluid retention; avoid in heart failure).");
+                out.getAlternativeOptionsList().add("DPP-4i (Sitagliptin 100 mg or Linagliptin 5 mg QD)");
+                out.getAlternativeOptionsList().add("Pioglitazone 15–30 mg QD (avoid in HF)");
             }
         }
 
-        // 8. Populate Conditional Treatments & Prerequisites (Requirement 11)
+        // 8. Populate Conditional Treatments & Prerequisites (concise)
         if (rawOutput.getKidneyFact() != null && rawOutput.getKidneyFact().isFinerenoneEligible()) {
-            out.getConditionalOptionsList().add("Finerenone (Non-steroidal MRA 10-20mg QD): Conditional upon persistent albuminuria (UACR >=30 mg/g) despite maximally tolerated ACEi/ARB and eGFR >=25 mL/min. Mandatory prerequisite: baseline serum potassium <=4.8 mEq/L (FIDELIO/FIGARO-DKD).");
+            out.getConditionalOptionsList().add("Finerenone 10–20 mg QD if UACR ≥30, eGFR ≥25, and K+ ≤4.8");
         }
         if (rawOutput.getKidneyFact() != null && rawOutput.getKidneyFact().getEgfr() != null && rawOutput.getKidneyFact().getEgfr() < 45.0 && rawOutput.getKidneyFact().getEgfr() >= 30.0) {
-            out.getConditionalOptionsList().add("Metformin Renal Cap: Current eGFR is 30-44 mL/min. Metformin dose must be reduced to maximum 1000 mg/day (500mg BID). Recheck eGFR every 3 months.");
+            out.getConditionalOptionsList().add("eGFR 30–44: Cap Metformin at 1000 mg/day; recheck q3 mo");
         }
         if (rawOutput.getKidneyFact() != null && rawOutput.getKidneyFact().getEgfr() != null && rawOutput.getKidneyFact().getEgfr() < 30.0) {
-            out.getConditionalOptionsList().add("Metformin Contraindication: eGFR is <30 mL/min. Metformin is strictly contraindicated due to elevated lactic acidosis risk. Discontinue immediately.");
+            out.getConditionalOptionsList().add("eGFR <30: Stop Metformin immediately");
         }
         if (rawOutput.getGlycemicFact() != null && Boolean.TRUE.equals(rawOutput.getGlycemicFact().getCatabolicSymptoms())) {
-            out.getConditionalOptionsList().add("SGLT2 Inhibitor Catabolic Precaution: Withhold or defer SGLT2 inhibitor initiation until acute catabolism / ketosis resolves (risk of Euglycemic DKA).");
+            out.getConditionalOptionsList().add("Catabolic state: Hold SGLT2i until resolved (eDKA risk)");
         }
 
-        // 9. Glucose-Centric Assessment Summary (Requirement 11)
+        // 9. Glucose-Centric Assessment Summary (1 crisp line)
         Double curA1c = rawOutput.getGlycemicFact() != null ? rawOutput.getGlycemicFact().getCurrentA1c() : null;
         Double gap = rawOutput.getGlycemicFact() != null ? rawOutput.getGlycemicFact().getA1cGap() : null;
         if (curA1c != null) {
             if (rawOutput.getGlycemicFact().isSevereHyperglycemia()) {
-                out.setGlucoseCentricAssessment(String.format("Current A1C is %.1f%% with blood glucose >=300 mg/dL or catabolic symptoms (Severe Hyperglycemia). Immediate Basal Insulin Initiation indicated per Figure 8.", curA1c));
+                out.setGlucoseCentricAssessment(String.format("A1C %.1f%% (Severe) — start basal insulin (Fig. 8).", curA1c));
             } else if (gap != null && gap > 0) {
-                out.setGlucoseCentricAssessment(String.format("Current A1C is %.1f%% (glycemic gap +%.1f%% above individualized target). Treatment intensification required per Figure 7 Step 5 to achieve target and overcome therapeutic inertia.", curA1c, gap));
+                out.setGlucoseCentricAssessment(String.format("A1C %.1f%% (+%.1f%% over goal) — intensify therapy.", curA1c, gap));
             } else {
-                out.setGlucoseCentricAssessment(String.format("Current A1C is %.1f%% (at or below individualized target). Glycemic control is stable; prioritize organ-protective comorbidity therapy and lifestyle maintenance.", curA1c));
+                out.setGlucoseCentricAssessment(String.format("A1C %.1f%% (at goal) — maintain organ-protective plan.", curA1c));
             }
         }
 

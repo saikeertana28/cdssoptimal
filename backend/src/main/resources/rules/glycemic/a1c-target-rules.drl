@@ -15,7 +15,7 @@ then
     $g.setTargetA1c(6.5);
     $g.setTargetRangeMin(6.0);
     $g.setTargetRangeMax(6.5);
-    $g.setTargetRationale("Baseline AACE 2026 nonpregnant adult standard target is <=6.5% when safely achievable.");
+    $g.setTargetRationale("Standard target ≤6.5% (AACE 2026).");
 end
 
 rule "R-TARGET-02-RELAX-HYPOGLYCEMIA"
@@ -27,7 +27,7 @@ then
     $g.setTargetA1c(t);
     $g.setTargetRangeMin(7.0);
     $g.setTargetRangeMax(Math.max($g.getTargetRangeMax(), 7.5));
-    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (7.0-7.5%) due to severe hypoglycemia history or hypoglycemia unawareness to prevent life-threatening events.");
+    $g.setTargetRationale($g.getTargetRationale() + " Relaxed to 7.0–7.5% (hypoglycemia risk).");
 end
 
 rule "R-TARGET-03-RELAX-ELDERLY-FRAIL"
@@ -40,7 +40,7 @@ then
     $g.setTargetA1c(Math.min(8.0, t));
     $g.setTargetRangeMin(7.0);
     $g.setTargetRangeMax(Math.max($g.getTargetRangeMax(), 8.0));
-    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (up to 8.0%) due to advanced age (>=75) or limited life expectancy.");
+    $g.setTargetRationale($g.getTargetRationale() + " Relaxed up to 8.0% (age ≥75 / frailty).");
 end
 
 rule "R-TARGET-04-RELAX-ADVANCED-CKD"
@@ -53,7 +53,7 @@ then
     $g.setTargetA1c(Math.min(7.5, t));
     $g.setTargetRangeMin(7.0);
     $g.setTargetRangeMax(Math.max($g.getTargetRangeMax(), 7.5));
-    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (7.0-7.5%) due to advanced CKD (eGFR <30 mL/min).");
+    $g.setTargetRationale($g.getTargetRationale() + " Relaxed to 7.0–7.5% (eGFR <30).");
 end
 
 rule "R-TARGET-05-RELAX-LONG-DURATION"
@@ -65,7 +65,7 @@ then
     $g.setTargetA1c(7.0);
     $g.setTargetRangeMin(6.5);
     $g.setTargetRangeMax(7.0);
-    $g.setTargetRationale($g.getTargetRationale() + " | Relaxed target (7.0%) due to longstanding diabetes (>=10 years).");
+    $g.setTargetRationale($g.getTargetRationale() + " Relaxed to 7.0% (duration ≥10 yrs).");
 end
 
 rule "R-TARGET-06-CALCULATE-GAP"

@@ -470,10 +470,10 @@ public class EvaluationOrchestratorService {
         r.setSec14EvidenceSummaryAndLandmarkTrials(String.format("Primary Evidence: 2026 AACE Consensus Statement Algorithm (Endocr Pract. 2026;32:473-518). Corrigendum: LADA C-peptide threshold conversion 300 pmol/L = 0.9 ng/mL. Landmark Trials: DAPA-HF/EMPEROR (HF SGLT2i), CREDENCE/DAPA-CKD/EMPA-KIDNEY/FLOW (CKD renal protection), LEADER/SUSTAIN-6/REWIND/SOUL (ASCVD MACE reduction), SELECT/STEP-2 (Semaglutide obesity/CVD), SURMOUNT-2/SUMMIT (Tirzepatide obesity/HFpEF), REDUCE-IT (Icosapent ethyl), IRIS (Pioglitazone stroke), VERIFY (Early combination).\nExecuted Drools Rules Trace: %s",
                 String.join(", ", consolidated.getExecutedRuleIds())));
 
-        r.setSec15MonitoringSchedule(String.format("Follow-up Interval: Reassess A1C and vital metrics every %d weeks (≤3 months). Recheck renal panel (eGFR/electrolytes) if RAASi or SGLT2i adjusted.",
+        r.setSec15MonitoringSchedule(String.format("Recheck A1C & vitals every %d weeks. Recheck eGFR/K+ after RAASi or SGLT2i changes.",
                 rec.getReassessmentIntervalWeeks()));
 
-        r.setSec16ClinicianReviewAndApprovalNotice("ADVISORY CLINICAL DECISION SUPPORT NOTICE: This system provides evidence-based clinical recommendations derived from the 2026 AACE Consensus Statement. It does not prescribe autonomously. The licensed clinician retains full responsibility for therapeutic decisions, patient dialogue, and prescription orders.");
+        r.setSec16ClinicianReviewAndApprovalNotice("Advisory only — the treating clinician makes all final treatment decisions.");
 
         return r;
     }

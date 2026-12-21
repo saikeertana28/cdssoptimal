@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SYNTHETIC_ARCHETYPES } from '../data/syntheticArchetypes.js';
 import KdigoHeatmap from '../components/KdigoHeatmap.jsx';
+import { IconAlert, IconCheckCircle, IconInfo, IconZap } from '../components/Icons.jsx';
 
 export default function AssessmentWizardPage() {
   const location = useLocation();
@@ -12,49 +13,49 @@ export default function AssessmentWizardPage() {
   const [submitting, setSubmitting] = useState(false);
   const [selectedArchetypeId, setSelectedArchetypeId] = useState('');
 
-  // Form State
-  const [formData, setFormData] = useState({
-    patientId: existingPatient?.id || null,
-    mrn: existingPatient?.mrn || 'MRN-' + Math.floor(100000 + Math.random() * 900000),
-    fullName: existingPatient?.fullName || '',
-    age: existingPatient?.age || 55,
-    sex: existingPatient?.sex || 'MALE',
-    heightCm: existingPatient?.heightCm || 172,
-    weightKg: existingPatient?.weightKg || 88,
-    pregnancyStatus: existingPatient?.pregnancyStatus || 'NOT_APPLICABLE',
-    costAccessBarrier: existingPatient?.costAccessBarrier || false,
-    patientPreferenceNotes: existingPatient?.patientPreferenceNotes || '',
+  // Form State: Initialize cleanly for new patient; only populate if existingPatient exists
+  const getInitialFormData = (patient = null) => ({
+    patientId: patient?.id || null,
+    mrn: patient?.mrn || 'MRN-' + Math.floor(100000 + Math.random() * 900000),
+    fullName: patient?.fullName || '',
+    age: patient?.age != null ? patient.age : '',
+    sex: patient?.sex || 'MALE',
+    heightCm: patient?.heightCm != null ? patient.heightCm : '',
+    weightKg: patient?.weightKg != null ? patient.weightKg : '',
+    pregnancyStatus: patient?.pregnancyStatus || 'NOT_APPLICABLE',
+    costAccessBarrier: patient?.costAccessBarrier || false,
+    patientPreferenceNotes: patient?.patientPreferenceNotes || '',
 
     // Step 2: Clinical Metrics
-    diabetesDurationYears: 4.5,
-    currentA1c: 8.4,
-    previousA1c: 8.9,
-    bloodGlucoseMgDl: 185,
-    egfr: 52,
-    uacrMgG: 45,
-    systolicBp: 138,
-    diastolicBp: 84,
-    ldlMgDl: 110,
-    hdlMgDl: 42,
-    triglyceridesMgDl: 190,
-    hypoglycemiaHistory: 'NONE', // NONE, MODERATE, SEVERE, UNAWARENESS
-    medicationAdherence: 'HIGH', // HIGH, MODERATE, LOW
-    catabolicSymptoms: false,
-    limitedLifeExpectancy: false,
+    diabetesDurationYears: patient?.diabetesDurationYears != null ? patient.diabetesDurationYears : '',
+    currentA1c: patient?.currentA1c != null ? patient.currentA1c : '',
+    previousA1c: patient?.previousA1c != null ? patient.previousA1c : '',
+    bloodGlucoseMgDl: patient?.bloodGlucoseMgDl != null ? patient.bloodGlucoseMgDl : '',
+    egfr: patient?.egfr != null ? patient.egfr : '',
+    uacrMgG: patient?.uacrMgG != null ? patient.uacrMgG : '',
+    systolicBp: patient?.systolicBp != null ? patient.systolicBp : '',
+    diastolicBp: patient?.diastolicBp != null ? patient.diastolicBp : '',
+    ldlMgDl: patient?.ldlMgDl != null ? patient.ldlMgDl : '',
+    hdlMgDl: patient?.hdlMgDl != null ? patient.hdlMgDl : '',
+    triglyceridesMgDl: patient?.triglyceridesMgDl != null ? patient.triglyceridesMgDl : '',
+    hypoglycemiaHistory: patient?.hypoglycemiaHistory || 'NONE',
+    medicationAdherence: patient?.medicationAdherence || 'HIGH',
+    catabolicSymptoms: patient?.catabolicSymptoms || false,
+    limitedLifeExpectancy: patient?.limitedLifeExpectancy || false,
 
     // Step 3: Comorbidities
-    hasHeartFailure: false,
-    hfNyhaClass: 'CLASS_II',
-    hasCkd: true,
-    hasAscvdOrHighRisk: false,
-    hasStrokeOrTia: false,
-    hasMasldOrMash: false,
+    hasHeartFailure: patient?.hasHeartFailure || false,
+    hfNyhaClass: patient?.hfNyhaClass || 'CLASS_II',
+    hasCkd: patient?.hasCkd || false,
+    hasAscvdOrHighRisk: patient?.hasAscvdOrHighRisk || false,
+    hasStrokeOrTia: patient?.hasStrokeOrTia || false,
+    hasMasldOrMash: patient?.hasMasldOrMash || false,
 
     // Step 4: Active Medications
-    activeMedications: [
-      { medicationName: 'Metformin 1000mg', drugClass: 'METFORMIN', dosage: '1000mg', frequency: 'BID' }
-    ]
+    activeMedications: patient?.activeMedications ? [...patient.activeMedications] : []
   });
+
+  const [formData, setFormData] = useState(() => getInitialFormData(existingPatient));
 
   const [newMed, setNewMed] = useState({
     medicationName: '',
@@ -63,20 +64,33 @@ export default function AssessmentWizardPage() {
     frequency: 'QD'
   });
 
-  // Calculate Real-Time KPIs
+  // Calculate Real-Time KPIs ONLY when height and weight are valid positive numbers
   const calculatedBmi =
-    formData.heightCm && formData.weightKg
-      ? (formData.weightKg / Math.pow(formData.heightCm / 100, 2)).toFixed(1)
+    formData.heightCm &&
+    formData.weightKg &&
+    parseFloat(formData.heightCm) > 0 &&
+    parseFloat(formData.weightKg) > 0
+      ? (parseFloat(formData.weightKg) / Math.pow(parseFloat(formData.heightCm) / 100, 2)).toFixed(1)
       : null;
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Reset form to clean state
+  const handleResetForm = () => {
+    setSelectedArchetypeId('');
+    setFormData(getInitialFormData());
+    setStep(1);
+  };
+
   // Load Synthetic Archetype
   const handleLoadArchetype = (archetypeId) => {
     setSelectedArchetypeId(archetypeId);
-    if (!archetypeId) return;
+    if (!archetypeId) {
+      handleResetForm();
+      return;
+    }
 
     const archetype = SYNTHETIC_ARCHETYPES.find((a) => a.id === archetypeId);
     if (!archetype) return;
@@ -106,12 +120,46 @@ export default function AssessmentWizardPage() {
   };
 
   const handleSubmitEvaluation = async () => {
+    if (!formData.fullName && !selectedArchetypeId) {
+      alert('Please enter Patient Full Name before evaluating.');
+      setStep(1);
+      return;
+    }
+    if ((formData.currentA1c === '' || formData.currentA1c == null) && !selectedArchetypeId) {
+      alert('Please enter Current A1C (%) in Step 2 to evaluate glycemic targets.');
+      setStep(2);
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const payload = { ...formData };
+      ['age', 'heightCm', 'weightKg', 'diabetesDurationYears', 'currentA1c', 'previousA1c', 'bloodGlucoseMgDl', 'egfr', 'uacrMgG', 'systolicBp', 'diastolicBp', 'ldlMgDl', 'hdlMgDl', 'triglyceridesMgDl'].forEach((k) => {
+        if (payload[k] === '' || payload[k] == null) {
+          payload[k] = null;
+        } else {
+          payload[k] = Number(payload[k]);
+        }
+      });
+
+      if (payload.heightCm && payload.weightKg) {
+        payload.bmi = Number((payload.weightKg / Math.pow(payload.heightCm / 100, 2)).toFixed(1));
+      } else {
+        payload.bmi = null;
+      }
+
+      const storedDoc = localStorage.getItem('doctorUser');
+      if (storedDoc) {
+        try {
+          const docObj = JSON.parse(storedDoc);
+          if (docObj.doctorId) payload.doctorId = docObj.doctorId;
+        } catch (e) {}
+      }
+
       const response = await fetch('/api/cdss/evaluate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
 
       if (!response.ok) {
@@ -119,7 +167,7 @@ export default function AssessmentWizardPage() {
       }
 
       const resultDTO = await response.json();
-      navigate('/recommendation', { state: { result: resultDTO, formData } });
+      navigate('/recommendation', { state: { result: resultDTO, formData: payload } });
     } catch (err) {
       alert('Error connecting to CDSS Evaluation Engine: ' + err.message);
     } finally {
@@ -127,36 +175,29 @@ export default function AssessmentWizardPage() {
     }
   };
 
-  // Audit Missing Data & Safety Warning Flags
+  // Audit Missing Data & Safety Warning Flags (only when relevant data is entered)
   const auditWarnings = [];
-  if (formData.uacrMgG == null || formData.uacrMgG === '') {
+  if (formData.currentA1c && (formData.uacrMgG === '' || formData.uacrMgG == null)) {
     auditWarnings.push({
       type: 'warning',
-      field: 'UACR (Urine Albumin)',
-      msg: 'UACR missing. Persistent albuminuria assessment incomplete; KDIGO 2D staging cannot calculate macroalbuminuria risk.'
+      field: 'UACR',
+      msg: 'Missing UACR — KDIGO albuminuria stage incomplete.'
     });
   }
-  if (!formData.previousA1c) {
-    auditWarnings.push({
-      type: 'info',
-      field: 'Previous A1C',
-      msg: 'Previous A1C not documented. Cannot calculate 3-month glycemic trajectory or therapeutic inertia velocity.'
-    });
-  }
-  if (formData.sex === 'FEMALE' && formData.age >= 15 && formData.age <= 49 && formData.pregnancyStatus === 'NOT_APPLICABLE') {
+  if (formData.sex === 'FEMALE' && formData.age && formData.age >= 15 && formData.age <= 49 && formData.pregnancyStatus === 'NOT_APPLICABLE') {
     auditWarnings.push({
       type: 'caution',
       field: 'Pregnancy Status',
-      msg: 'Female of childbearing potential: Verify pregnancy status before prescribing RAASi, SGLT2i, or anti-obesity agents.'
+      msg: 'Verify before starting RAASi, SGLT2i, or anti-obesity drugs.'
     });
   }
   // Check Metformin safety cutoff
   const hasMetformin = formData.activeMedications.some((m) => m.drugClass === 'METFORMIN');
-  if (hasMetformin && formData.egfr != null && formData.egfr < 30) {
+  if (hasMetformin && formData.egfr !== '' && formData.egfr != null && Number(formData.egfr) < 30) {
     auditWarnings.push({
       type: 'danger',
-      field: 'Metformin Renal Safety',
-      msg: 'CRITICAL GUARDRAIL: Active Metformin in patient with eGFR < 30 mL/min/1.73m² (High risk of fatal lactic acidosis).'
+      field: 'Metformin',
+      msg: 'eGFR <30 mL/min — contraindicated (lactic acidosis risk).'
     });
   }
   // Check Incretin Duplication
@@ -166,7 +207,7 @@ export default function AssessmentWizardPage() {
     auditWarnings.push({
       type: 'danger',
       field: 'Incretin Duplication',
-      msg: 'INCRETIN DUPLICATION GUARDRAIL: Simultaneous DPP-4i and GLP-1 RA prescribed without additive benefit.'
+      msg: 'DPP-4i + GLP-1 RA together — stop DPP-4i.'
     });
   }
 
@@ -188,14 +229,33 @@ export default function AssessmentWizardPage() {
           </div>
 
           {/* Quick-Load 18 Archetypes */}
-          <div style={{ background: 'rgba(255,255,255,0.15)', padding: '0.85rem 1rem', borderRadius: 'var(--radius-sm)', backdropFilter: 'blur(4px)', minWidth: '320px' }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '0.35rem', color: '#fef08a' }}>
-              ⚡ Quick-Load Clinical Archetype (18 Cases):
+          <div style={{ background: 'rgba(255,255,255,0.15)', padding: '0.85rem 1rem', borderRadius: 'var(--radius-sm)', backdropFilter: 'blur(4px)', minWidth: '340px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#fef08a' }}>
+                <IconZap size={13} /> Case Simulator
+              </span>
+              {(selectedArchetypeId || formData.fullName) && (
+                <button
+                  type="button"
+                  onClick={handleResetForm}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#ffffff',
+                    fontSize: '0.72rem',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    padding: 0
+                  }}
+                >
+                  Clear / Start Fresh
+                </button>
+              )}
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               <select
                 className="form-select"
-                style={{ fontSize: '0.82rem', padding: '0.4rem 0.6rem', background: '#ffffff', color: '#0f172a' }}
+                style={{ fontSize: '0.82rem', padding: '0.4rem 0.6rem', background: '#ffffff', color: '#0f172a', flex: 1, minWidth: '200px' }}
                 value={selectedArchetypeId}
                 onChange={(e) => handleLoadArchetype(e.target.value)}
               >
@@ -215,7 +275,7 @@ export default function AssessmentWizardPage() {
                   disabled={submitting}
                   title="Directly evaluate this archetype"
                 >
-                  {submitting ? '...' : 'Direct Run ⚡'}
+                  {submitting ? 'Running...' : (<><IconZap size={14} /> Quick Run</>)}
                 </button>
               )}
             </div>
@@ -225,66 +285,72 @@ export default function AssessmentWizardPage() {
 
       {/* Real-Time Clinical KPI Summary Strip */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
-        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+        <div className="card" style={{ margin: 0, padding: '0.85rem 1rem', borderLeft: '3px solid #0f766e' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Calculated BMI
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--primary)', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '1.3rem', fontWeight: 700, color: calculatedBmi ? 'var(--primary)' : '#94a3b8', marginTop: '0.2rem' }}>
             {calculatedBmi ? `${calculatedBmi} kg/m²` : '--'}
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            {calculatedBmi >= 30 ? 'Obesity Stage' : calculatedBmi >= 25 ? 'Overweight' : 'Normal Weight'}
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.15rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+            {calculatedBmi
+              ? calculatedBmi >= 30
+                ? <span style={{ color: '#b45309', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><IconAlert size={12} /> Obesity Range</span>
+                : calculatedBmi >= 25
+                ? <span style={{ color: '#0369a1', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><IconInfo size={12} /> Overweight</span>
+                : <span style={{ color: '#15803d', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><IconCheckCircle size={12} /> Normal Weight</span>
+              : 'Enter height & weight'}
           </div>
         </div>
 
-        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+        <div className="card" style={{ margin: 0, padding: '0.85rem 1rem', borderLeft: '3px solid #0284c7' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Current A1C
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: formData.currentA1c > 9.0 ? '#b91c1c' : formData.currentA1c > 7.0 ? '#c2410c' : '#15803d', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '1.3rem', fontWeight: 700, color: formData.currentA1c ? (Number(formData.currentA1c) > 9.0 ? '#b91c1c' : Number(formData.currentA1c) > 7.0 ? '#c2410c' : '#15803d') : '#94a3b8', marginTop: '0.2rem' }}>
             {formData.currentA1c ? `${formData.currentA1c}%` : '--'}
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            Target: &le;6.5% standard
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+            {formData.currentA1c ? (Number(formData.currentA1c) > 7.0 ? 'Elevated (Target ≤6.5–7.0%)' : 'At Guideline Target') : 'Enter lab value'}
           </div>
         </div>
 
-        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+        <div className="card" style={{ margin: 0, padding: '0.85rem 1rem', borderLeft: '3px solid #d97706' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             eGFR / Renal
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: formData.egfr < 30 ? '#b91c1c' : formData.egfr < 60 ? '#c2410c' : '#15803d', marginTop: '0.2rem' }}>
+          <div style={{ fontSize: '1.3rem', fontWeight: 700, color: formData.egfr ? (Number(formData.egfr) < 30 ? '#b91c1c' : Number(formData.egfr) < 60 ? '#c2410c' : '#15803d') : '#94a3b8', marginTop: '0.2rem' }}>
             {formData.egfr ? `${formData.egfr} mL/min` : '--'}
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            {formData.egfr < 30 ? 'Stage G4/G5 (Severe)' : formData.egfr < 60 ? 'Stage G3 (Moderate)' : 'Stage G1/G2'}
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+            {formData.egfr ? (Number(formData.egfr) < 30 ? 'Stage G4/G5 (Severe)' : Number(formData.egfr) < 60 ? 'Stage G3 (Moderate)' : 'Stage G1/G2') : 'Enter lab value'}
           </div>
         </div>
 
-        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+        <div className="card" style={{ margin: 0, padding: '0.85rem 1rem', borderLeft: '3px solid #7c3aed' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Blood Pressure
           </div>
-          <div style={{ fontSize: '1.25rem', fontWeight: 700, color: (formData.systolicBp >= 140 || formData.diastolicBp >= 90) ? '#b91c1c' : '#15803d', marginTop: '0.2rem' }}>
-            {formData.systolicBp && formData.diastolicBp ? `${formData.systolicBp}/${formData.diastolicBp}` : '--'}
+          <div style={{ fontSize: '1.3rem', fontWeight: 700, color: (formData.systolicBp && formData.diastolicBp) ? ((Number(formData.systolicBp) >= 140 || Number(formData.diastolicBp) >= 90) ? '#b91c1c' : '#15803d') : '#94a3b8', marginTop: '0.2rem' }}>
+            {formData.systolicBp && formData.diastolicBp ? `${formData.systolicBp}/${formData.diastolicBp} mmHg` : '--'}
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-            Goal: &lt;130/80 mmHg
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
+            {formData.systolicBp && formData.diastolicBp ? (Number(formData.systolicBp) >= 130 || Number(formData.diastolicBp) >= 80 ? 'Elevated / Stage 1 HTN' : 'Normal (<120/80)') : 'Enter blood pressure'}
           </div>
         </div>
 
-        <div className="card" style={{ margin: 0, padding: '0.75rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+        <div className="card" style={{ margin: 0, padding: '0.85rem 1rem', borderLeft: '3px solid #dc2626' }}>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Active Comorbidities
           </div>
-          <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
-            {formData.hasHeartFailure && <span className="badge badge-red" style={{ fontSize: '0.65rem' }}>HF</span>}
-            {formData.hasCkd && <span className="badge badge-amber" style={{ fontSize: '0.65rem' }}>CKD</span>}
-            {formData.hasAscvdOrHighRisk && <span className="badge badge-blue" style={{ fontSize: '0.65rem' }}>ASCVD</span>}
-            {formData.hasStrokeOrTia && <span className="badge badge-teal" style={{ fontSize: '0.65rem' }}>Stroke</span>}
-            {formData.hasMasldOrMash && <span className="badge badge-teal" style={{ fontSize: '0.65rem' }}>MASLD</span>}
+          <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+            {formData.hasHeartFailure && <span className="p16-pill" style={{ background: '#fee2e2', color: '#b91c1c', borderColor: '#fca5a5', fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}>HF</span>}
+            {formData.hasCkd && <span className="p16-pill" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#fde68a', fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}>CKD</span>}
+            {formData.hasAscvdOrHighRisk && <span className="p16-pill" style={{ background: '#e0f2fe', color: '#0369a1', borderColor: '#bae6fd', fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}>ASCVD</span>}
+            {formData.hasStrokeOrTia && <span className="p16-pill" style={{ background: '#f0fdf4', color: '#047857', borderColor: '#a7f3d0', fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}>Stroke</span>}
+            {formData.hasMasldOrMash && <span className="p16-pill" style={{ background: '#f0fdf4', color: '#047857', borderColor: '#a7f3d0', fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}>MASLD</span>}
             {!formData.hasHeartFailure && !formData.hasCkd && !formData.hasAscvdOrHighRisk && !formData.hasStrokeOrTia && !formData.hasMasldOrMash && (
-              <span className="badge badge-green" style={{ fontSize: '0.65rem' }}>None</span>
+              <span className="p16-pill p16-pill-muted" style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}>None Selected</span>
             )}
           </div>
         </div>
@@ -294,7 +360,9 @@ export default function AssessmentWizardPage() {
       {auditWarnings.length > 0 && (
         <div style={{ marginBottom: '1.25rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '0.85rem 1.25rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: '#92400e', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
-            <span>⚠️ Clinical Intake Data Audit & Guardrail Warnings ({auditWarnings.length})</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+              <IconAlert size={15} /> Intake Warnings ({auditWarnings.length})
+            </span>
           </div>
           <ul style={{ margin: 0, paddingLeft: '1.25rem', fontSize: '0.8rem', color: '#78350f', lineHeight: '1.5' }}>
             {auditWarnings.map((w, i) => (
@@ -359,8 +427,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.age}
-                onChange={(e) => handleChange('age', parseInt(e.target.value) || 0)}
+                placeholder="e.g. 58"
+                value={formData.age !== undefined && formData.age !== null ? formData.age : ''}
+                onChange={(e) => handleChange('age', e.target.value === '' ? '' : parseInt(e.target.value) || '')}
               />
             </div>
 
@@ -378,8 +447,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.heightCm}
-                onChange={(e) => handleChange('heightCm', parseFloat(e.target.value) || 0)}
+                placeholder="e.g. 175"
+                value={formData.heightCm !== undefined && formData.heightCm !== null ? formData.heightCm : ''}
+                onChange={(e) => handleChange('heightCm', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -388,8 +458,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.weightKg}
-                onChange={(e) => handleChange('weightKg', parseFloat(e.target.value) || 0)}
+                placeholder="e.g. 82"
+                value={formData.weightKg !== undefined && formData.weightKg !== null ? formData.weightKg : ''}
+                onChange={(e) => handleChange('weightKg', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -451,8 +522,9 @@ export default function AssessmentWizardPage() {
                 type="number"
                 step="0.1"
                 className="form-input"
-                value={formData.currentA1c}
-                onChange={(e) => handleChange('currentA1c', parseFloat(e.target.value) || 0)}
+                placeholder="e.g. 8.2"
+                value={formData.currentA1c !== undefined && formData.currentA1c !== null ? formData.currentA1c : ''}
+                onChange={(e) => handleChange('currentA1c', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
                 required
               />
             </div>
@@ -463,8 +535,9 @@ export default function AssessmentWizardPage() {
                 type="number"
                 step="0.1"
                 className="form-input"
-                value={formData.previousA1c || ''}
-                onChange={(e) => handleChange('previousA1c', parseFloat(e.target.value) || null)}
+                placeholder="e.g. 8.8"
+                value={formData.previousA1c !== undefined && formData.previousA1c !== null ? formData.previousA1c : ''}
+                onChange={(e) => handleChange('previousA1c', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -473,8 +546,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.bloodGlucoseMgDl || ''}
-                onChange={(e) => handleChange('bloodGlucoseMgDl', parseFloat(e.target.value) || null)}
+                placeholder="e.g. 165"
+                value={formData.bloodGlucoseMgDl !== undefined && formData.bloodGlucoseMgDl !== null ? formData.bloodGlucoseMgDl : ''}
+                onChange={(e) => handleChange('bloodGlucoseMgDl', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -484,8 +558,9 @@ export default function AssessmentWizardPage() {
                 type="number"
                 step="0.5"
                 className="form-input"
-                value={formData.diabetesDurationYears}
-                onChange={(e) => handleChange('diabetesDurationYears', parseFloat(e.target.value) || 0)}
+                placeholder="e.g. 5.0"
+                value={formData.diabetesDurationYears !== undefined && formData.diabetesDurationYears !== null ? formData.diabetesDurationYears : ''}
+                onChange={(e) => handleChange('diabetesDurationYears', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -494,8 +569,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.egfr}
-                onChange={(e) => handleChange('egfr', parseFloat(e.target.value) || 0)}
+                placeholder="e.g. 58"
+                value={formData.egfr !== undefined && formData.egfr !== null ? formData.egfr : ''}
+                onChange={(e) => handleChange('egfr', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
                 required
               />
             </div>
@@ -506,8 +582,8 @@ export default function AssessmentWizardPage() {
                 type="number"
                 className="form-input"
                 placeholder="e.g. 45"
-                value={formData.uacrMgG || ''}
-                onChange={(e) => handleChange('uacrMgG', parseFloat(e.target.value) || null)}
+                value={formData.uacrMgG !== undefined && formData.uacrMgG !== null ? formData.uacrMgG : ''}
+                onChange={(e) => handleChange('uacrMgG', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -516,8 +592,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.systolicBp || ''}
-                onChange={(e) => handleChange('systolicBp', parseInt(e.target.value) || null)}
+                placeholder="e.g. 132"
+                value={formData.systolicBp !== undefined && formData.systolicBp !== null ? formData.systolicBp : ''}
+                onChange={(e) => handleChange('systolicBp', e.target.value === '' ? '' : parseInt(e.target.value) || '')}
               />
             </div>
 
@@ -526,8 +603,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.diastolicBp || ''}
-                onChange={(e) => handleChange('diastolicBp', parseInt(e.target.value) || null)}
+                placeholder="e.g. 82"
+                value={formData.diastolicBp !== undefined && formData.diastolicBp !== null ? formData.diastolicBp : ''}
+                onChange={(e) => handleChange('diastolicBp', e.target.value === '' ? '' : parseInt(e.target.value) || '')}
               />
             </div>
 
@@ -536,8 +614,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.ldlMgDl || ''}
-                onChange={(e) => handleChange('ldlMgDl', parseFloat(e.target.value) || null)}
+                placeholder="e.g. 95"
+                value={formData.ldlMgDl !== undefined && formData.ldlMgDl !== null ? formData.ldlMgDl : ''}
+                onChange={(e) => handleChange('ldlMgDl', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 
@@ -546,8 +625,9 @@ export default function AssessmentWizardPage() {
               <input
                 type="number"
                 className="form-input"
-                value={formData.triglyceridesMgDl || ''}
-                onChange={(e) => handleChange('triglyceridesMgDl', parseFloat(e.target.value) || null)}
+                placeholder="e.g. 160"
+                value={formData.triglyceridesMgDl !== undefined && formData.triglyceridesMgDl !== null ? formData.triglyceridesMgDl : ''}
+                onChange={(e) => handleChange('triglyceridesMgDl', e.target.value === '' ? '' : parseFloat(e.target.value) || '')}
               />
             </div>
 

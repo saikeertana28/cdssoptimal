@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { IconSearch, IconX } from '../components/Icons';
 
 export default function AlgorithmsExplorerPage() {
   const location = useLocation();
@@ -49,7 +50,7 @@ export default function AlgorithmsExplorerPage() {
                 {patientResult.patientName} (MRN: {patientResult.mrn})
               </div>
               <div style={{ fontSize: '0.78rem', opacity: 0.9 }}>
-                Dominant: {patientResult.dominantComorbidity || 'None'} | A1C: {patientResult.currentA1c}%
+                Dominant: {patientResult.dominantComorbidity || 'None'} • A1C: {patientResult.currentA1c}%
               </div>
             </div>
           ) : (
@@ -148,7 +149,7 @@ export default function AlgorithmsExplorerPage() {
                     })
                   }
                 >
-                  Inspect Evidence & Footnotes 🔍
+                  <IconSearch size={13} /> Evidence &amp; Footnotes
                 </button>
               </div>
 
@@ -197,7 +198,7 @@ export default function AlgorithmsExplorerPage() {
                     })
                   }
                 >
-                  Inspect Evidence & Footnotes 🔍
+                  <IconSearch size={13} /> Evidence &amp; Footnotes
                 </button>
               </div>
 
@@ -244,7 +245,7 @@ export default function AlgorithmsExplorerPage() {
                     })
                   }
                 >
-                  Inspect Evidence & Footnotes 🔍
+                  <IconSearch size={13} /> Evidence &amp; Footnotes
                 </button>
               </div>
 
@@ -542,15 +543,13 @@ export default function AlgorithmsExplorerPage() {
           <div>
             <h4 style={{ color: 'var(--primary)' }}>Profiles of Pharmacotherapy for Obesity (Algorithm Fig. 10)</h4>
             <p style={{ fontSize: '0.88rem', lineHeight: '1.6' }}>
-              • <strong>Tier 1 (Highest Efficacy &gt;15% weight loss):</strong> Tirzepatide (SURMOUNT-2, up to 20.9%), Semaglutide 2.4mg (STEP-2, up to 15%).
+              • <strong>Tier 1 (Highest Efficacy &gt;15% weight loss):</strong> Tirzepatide (SURMOUNT-2, up to 20.9%), Semaglutide 2.4mg (STEP-2 / SELECT, up to 15%).
               <br />
-              • <strong>Tier 2 (Moderate Efficacy 8–15% weight loss):</strong> Qsymia (Phentermine/Topiramate ER), Saxenda (Liraglutide 3.0mg).
-              <br />
-              • <strong>Tier 3 (Modest Efficacy 5–8% weight loss):</strong> Contrave (Naltrexone/Bupropion), Orlistat (Xenical).
-              <br />
-              • <strong>Short-term Option:</strong> Phentermine monotherapy (&le;3 months, Schedule IV, monitor BP).
+              • <strong>Tier 2 (Moderate Efficacy 8–15% weight loss):</strong> Saxenda (Liraglutide 3.0mg SubQ daily).
               <br />
               • <strong style={{ color: '#b91c1c' }}>Pregnancy Contraindication:</strong> All anti-obesity medications are strictly contraindicated in pregnancy.
+              <br />
+              • <em>Clinical Update: Older sympathomimetic and combination agents (Phentermine, Qsymia, Contrave) have been removed in accordance with contemporary endocrinology guidelines favoring incretin therapies.</em>
             </p>
           </div>
         )}
@@ -626,7 +625,7 @@ export default function AlgorithmsExplorerPage() {
                 style={{ padding: '0.2rem 0.5rem', fontSize: '0.8rem' }}
                 onClick={() => setActiveEvidenceModal(null)}
               >
-                ✕ Close
+                <IconX size={14} /> Close
               </button>
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>

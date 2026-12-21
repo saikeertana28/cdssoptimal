@@ -9,6 +9,9 @@ import CDSSRecommendationPage from './pages/CDSSRecommendationPage.jsx';
 import ClinicianReviewPage from './pages/ClinicianReviewPage.jsx';
 import FollowUpHistoryPage from './pages/FollowUpHistoryPage.jsx';
 import PatientDetailsPage from './pages/PatientDetailsPage.jsx';
+import AlgorithmsExplorerPage from './pages/AlgorithmsExplorerPage.jsx';
+import EvidenceTrialsPage from './pages/EvidenceTrialsPage.jsx';
+import MedicationDecisionPage from './pages/MedicationDecisionPage.jsx';
 
 export default function App() {
   return (
@@ -26,6 +29,9 @@ export default function App() {
             <Route path="/recommendation" element={<CDSSRecommendationPage />} />
             <Route path="/review" element={<ClinicianReviewPage />} />
             <Route path="/followup" element={<FollowUpHistoryPage />} />
+            <Route path="/algorithms" element={<AlgorithmsExplorerPage />} />
+            <Route path="/evidence" element={<EvidenceTrialsPage />} />
+            <Route path="/medications" element={<MedicationDecisionPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

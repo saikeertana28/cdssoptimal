@@ -64,37 +64,36 @@ public class MedicationSafetyService {
                     .anyMatch(m -> "DPP4I".equalsIgnoreCase(m.getDrugClass()));
 
             if (recommendsGlp1 && hasActiveDpp4) {
-                String dupKey = "DRUG_INTERACTION:INCRETIN DUPLICATION";
                 if (!seen.stream().anyMatch(k -> k.contains("INCRETIN DUPLICATION"))) {
                     alerts.add(new SafetyAlertDTO(
                             "HIGH",
                             "DRUG_INTERACTION",
-                            "INCRETIN DUPLICATION ALERT: Patient is currently receiving a DPP-4 inhibitor. AACE guidelines explicitly forbid co-administering DPP-4 inhibitors with GLP-1 RA or GIP/GLP-1 RA.",
-                            "Discontinue the DPP-4 inhibitor prior to initiating GLP-1 RA or GIP/GLP-1 RA therapy."
+                            "INCRETIN DUPLICATION: do not combine DPP-4i with GLP-1 RA / Tirzepatide.",
+                            "Stop DPP-4i before starting GLP-1 RA / Tirzepatide."
                     ));
                 }
             }
 
             boolean recommendsMetformin = recommendedTherapies.stream().anyMatch(t -> t.contains("Metformin"));
             if (recommendsMetformin && dto.getEgfr() != null && dto.getEgfr() < 30.0) {
-                if (!seen.stream().anyMatch(k -> k.contains("Metformin is strictly CONTRAINDICATED"))) {
+                if (!seen.stream().anyMatch(k -> k.contains("Metformin CONTRAINDICATED") || k.contains("CONTRAINDICATED"))) {
                     alerts.add(new SafetyAlertDTO(
                             "HIGH",
                             "RENAL_SAFETY",
-                            "Metformin is CONTRAINDICATED in severe renal impairment (eGFR < 30 mL/min/1.73m²) due to risk of lactic acidosis.",
-                            "Discontinue or avoid Metformin initiation. Select alternative renal-safe glycemic lowering agents."
+                            "Metformin CONTRAINDICATED (eGFR <30 mL/min — lactic acidosis risk).",
+                            "Stop Metformin; use renal-safe option."
                     ));
                 }
             }
 
             boolean recommendsFinerenone = recommendedTherapies.stream().anyMatch(t -> t.contains("Finerenone"));
             if (recommendsFinerenone && dto.getEgfr() != null && dto.getEgfr() < 25.0) {
-                if (!seen.stream().anyMatch(k -> k.contains("Finerenone initiation requires eGFR"))) {
+                if (!seen.stream().anyMatch(k -> k.contains("Finerenone"))) {
                     alerts.add(new SafetyAlertDTO(
                             "HIGH",
                             "RENAL_SAFETY",
-                            "Finerenone initiation requires eGFR >= 25 mL/min/1.73m² and serum potassium <= 4.8 mEq/L.",
-                            "Hold Finerenone until eGFR >= 25 mL/min/1.73m² and monitor potassium."
+                            "Finerenone needs eGFR ≥25 and K+ ≤4.8 mEq/L.",
+                            "Hold Finerenone until eGFR ≥25; check K+."
                     ));
                 }
             }

@@ -182,7 +182,7 @@ For every patient assessment, the system generates an exportable, printable 16-s
 8. **Section 8: Comorbidities & Complications Hierarchy (Figure 6)**: Evaluates HF > CKD > ASCVD > Stroke/TIA > MASLD/MASH.
 9. **Section 9: Potential Pharmacological Management Pathways (Figures 6 & 7)**: Preferred first-line and alternative options with evidence rationale.
 10. **Section 10: Insulin Considerations & Titration Workflow (Figure 8)**: Starting basal dose (0.1-0.2 vs 0.2-0.3 U/kg/d), titration schedule, overbasalization BeAM alert (>50 mg/dL).
-11. **Section 11: Obesity & Lifestyle Management (Figures 10 & 1)**: BMI staging, weight-loss target, tiered anti-obesity pharmacotherapy (Tirzepatide, Semaglutide, Qsymia, etc.).
+11. **Section 11: Obesity & Lifestyle Management (Figures 10 & 1)**: BMI staging, weight-loss target, tiered incretin anti-obesity pharmacotherapy (Tirzepatide, Semaglutide 2.4 mg, Liraglutide 3.0 mg). Older sympathomimetics (Phentermine, Qsymia, Contrave) deprecated.
 12. **Section 12: Vaccine Recommendations for Adults with DM (Figure 11)**: ACIP vaccine audit (Influenza, COVID-19, Pneumococcal PCV20/21, HepB, RSV, Shingrix, Tdap).
 13. **Section 13: Safety Alerts, Guardrails & Missing Information Audit**: Critical contraindications, renal cutoffs, and incretin duplication blocks.
 14. **Section 14: Evidence Summary & Landmark Trial Citations**: Citations to DAPA-HF, EMPEROR, CREDENCE, DAPA-CKD, FLOW, LEADER, SUSTAIN-6, REWIND, SELECT, SURMOUNT-2, STEP-2, SYNERGY-NASH, REDUCE-IT, IRIS, VERIFY.

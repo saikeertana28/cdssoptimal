@@ -19,10 +19,10 @@ then
         "Heart Failure",
         RecommendationType.PRIMARY,
         "SGLT2I",
-        "SGLT2 Inhibitor with proven HF benefit (Dapagliflozin 10mg QD or Empagliflozin 10mg QD)",
+        "SGLT2i: Dapagliflozin 10 mg or Empagliflozin 10 mg QD",
         10,
-        "AACE 2026 Figure 6 prioritizes SGLT2 inhibitors as preferred first-line therapy for Heart Failure independent of baseline A1C or background metformin. SGLT2i reduces cardiovascular death and heart failure hospitalizations across the ejection fraction spectrum (HFrEF and HFpEF).",
-        "2026 AACE Consensus Statement Figure 6; DAPA-HF, DELIVER, EMPEROR-Reduced, EMPEROR-Preserved",
+        "First-line for Heart Failure (HFrEF & HFpEF) regardless of A1C.",
+        "AACE 2026 Fig. 6; DAPA-HF, EMPEROR, DELIVER",
         "Confirmed Heart Failure" + ($hf.getSeverityOrSubtype() != null ? " (" + $hf.getSeverityOrSubtype() + ")" : "")
     ));
 end
@@ -38,10 +38,10 @@ then
         "Heart Failure (Obesity-Related HFpEF)",
         RecommendationType.ALTERNATIVE,
         "GLP1_RA",
-        "GLP-1 RA (Semaglutide 2.4 mg SQ weekly) in obesity-related HFpEF",
+        "Semaglutide 2.4 mg weekly (obesity-related HFpEF)",
         15,
-        "AACE 2026 Figure 6: In selected patients with obesity-related HFpEF, GLP-1 RA therapy improves symptoms, physical limitations, exercise capacity, and body weight.",
-        "2026 AACE Consensus Statement Figure 6; STEP-HFpEF Trial",
+        "Improves HFpEF symptoms, exercise capacity, and weight.",
+        "AACE 2026 Fig. 6; STEP-HFpEF",
         "Heart Failure with Obesity (BMI: " + $ls.getBmi() + " kg/m²)"
     ));
 end
@@ -54,9 +54,9 @@ then
         "R-SAFE-HF-TZD",
         "HIGH",
         "CONTRAINDICATION",
-        "Thiazolidinediones (Pioglitazone, Rosiglitazone) cause fluid retention and are CONTRAINDICATED in symptomatic Heart Failure (NYHA Class III/IV).",
-        "Avoid or discontinue TZD therapy. Use SGLT2 inhibitors as preferred therapy.",
-        "2026 AACE Consensus Statement Figure 6 & Footnotes; FDA Black Box Warning"
+        "Thiazolidinediones (TZDs) are CONTRAINDICATED in symptomatic HF (NYHA III/IV) — fluid retention risk.",
+        "Avoid/stop TZD; use SGLT2i.",
+        "AACE 2026 Fig. 6; FDA Boxed Warning"
     ));
 end
 
@@ -68,8 +68,8 @@ then
         "R-SAFE-HF-SAXAGLIPTIN",
         "HIGH",
         "CONTRAINDICATION",
-        "Saxagliptin is associated with significantly increased risk of hospitalization for heart failure in patients with established cardiovascular/HF disease.",
-        "Avoid Saxagliptin. If incretin therapy is needed, prefer GLP-1 RA.",
-        "2026 AACE Consensus Statement Figure 6 Footnote; SAVOR-TIMI 53"
+        "Saxagliptin increases HF hospitalization risk.",
+        "Avoid Saxagliptin; prefer GLP-1 RA.",
+        "AACE 2026 Fig. 6; SAVOR-TIMI 53"
     ));
 end

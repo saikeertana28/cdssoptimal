@@ -16,10 +16,10 @@ then
         "Established ASCVD / High Risk",
         RecommendationType.PRIMARY,
         "GLP1_RA",
-        "GLP-1 RA with proven CV benefit (Semaglutide subcutaneous, Liraglutide, or Dulaglutide)",
+        "GLP-1 RA: Semaglutide, Liraglutide, or Dulaglutide",
         30,
-        "AACE 2026 Figure 6: Prioritizes GLP-1 RA with demonstrated MACE reduction (cardiovascular death, nonfatal myocardial infarction, nonfatal stroke) as preferred first-line therapy independent of A1C or metformin use.",
-        "2026 AACE Consensus Statement Figure 6; LEADER, SUSTAIN-6, REWIND, SOUL",
+        "First-line for ASCVD — reduces MACE independent of A1C.",
+        "AACE 2026 Fig. 6; LEADER, SUSTAIN-6, REWIND",
         "Confirmed Established ASCVD or High ASCVD Risk"
     ));
 end
@@ -34,10 +34,10 @@ then
         "Established ASCVD / High Risk",
         RecommendationType.ALTERNATIVE,
         "SGLT2I",
-        "SGLT2 Inhibitor with proven CV benefit (Empagliflozin 10-25mg QD or Canagliflozin 100-300mg QD)",
+        "SGLT2i: Empagliflozin 10–25 mg or Canagliflozin 100–300 mg QD",
         32,
-        "AACE 2026 Figure 6: SGLT2 inhibitors demonstrate robust reduction in cardiovascular death and all-cause mortality in established cardiovascular disease.",
-        "2026 AACE Consensus Statement Figure 6; EMPA-REG OUTCOME, CANVAS",
+        "Reduces CV death and mortality in ASCVD.",
+        "AACE 2026 Fig. 6; EMPA-REG, CANVAS",
         "Established ASCVD / High Risk"
     ));
 end
@@ -52,10 +52,10 @@ then
         "Established ASCVD / High Risk",
         RecommendationType.CO_THERAPY,
         "COMBINATION_GLP1_SGLT2",
-        "Dual Combination Therapy: GLP-1 RA + SGLT2 Inhibitor",
+        "GLP-1 RA + SGLT2i dual therapy",
         35,
-        "AACE 2026 Figure 6: Concomitant use of GLP-1 RA and SGLT2 inhibitor provides complementary and additive cardiorenal and vascular risk reduction.",
-        "2026 AACE Consensus Statement Figure 6 & Text",
+        "Additive CV and renal protection.",
+        "AACE 2026 Fig. 6",
         "Established ASCVD with indication for comprehensive atherothrombotic and hemodynamic risk reduction"
     ));
 end

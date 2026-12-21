@@ -186,8 +186,22 @@ public class ClinicalRulesTestSuite {
 
         var mod10 = module10Service.evaluateObesity(dto);
         assertTrue(mod10.isObesityPharmacotherapyEligible());
+        assertEquals(3, mod10.getRankedMedications().size());
         assertEquals("TIER_1_HIGHEST_EFFICACY", mod10.getRankedMedications().get(0).getTierRanking());
         assertTrue(mod10.getRankedMedications().get(0).getDrugName().contains("Tirzepatide"));
+        assertEquals("TIER_1_HIGHEST_EFFICACY", mod10.getRankedMedications().get(1).getTierRanking());
+        assertTrue(mod10.getRankedMedications().get(1).getDrugName().contains("Semaglutide"));
+        assertEquals("TIER_2_HIGH_EFFICACY", mod10.getRankedMedications().get(2).getTierRanking());
+        assertTrue(mod10.getRankedMedications().get(2).getDrugName().contains("Liraglutide"));
+
+        // Verify deprecated sympathomimetic and combination agents are excluded
+        assertFalse(mod10.getRankedMedications().stream().anyMatch(m -> m.getDrugName().toLowerCase().contains("phentermine")), "Phentermine must be removed");
+        assertFalse(mod10.getRankedMedications().stream().anyMatch(m -> m.getDrugName().toLowerCase().contains("qsymia")), "Qsymia must be removed");
+        assertFalse(mod10.getRankedMedications().stream().anyMatch(m -> m.getDrugName().toLowerCase().contains("contrave")), "Contrave must be removed");
+        assertFalse(mod10.getRankedMedications().stream().anyMatch(m -> m.getDrugName().toLowerCase().contains("topiramate")), "Topiramate must be removed");
+        assertFalse(mod10.getRankedMedications().stream().anyMatch(m -> m.getDrugName().toLowerCase().contains("bupropion")), "Bupropion must be removed");
+        assertFalse(mod10.getRankedMedications().stream().anyMatch(m -> m.getDrugName().toLowerCase().contains("adipex")), "Adipex must be removed");
+
         assertTrue(mod10.getMandatorySafetyContraindications().stream().anyMatch(m -> m.contains("PREGNANCY CONTRAINDICATION")));
     }
 

@@ -20,9 +20,9 @@ then
         "R-SAFE-01-MET-RENAL-LT30",
         "HIGH",
         "RENAL_SAFETY",
-        "Metformin is strictly CONTRAINDICATED in severe renal impairment (eGFR < 30 mL/min/1.73m²) due to high risk of lactic acidosis.",
-        "Discontinue or avoid Metformin initiation. Select alternative renal-safe glycemic lowering agents.",
-        "2026 AACE Consensus Statement Figure 9; FDA Black Box Warning"
+        "Metformin CONTRAINDICATED (eGFR <30 mL/min — lactic acidosis risk).",
+        "Stop Metformin; use renal-safe option.",
+        "AACE 2026 Fig. 9; FDA Boxed Warning"
     ));
 end
 
@@ -36,9 +36,9 @@ then
         "R-SAFE-02-MET-RENAL-30-44",
         "MEDIUM",
         "RENAL_SAFETY",
-        "eGFR is 30-44 mL/min/1.73m². Metformin maximum recommended dose is 1000 mg/day with frequent renal monitoring.",
-        "Reduce Metformin dose to maximum 500 mg twice daily and reassess eGFR every 3 months.",
-        "2026 AACE Consensus Statement Figure 9 Biguanides Profile"
+        "eGFR 30–44 mL/min: Metformin max 1000 mg/day.",
+        "Cap at 500 mg BID; recheck eGFR q3 months.",
+        "AACE 2026 Fig. 9"
     ));
 end
 
@@ -52,9 +52,9 @@ then
         "R-SAFE-03-INCRETIN-DUPLICATION",
         "HIGH",
         "DRUG_INTERACTION",
-        "INCRETIN DUPLICATION ALERT: Patient is currently receiving a DPP-4 inhibitor. AACE guidelines explicitly forbid co-administering DPP-4 inhibitors with GLP-1 RA or GIP/GLP-1 RA.",
-        "Discontinue the DPP-4 inhibitor prior to initiating GLP-1 RA or GIP/GLP-1 RA therapy.",
-        "2026 AACE Consensus Statement Figure 7 Footnote & Figure 9 Incretin Profile"
+        "INCRETIN DUPLICATION: do not combine DPP-4i with GLP-1 RA / Tirzepatide.",
+        "Stop DPP-4i before starting GLP-1 RA / Tirzepatide.",
+        "AACE 2026 Fig. 7 & 9"
     ));
 end
 
@@ -67,9 +67,9 @@ then
         "R-SAFE-04-HF-ACTIVE-TZD",
         "HIGH",
         "CONTRAINDICATION",
-        "Active Thiazolidinedione (Pioglitazone/Rosiglitazone) therapy detected in confirmed Heart Failure. TZDs cause plasma fluid retention and exacerbate cardiac decompensation.",
-        "Discontinue TZD promptly. Transition to SGLT2 inhibitor (Dapagliflozin/Empagliflozin).",
-        "2026 AACE Consensus Statement Figure 6 & Figure 9 TZD Profile; FDA Boxed Warning"
+        "Active Thiazolidinedione (TZD) in Heart Failure — fluid retention risk.",
+        "Stop TZD; switch to SGLT2i.",
+        "AACE 2026 Fig. 6 & 9; FDA Boxed Warning"
     ));
 end
 
@@ -82,9 +82,9 @@ then
         "R-SAFE-05-HF-ACTIVE-SAXAGLIPTIN",
         "HIGH",
         "CONTRAINDICATION",
-        "Saxagliptin is associated with increased heart failure hospitalization risk in patients with established HF.",
-        "Discontinue Saxagliptin and switch to an SGLT2 inhibitor.",
-        "2026 AACE Consensus Statement Figure 6 Footnote; SAVOR-TIMI 53"
+        "Saxagliptin increases HF hospitalization risk.",
+        "Stop Saxagliptin; switch to SGLT2i.",
+        "AACE 2026 Fig. 6; SAVOR-TIMI 53"
     ));
 end
 
@@ -98,9 +98,9 @@ then
         "R-SAFE-06-HYPO-SU-INSULIN",
         "HIGH",
         "HYPOGLYCEMIA",
-        "High risk of recurrent severe hypoglycemia due to active Sulfonylurea or Insulin therapy combined with hypoglycemia history/unawareness.",
-        "De-escalate or taper Sulfonylurea/Insulin. Prioritize agents with low intrinsic hypoglycemia risk (GLP-1 RA, SGLT2i, DPP-4i).",
-        "2026 AACE Consensus Statement Figure 7 Scenario A & Figure 9"
+        "High severe-hypoglycemia risk on SU or Insulin.",
+        "Taper SU/Insulin; favor GLP-1 RA, SGLT2i, or DPP-4i.",
+        "AACE 2026 Fig. 7 & 9"
     ));
 end
 
@@ -113,8 +113,8 @@ then
         "R-SAFE-07-FINERENONE-THRESHOLD",
         "HIGH",
         "RENAL_SAFETY",
-        "Finerenone initiation requires eGFR >= 25 mL/min/1.73m2 and serum potassium <= 4.8 mEq/L.",
-        "Hold Finerenone until eGFR >= 25 mL/min/1.73m2 and monitor serum potassium.",
-        "2026 AACE Consensus Statement Figure 6 Footnote; FIDELIO-DKD"
+        "Finerenone needs eGFR ≥25 and K+ ≤4.8 mEq/L.",
+        "Hold Finerenone until eGFR ≥25; check K+.",
+        "AACE 2026 Fig. 6; FIDELIO-DKD"
     ));
 end

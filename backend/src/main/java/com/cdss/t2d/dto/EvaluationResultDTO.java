@@ -73,7 +73,7 @@ public class EvaluationResultDTO {
     private ComprehensiveReport16SectionDTO comprehensive16SectionReport;
 
     // Clinician Disclaimer
-    private String disclaimer = "Clinical decision support recommendation — clinician review required. Final treatment decision remains with the clinician.";
+    private String disclaimer = "Advisory only — the treating clinician makes the final decision.";
 
     public static class SafetyAlertDTO {
         private String severity; // HIGH, MEDIUM, LOW

@@ -18,21 +18,21 @@ when
 then
     insert(new OverlappingBenefitFact(
         "SGLT2I",
-        "SGLT2 Inhibitor (Dapagliflozin 10mg QD or Empagliflozin 10mg QD)",
+        "SGLT2i (Dapagliflozin / Empagliflozin 10 mg QD)",
         Arrays.asList("Heart Failure", "Chronic Kidney Disease"),
-        "Dual Synergy: SGLT2 inhibitors provide dual organ protection by decreasing cardiac preload/afterload and reducing intraglomerular pressure, halting renal function decline while cutting HF hospitalizations.",
-        "DAPA-HF, EMPEROR-Reduced, DAPA-CKD, EMPA-KIDNEY"
+        "Protects both heart and kidneys (down to eGFR ≥20).",
+        "DAPA-HF, EMPEROR, DAPA-CKD, EMPA-KIDNEY"
     ));
     insert(new ClinicalRecommendationFact(
         "R-MULTI-01-HF-CKD-CONSOLIDATED",
         "Module 6: Comorbidities-Centric",
-        "Heart Failure + Chronic Kidney Disease",
+        "Heart Failure + CKD",
         RecommendationType.PRIMARY,
         "SGLT2I",
-        "SGLT2 Inhibitor with dual cardiorenal indications (Dapagliflozin 10mg QD or Empagliflozin 10mg QD)",
+        "SGLT2i: Dapagliflozin 10 mg or Empagliflozin 10 mg QD",
         5,
-        "AACE 2026 Figure 6 Multi-Comorbidity Synthesis: SGLT2i is the foundational cardiorenal pillar for concomitant Heart Failure and CKD down to eGFR >=20 mL/min. Add GLP-1 RA for complementary renal risk reduction.",
-        "2026 AACE Consensus Statement Figure 6; DAPA-CKD, EMPA-KIDNEY, DAPA-HF",
+        "Dual HF + CKD protection down to eGFR ≥20 mL/min.",
+        "AACE 2026 Fig. 6",
         "Coexisting Heart Failure and Chronic Kidney Disease"
     ));
 end
@@ -44,10 +44,10 @@ when
 then
     insert(new OverlappingBenefitFact(
         "COMBINATION_GLP1_SGLT2",
-        "SGLT2 Inhibitor (HF Priority) + GLP-1 RA (ASCVD Priority)",
-        Arrays.asList("Heart Failure", "Established ASCVD / High Risk"),
-        "Comprehensive Cardiorenal Coverage: SGLT2i addresses ventricular unloading and HF outcomes, while GLP-1 RA addresses atherothrombotic plaque stabilization, ischemic MACE, and cardiovascular death.",
-        "DAPA-HF, DELIVER, LEADER, SUSTAIN-6"
+        "SGLT2i + GLP-1 RA",
+        Arrays.asList("Heart Failure", "ASCVD"),
+        "SGLT2i covers HF; GLP-1 RA reduces MACE.",
+        "DAPA-HF, LEADER, SUSTAIN-6"
     ));
     insert(new ClinicalRecommendationFact(
         "R-MULTI-02-HF-ASCVD-DUAL",
@@ -55,10 +55,10 @@ then
         "Heart Failure + ASCVD",
         RecommendationType.PRIMARY,
         "COMBINATION_GLP1_SGLT2",
-        "Dual Cardioprotective Regimen: SGLT2 Inhibitor (HF focus) PLUS GLP-1 RA with proven CV benefit (ASCVD focus)",
+        "SGLT2i (HF) + GLP-1 RA (ASCVD)",
         7,
-        "AACE 2026 Figure 6: Concomitant HF and ASCVD requires dual mechanistic coverage. SGLT2i prevents HF hospitalizations, while GLP-1 RA prevents recurrent ischemic coronary events.",
-        "2026 AACE Consensus Statement Figure 6",
+        "SGLT2i cuts HF admissions; GLP-1 RA cuts ischemic events.",
+        "AACE 2026 Fig. 6",
         "Coexisting Heart Failure and Established ASCVD"
     ));
 end
@@ -70,16 +70,16 @@ when
 then
     insert(new OverlappingBenefitFact(
         "GLP1_RA",
-        "GLP-1 RA with proven cardiorenal benefit (Semaglutide SQ, Dulaglutide)",
-        Arrays.asList("Chronic Kidney Disease", "Established ASCVD"),
-        "Dual Endpoint Protection: GLP-1 RA reduces 3-point MACE in established ASCVD while simultaneously slowing renal failure progression and reducing microvascular renal events.",
-        "FLOW, SUSTAIN-6, REWIND, LEADER"
+        "GLP-1 RA (Semaglutide / Dulaglutide)",
+        Arrays.asList("CKD", "ASCVD"),
+        "Cuts MACE and slows CKD progression.",
+        "FLOW, SUSTAIN-6, LEADER"
     ));
     insert(new OverlappingBenefitFact(
         "SGLT2I",
-        "SGLT2 Inhibitor (Canagliflozin, Empagliflozin, Dapagliflozin)",
-        Arrays.asList("Chronic Kidney Disease", "Established ASCVD"),
-        "Renal and Vascular Synergy: SGLT2i slows CKD progression and reduces cardiovascular death in patients with coexisting renal disease and cardiovascular risk.",
+        "SGLT2i (Empagliflozin / Dapagliflozin / Canagliflozin)",
+        Arrays.asList("CKD", "ASCVD"),
+        "Slows CKD decline and lowers CV death.",
         "CREDENCE, EMPA-REG, DAPA-CKD"
     ));
 end
@@ -96,10 +96,10 @@ then
         "Heart Failure + CKD + ASCVD (Triple Comorbidity)",
         RecommendationType.PRIMARY,
         "COMBINATION_GLP1_SGLT2",
-        "Triple-Comorbidity Cardiorenal Backbone: SGLT2i (10mg QD) + GLP-1 RA (Semaglutide SQ) +/- Finerenone (if UACR >=30)",
+        "SGLT2i 10 mg + GLP-1 RA (Semaglutide) ± Finerenone (if UACR ≥30)",
         1,
-        "AACE 2026 Figure 6 Multi-Comorbidity Synthesis: Patients with concurrent HF, CKD, and ASCVD must not have any condition disregarded. SGLT2i provides foundational HF and CKD protection; GLP-1 RA provides essential atherothrombotic ASCVD and complementary renal protection. Evaluate Finerenone if persistent albuminuria exists.",
-        "2026 AACE Consensus Statement Figure 6; DAPA-HF, CREDENCE, FLOW, SELECT",
+        "Covers HF, CKD, and ASCVD together.",
+        "AACE 2026 Fig. 6",
         "Coexisting HF + CKD + ASCVD"
     ));
 end
@@ -113,10 +113,10 @@ then
         "CONFLICT-STROKE-HF-PIO",
         Arrays.asList("R-AACE-06-STROKE-PIO", "R-SAFE-HF-TZD"),
         Arrays.asList("Prior Stroke / TIA", "Heart Failure"),
-        "Pioglitazone (Stroke Secondary Prevention) vs. TZD Avoidance (Heart Failure Contraindication)",
-        "Pioglitazone demonstrated secondary prevention of recurrent stroke in patients with insulin resistance (IRIS trial). However, thiazolidinediones cause fluid retention and plasma volume expansion, strictly contraindicating their use in symptomatic Heart Failure (NYHA Class III/IV).",
-        "CLINICIAN DECISION REQUIRED: Do NOT prescribe Pioglitazone due to overriding Heart Failure contraindication. Utilize GLP-1 RA (Semaglutide or Dulaglutide) for neurovascular protection without risk of heart failure decompensation.",
-        "WITHHOLD Pioglitazone. Select GLP-1 RA for stroke protection + SGLT2i for Heart Failure."
+        "Pioglitazone (Stroke) vs HF Contraindication",
+        "TZDs cause fluid retention — contraindicated in HF.",
+        "Avoid Pioglitazone; use GLP-1 RA + SGLT2i.",
+        "Withhold Pioglitazone; use GLP-1 RA + SGLT2i."
     ));
 end
 
@@ -129,10 +129,10 @@ then
         "CONFLICT-MASLD-HF-PIO",
         Arrays.asList("R-AACE-06-MASLD-PIO", "R-SAFE-HF-TZD"),
         Arrays.asList("MASLD / MASH", "Heart Failure"),
-        "Pioglitazone (MASH Histology) vs. TZD Avoidance (Heart Failure Contraindication)",
-        "Pioglitazone has evidence for steatohepatitis histology improvement, but Heart Failure fluid retention risk contraindicates TZD use.",
-        "CLINICIAN DECISION REQUIRED: Pioglitazone should be withheld. Utilize high-potency incretin therapies (Tirzepatide or Semaglutide) which effectively resolve MASH without fluid retention.",
-        "WITHHOLD Pioglitazone. Prescribe Tirzepatide (GIP/GLP-1 RA) or Semaglutide (GLP-1 RA) for MASLD."
+        "Pioglitazone (MASH) vs HF Contraindication",
+        "TZDs cause fluid retention — contraindicated in HF.",
+        "Avoid Pioglitazone; use Tirzepatide or Semaglutide.",
+        "Withhold Pioglitazone; use Tirzepatide or Semaglutide."
     ));
 end
 
@@ -150,10 +150,10 @@ then
         "HF + CKD + ASCVD + Stroke/TIA + MASLD (Pentad Comorbidities)",
         RecommendationType.PRIMARY,
         "CONSOLIDATED_MULTI_ORGAN_REGIMEN",
-        "Consolidated Multi-Organ Regimen: SGLT2i (Empagliflozin/Dapagliflozin) + GLP-1 RA (Semaglutide) OR Dual GIP/GLP-1 RA (Tirzepatide) +/- Finerenone",
+        "SGLT2i + Semaglutide or Tirzepatide ± Finerenone (avoid Pioglitazone)",
         0,
-        "AACE 2026 Figure 6 Comprehensive Multi-Organ Integration: All five comorbidities are simultaneously evaluated. SGLT2i addresses HF and CKD; GLP-1 RA/Tirzepatide addresses ASCVD, Stroke, MASLD, and CKD; Finerenone provides targeted non-steroidal MRA protection if persistent albuminuria is present. Pioglitazone is excluded due to HF contraindication.",
-        "2026 AACE Consensus Statement Figure 6 & Modules 4-10",
+        "Covers HF, CKD, ASCVD, Stroke, and MASLD; excludes Pioglitazone.",
+        "AACE 2026 Fig. 6",
         "Complex Multi-Morbid Patient: HF + CKD + ASCVD + Stroke + MASLD"
     ));
 end

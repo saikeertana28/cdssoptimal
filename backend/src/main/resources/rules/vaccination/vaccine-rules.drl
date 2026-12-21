@@ -19,10 +19,10 @@ then
         "Immunization Protection",
         RecommendationType.PRIMARY,
         "VACCINE_INFLUENZA",
-        "Seasonal Influenza Vaccine: 1 dose annually (standard or high-dose if age >=65)",
+        "Influenza: 1 dose annually (high-dose if ≥65)",
         1,
-        "AACE 2026 Figure 11: Adults with diabetes have 3-6 fold higher influenza hospitalization and mortality rates. Annual vaccination is mandatory.",
-        "2026 AACE Consensus Statement Figure 11; CDC ACIP Guidelines",
+        "Higher flu hospitalization risk in diabetes.",
+        "AACE 2026 Fig. 11",
         "Adult with Type 2 Diabetes"
     ));
 end
@@ -37,10 +37,10 @@ then
         "Immunization Protection",
         RecommendationType.PRIMARY,
         "VACCINE_COVID19",
-        "COVID-19 Updated Vaccine: Current seasonal booster dose",
+        "COVID-19: updated seasonal dose",
         2,
-        "AACE 2026 Figure 11: Diabetes triples the risk of severe COVID-19 hospitalization, ICU admission, and post-acute complications.",
-        "2026 AACE Consensus Statement Figure 11",
+        "Reduces severe COVID-19 illness.",
+        "AACE 2026 Fig. 11",
         "Adult with Type 2 Diabetes"
     ));
 end
@@ -55,10 +55,10 @@ then
         "Immunization Protection",
         RecommendationType.PRIMARY,
         "VACCINE_PNEUMOCOCCAL",
-        "Pneumococcal Conjugate Vaccine: 1 dose of PCV20 OR PCV21 (or PCV15 followed by PPSV23)",
+        "Pneumococcal: PCV20/21 (or PCV15 + PPSV23)",
         3,
-        "AACE 2026 Figure 11: Recommended for all adults with diabetes mellitus aged 19 and older due to high risk of invasive pneumococcal bacteremia and pneumonia.",
-        "2026 AACE Consensus Statement Figure 11",
+        "All adults with diabetes age ≥19.",
+        "AACE 2026 Fig. 11",
         "All adults with diabetes age >=19"
     ));
 end
@@ -73,10 +73,10 @@ then
         "Immunization Protection",
         RecommendationType.PRIMARY,
         "VACCINE_HEPB",
-        "Hepatitis B 2-, 3-, or 4-dose series for all adults aged 19 through 59 years",
+        "Hepatitis B series (age 19–59)",
         4,
-        "AACE 2026 Figure 11: Routine Hepatitis B vaccination due to heightened risk of bloodborne HBV transmission during capillary blood glucose monitoring.",
-        "2026 AACE Consensus Statement Figure 11; ACIP",
+        "Universal ACIP recommendation.",
+        "AACE 2026 Fig. 11",
         "Age " + $p.getAge() + " years (<=59)"
     ));
 end
@@ -91,10 +91,10 @@ then
         "Immunization Protection",
         RecommendationType.PRIMARY,
         "VACCINE_SHINGRIX",
-        "Recombinant Zoster Vaccine (Shingrix): 2-dose series (2-6 months apart) for age >=50",
+        "Shingrix: 2 doses (age ≥50)",
         5,
-        "AACE 2026 Figure 11: Adults with diabetes have a 40-70% increased risk of herpes zoster and debilitating postherpetic neuralgia.",
-        "2026 AACE Consensus Statement Figure 11",
+        "Prevents shingles & neuralgia.",
+        "AACE 2026 Fig. 11",
         "Age " + $p.getAge() + " years (>=50)"
     ));
 end
@@ -113,10 +113,10 @@ then
         "Immunization Protection",
         RecommendationType.PRIMARY,
         "VACCINE_RSV",
-        "Respiratory Syncytial Virus (RSV) Vaccine: 1 dose (Arexvy, Abrysvo, or mRESVIA)",
+        "RSV: 1 dose (age ≥60, or 50–59 + high risk)",
         6,
-        "AACE 2026 Figure 11 Footnote c: Strongly recommended for adults aged >=60, and indicated for adults aged 50-59 with diabetes complicated by heart failure, CKD, cardiovascular disease, or severe obesity.",
-        "2026 AACE Consensus Statement Figure 11 Footnote c",
+        "High risk: HF, CKD, ASCVD, or BMI ≥40.",
+        "AACE 2026 Fig. 11",
         "Age >=50 with Comorbid Cardiorenal or Severe Obesity"
     ));
 end

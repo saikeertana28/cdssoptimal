@@ -67,55 +67,54 @@ public class Module8InsulinTitrationService {
         boolean significantGap = (targetA1c != null && (a1c - targetA1c) >= 1.5);
         if (severeHyperglycemia) {
             res.setInsulinIndicated(true);
-            res.setClinicalTrigger("SEVERE_HYPERGLYCEMIA (A1C ≥10.0% or Blood Glucose ≥300 mg/dL with symptoms)");
+            res.setClinicalTrigger("SEVERE_HYPERGLYCEMIA (A1C ≥10% or BG ≥300 mg/dL)");
         } else if (isAlreadyOnInsulin) {
             res.setInsulinIndicated(true);
-            res.setClinicalTrigger("MAINTENANCE_AND_TITRATION (Active Insulin Therapy)");
+            res.setClinicalTrigger("MAINTENANCE_AND_TITRATION (on insulin)");
         } else if (significantGap) {
             res.setInsulinIndicated(true);
-            res.setClinicalTrigger("UNMET_GLYCEMIC_GOALS (A1C gap ≥1.5% above target despite combination oral/incretin therapy)");
+            res.setClinicalTrigger("UNMET_GLYCEMIC_GOALS (A1C gap ≥1.5%)");
         } else {
             res.setInsulinIndicated(false);
             res.setClinicalTrigger("NOT_CURRENTLY_INDICATED");
-            res.setTitrationProtocol("Current glycemic control and clinical presentation do not mandate insulin initiation. Continue non-insulin therapy.");
+            res.setTitrationProtocol("Continue non-insulin therapy.");
             return res;
         }
         // 1. Starting Basal Insulin Regimen (Fig. 8 Weight-Based Calculation)
         double dosePerKg;
         if (a1c < 8.0) {
             dosePerKg = 0.15; // midpoint of 0.1 - 0.2 U/kg/day
-            res.setStartingBasalRegimen("Basal Insulin Analog (Glargine U-100/U-300 or Degludec): 0.1 to 0.2 U/kg/day.");
+            res.setStartingBasalRegimen("Glargine or Degludec: 0.1–0.2 U/kg/day");
         } else {
             dosePerKg = 0.25; // midpoint of 0.2 - 0.3 U/kg/day
-            res.setStartingBasalRegimen("Basal Insulin Analog (Glargine U-100/U-300 or Degludec): 0.2 to 0.3 U/kg/day (higher initial dose for A1C ≥8.0%).");
+            res.setStartingBasalRegimen("Glargine or Degludec: 0.2–0.3 U/kg/day");
         }
         double calculatedDose = Math.round(weightKg * dosePerKg);
         res.setCalculatedStartingDoseUnits(calculatedDose);
         // 2. Basal Titration Algorithm (Fig. 8 Fixed vs. Adjustable)
-        res.setTitrationProtocol("Titrate every 2 to 5 days to reach individualized fasting blood glucose target (80-130 mg/dL without hypoglycemia):");
-        res.getAdjustableTitrationSteps().add("Fixed Titration: Increase basal dose by 2 Units every 2 to 5 days until fasting goal is achieved.");
-        res.getAdjustableTitrationSteps().add("Adjustable FBG >180 mg/dL (>10.0 mmol/L): Add 20% more basal insulin.");
-        res.getAdjustableTitrationSteps().add("Adjustable FBG 140 to 180 mg/dL (7.8-10.0 mmol/L): Add 10% more basal insulin.");
-        res.getAdjustableTitrationSteps().add("Adjustable FBG 110 to 139 mg/dL (6.1-7.7 mmol/L): Add 1 Unit basal insulin.");
+        res.setTitrationProtocol("Titrate q2–5 days; goal FBG 80–130 mg/dL:");
+        res.getAdjustableTitrationSteps().add("Fixed: +2 U every 2–5 days until at goal.");
+        res.getAdjustableTitrationSteps().add("FBG >180 mg/dL: +20% dose.");
+        res.getAdjustableTitrationSteps().add("FBG 140–180 mg/dL: +10% dose.");
+        res.getAdjustableTitrationSteps().add("FBG 110–139 mg/dL: +1 U.");
         // 3. Fasting Hypoglycemia Safety De-escalation (Fig. 8 Left Box)
-        res.getHypoglycemiaSafetyRules().add("Fasting BG <70 mg/dL (3.9 mmol/L): Immediately DECREASE basal dose by 10% to 20%.");
-        res.getHypoglycemiaSafetyRules().add("Fasting BG <40 mg/dL (2.2 mmol/L): Immediately DECREASE basal dose by 20% to 40% and contact healthcare team.");
-        res.getHypoglycemiaSafetyRules().add("Acute Hypoglycemia Treatment (Rule of 15): Administer 15-20g rapidly absorbed oral glucose (glucose tablets, 4 oz juice). Recheck in 15 minutes.");
-        res.getHypoglycemiaSafetyRules().add("Prescribe ready-to-use rescue glucagon (nasal powder or autoinjector) for all insulin-treated patients.");
+        res.getHypoglycemiaSafetyRules().add("FBG <70 mg/dL: cut basal 10–20%.");
+        res.getHypoglycemiaSafetyRules().add("FBG <40 mg/dL: cut basal 20–40%; call clinician.");
+        res.getHypoglycemiaSafetyRules().add("Rule of 15: 15–20 g fast carbs; recheck in 15 min.");
+        res.getHypoglycemiaSafetyRules().add("Prescribe rescue glucagon.");
         // 4. Overbasalization Check & Prandial Progression (Fig. 8 Footnote k)
-        // Overbasalization defined as basal >0.5 U/kg/day or BeAM score (bedtime BG - fasting BG) >50 mg/dL
         double overbasalThreshold = weightKg * 0.5;
         if (calculatedDose > overbasalThreshold || isAlreadyOnInsulin) {
             res.setOverbasalizationDetected(true);
-            res.setPrandialInsulinGuidance("OVERBASALIZATION WARNING: If basal insulin requirement exceeds 0.5 U/kg/day (" + (int)overbasalThreshold + " U/day) or BeAM score >50 mg/dL, continuing to escalate basal insulin increases hypoglycemia and weight gain without improving daytime control. Progress to Stepwise Prandial Insulin: Initiate rapid-acting insulin analog (Aspart, Lispro, Glulisine) with the largest meal of the day at 10% of basal dose or 5 Units. Titrate by 10-20% every 2-3 days.");
+            res.setPrandialInsulinGuidance("If basal >0.5 U/kg/d (" + (int)overbasalThreshold + " U) or BeAM >50 mg/dL: add prandial rapid-acting insulin (5 U or 10% of basal) at largest meal.");
         } else {
             res.setOverbasalizationDetected(false);
-            res.setPrandialInsulinGuidance("Basal insulin is the primary insulin modality. If postprandial glucose remains elevated despite optimized fasting glucose, consider adding a GLP-1 RA or stepwise prandial insulin.");
+            res.setPrandialInsulinGuidance("If postprandial BG stays high after FBG control, add GLP-1 RA or prandial insulin.");
         }
         // 5. Co-Therapy & Safety Directives (Fig. 8 Footnotes a, d, h)
-        res.getCoTherapyDirectives().add("DISCONTINUE SULFONYLUREA / GLINIDE: Sulfonylureas must be stopped when initiating basal insulin to prevent dangerous compounding of hypoglycemia risk.");
-        res.getCoTherapyDirectives().add("BASAL ANALOG PREFERRED: Second-generation basal analogs (Glargine U-300 or Degludec) provide flatter pharmacokinetic profiles and significantly lower nocturnal hypoglycemia rates than NPH.");
-        res.getCoTherapyDirectives().add("CONTINUE METFORMIN / SGLT2i / GLP-1 RA: Metformin maintains insulin sensitivity; SGLT2i and GLP-1 RA mitigate insulin-induced weight gain and provide organ protection.");
+        res.getCoTherapyDirectives().add("DISCONTINUE SULFONYLUREA / glinide when starting insulin.");
+        res.getCoTherapyDirectives().add("Prefer Glargine U-300 or Degludec (less nocturnal hypo).");
+        res.getCoTherapyDirectives().add("Continue Metformin, SGLT2i, and/or GLP-1 RA.");
         return res;
     }
 }

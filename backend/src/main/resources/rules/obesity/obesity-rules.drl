@@ -16,10 +16,10 @@ then
         "Adiposity-Based Chronic Disease",
         RecommendationType.PRIMARY,
         "ANTI_OBESITY_TIER1",
-        "Tirzepatide (Zepbound / Mounjaro): Tier 1 Highest Efficacy (Up to 15% - 20.9% mean weight loss)",
+        "Tirzepatide (15–21% weight loss)",
         1,
-        "AACE 2026 Figure 10: Tier 1 Highest Efficacy anti-obesity pharmacotherapy. Produces unprecedented weight loss, reverses metabolic syndrome, improves sleep apnea (SURMOUNT-OSA), and lowers blood pressure.",
-        "2026 AACE Consensus Statement Figure 10; SURMOUNT-1, SURMOUNT-2",
+        "Tier 1 efficacy; improves sleep apnea & BP.",
+        "AACE 2026 Fig. 10; SURMOUNT-1/2",
         "BMI: " + $ls.getBmi() + " kg/m² (" + $ls.getBmiClassification() + ")"
     ));
     insert(new ClinicalRecommendationFact(
@@ -28,10 +28,10 @@ then
         "Adiposity-Based Chronic Disease",
         RecommendationType.PRIMARY,
         "ANTI_OBESITY_TIER1",
-        "Semaglutide 2.4 mg (Wegovy): Tier 1 Highest Efficacy (Up to 9.6% - 15% mean weight loss)",
+        "Semaglutide 2.4 mg (10–15% weight loss)",
         2,
-        "AACE 2026 Figure 10: Proven 20% reduction in MACE (SELECT trial); significant functional and symptom improvement in obesity-related HFpEF (STEP-HFpEF).",
-        "2026 AACE Consensus Statement Figure 10; SELECT, STEP-1, STEP-HFpEF",
+        "Tier 1 efficacy; cuts MACE 20% (SELECT) & helps HFpEF.",
+        "AACE 2026 Fig. 10; SELECT, STEP-1/HFpEF",
         "BMI: " + $ls.getBmi() + " kg/m²"
     ));
 end
@@ -44,8 +44,8 @@ then
         "R-SAFE-10-PREGNANCY-ANTI-OBESITY",
         "HIGH",
         "CONTRAINDICATION",
-        "All anti-obesity medications (Tirzepatide, Semaglutide, Qsymia, Contrave, Orlistat) are STRICTLY CONTRAINDICATED in pregnancy or planned pregnancy due to fetal risk.",
-        "Discontinue all weight-loss medications immediately in pregnant patients or women attempting to conceive.",
-        "2026 AACE Consensus Statement Figure 10 Footnotes; FDA Teratogenicity Warnings"
+        "All anti-obesity drugs are CONTRAINDICATED in pregnancy.",
+        "Stop weight-loss medications immediately.",
+        "AACE 2026 Fig. 10"
     ));
 end

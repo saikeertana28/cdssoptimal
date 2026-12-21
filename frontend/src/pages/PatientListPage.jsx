@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { IconAlert, IconCheckCircle } from '../components/Icons';
 
 export default function PatientListPage() {
   const [patients, setPatients] = useState([]);
@@ -54,7 +55,7 @@ export default function PatientListPage() {
             Patient Directory {currentDoctor ? `(Assigned to ${currentDoctor.fullName})` : ''}
           </h2>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Select any patient to review their complete clinical profile and saved 16-section CDSS report
+            Open a patient to view profile and 16-section report
           </p>
         </div>
         <Link to="/assessment" className="btn btn-primary">
@@ -88,62 +89,110 @@ export default function PatientListPage() {
             <table className="data-table">
               <thead>
                 <tr>
+                  <th>Patient</th>
                   <th>MRN</th>
-                  <th>Patient Name</th>
-                  <th>Age</th>
-                  <th>Sex</th>
-                  <th>BMI</th>
-                  <th>Cost / Access Barrier</th>
-                  <th>Action</th>
+                  <th>Age & Sex</th>
+                  <th>BMI Status</th>
+                  <th>Formulary / Cost Barrier</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredPatients.map((patient) => (
-                  <tr
-                    key={patient.id}
-                    onClick={() => navigate(`/doctor/patients/${patient.id}`)}
-                    style={{ cursor: 'pointer', transition: 'background-color 0.15s ease' }}
-                    title="Click row to view full details and saved CDSS report"
-                  >
-                    <td><strong>{patient.mrn}</strong></td>
-                    <td><strong style={{ color: 'var(--primary)' }}>{patient.fullName}</strong></td>
-                    <td>{patient.age} yrs</td>
-                    <td>{patient.sex}</td>
-                    <td>{patient.bmi} kg/m²</td>
-                    <td>
-                      {patient.costAccessBarrier ? (
-                        <span className="badge badge-amber">Cost Barrier</span>
-                      ) : (
-                        <span className="badge badge-teal">Standard Access</span>
-                      )}
-                    </td>
-                    <td onClick={(e) => e.stopPropagation()}>
-                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                        <Link
-                          to={`/doctor/patients/${patient.id}`}
-                          className="btn btn-secondary"
-                          style={{
-                            padding: '0.3rem 0.75rem',
-                            fontSize: '0.82rem',
-                            background: '#e0f2fe',
-                            color: '#0369a1',
-                            border: '1px solid #bae6fd',
-                            fontWeight: 600
-                          }}
-                        >
-                          View Details & Report
-                        </Link>
-                        <button
-                          onClick={() => navigate('/assessment', { state: { patient } })}
-                          className="btn btn-primary"
-                          style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}
-                        >
-                          Launch Assessment
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {filteredPatients.map((patient) => {
+                  const initials = patient.fullName
+                    ? patient.fullName.split(' ').map((n) => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+                    : 'PT';
+                  const bmiNum = patient.bmi ? parseFloat(patient.bmi) : null;
+
+                  return (
+                    <tr
+                      key={patient.id}
+                      onClick={() => navigate(`/doctor/patients/${patient.id}`)}
+                      style={{ cursor: 'pointer', transition: 'background-color 0.15s ease' }}
+                      title="Click row to view full details and saved CDSS report"
+                    >
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                          <div style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: '50%',
+                            background: '#0f766e',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '0.85rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                          }}>
+                            {initials}
+                          </div>
+                          <div>
+                            <strong style={{ color: '#0f172a', fontSize: '0.95rem' }}>{patient.fullName}</strong>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="p16-pill p16-pill-muted" style={{ fontSize: '0.78rem', padding: '0.15rem 0.55rem' }}>
+                          {patient.mrn}
+                        </span>
+                      </td>
+                      <td>
+                        <strong>{patient.age} yrs</strong> • <span style={{ color: '#64748b' }}>{patient.sex}</span>
+                      </td>
+                      <td>
+                        {bmiNum ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                            <span style={{ fontWeight: 700 }}>{bmiNum} kg/m²</span>
+                            <span
+                              className={`p16-tag ${
+                                bmiNum >= 30 ? 'p16-tag-warning' : bmiNum >= 25 ? 'p16-tag-info' : 'p16-tag-normal'
+                              }`}
+                              style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}
+                            >
+                              {bmiNum >= 30 ? 'Obesity' : bmiNum >= 25 ? 'Overweight' : 'Normal'}
+                            </span>
+                          </div>
+                        ) : (
+                          '--'
+                        )}
+                      </td>
+                      <td>
+                        {patient.costAccessBarrier ? (
+                          <span className="p16-tag p16-tag-warning"><IconAlert size={12} /> Cost Barrier</span>
+                        ) : (
+                          <span className="p16-tag p16-tag-normal"><IconCheckCircle size={12} /> Standard Access</span>
+                        )}
+                      </td>
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                          <Link
+                            to={`/doctor/patients/${patient.id}`}
+                            className="btn btn-secondary"
+                            style={{
+                              padding: '0.3rem 0.75rem',
+                              fontSize: '0.82rem',
+                              background: '#e0f2fe',
+                              color: '#0369a1',
+                              border: '1px solid #bae6fd',
+                              fontWeight: 600
+                            }}
+                          >
+                            Details & Report
+                          </Link>
+                          <button
+                            onClick={() => navigate('/assessment', { state: { patient } })}
+                            className="btn btn-primary"
+                            style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}
+                          >
+                            Assessment
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

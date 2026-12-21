@@ -1,5 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import Comprehensive16SectionReport from '../components/Comprehensive16SectionReport';
+import {
+  IconAlert,
+  IconCheck,
+  IconClipboard,
+  IconFileText,
+  IconHeart,
+  IconLock,
+  IconPill,
+  IconPrinter,
+  IconScale,
+  IconShield,
+  IconSyringe,
+  IconZap
+} from '../components/Icons';
 
 export default function PatientDetailsPage() {
   const { patientId } = useParams();
@@ -139,8 +154,8 @@ export default function PatientDetailsPage() {
           className={`alert-box ${isForbidden ? 'alert-high' : isNotFound ? 'alert-medium' : 'alert-high'}`}
           style={{ marginBottom: '1.5rem', padding: '1.5rem' }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '1.5rem' }}>{isForbidden ? '🔒' : '⚠️'}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
+            {isForbidden ? <IconLock size={20} /> : <IconAlert size={20} />}
             <strong style={{ fontSize: '1.1rem' }}>
               {isForbidden ? 'Access Restricted: Unauthorized Clinician' : isNotFound ? 'Record Not Found' : 'Clinical Access Error'}
             </strong>
@@ -148,7 +163,7 @@ export default function PatientDetailsPage() {
           <p style={{ fontSize: '0.92rem', margin: 0, lineHeight: 1.5 }}>{error}</p>
           {isForbidden && (
             <p style={{ fontSize: '0.85rem', marginTop: '0.75rem', color: '#991b1b' }}>
-              In accordance with hospital security policy, doctors can only access patients assigned to their panel. Active clinician: <strong>{currentDoctor?.fullName || currentDoctor?.doctorId || 'DOC-101'}</strong>.
+              You can only open patients assigned to you. Signed in as: <strong>{currentDoctor?.fullName || currentDoctor?.doctorId || 'DOC-101'}</strong>.
             </p>
           )}
         </div>
@@ -499,8 +514,16 @@ export default function PatientDetailsPage() {
                   <div style={{ fontSize: '0.88rem', fontWeight: 700 }}>
                     {idx === 0 ? 'Latest: ' : 'Historical: '} {dateStr} {timeStr}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: isSelected ? '#0f766e' : 'var(--text-muted)', marginTop: '0.2rem' }}>
-                    A1C: <strong>{a.currentA1c}%</strong> • eGFR: {a.egfr} • {a.hasReport ? '📑 Saved Report' : '⚠️ No Report'}
+                  <div style={{ fontSize: '0.78rem', color: isSelected ? '#0f766e' : 'var(--text-muted)', marginTop: '0.2rem', display: 'flex', alignItems: 'center', gap: '0.3rem', flexWrap: 'wrap' }}>
+                    <span>A1C: <strong>{a.currentA1c}%</strong></span>
+                    <span>·</span>
+                    <span>eGFR: {a.egfr}</span>
+                    <span>·</span>
+                    {a.hasReport ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}><IconFileText size={12} /> Saved</span>
+                    ) : (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', color: '#b45309' }}><IconAlert size={12} /> No Report</span>
+                    )}
                   </div>
                 </button>
               );
@@ -524,12 +547,14 @@ export default function PatientDetailsPage() {
       ) : !currentReport ? (
         /* Empty Report State (Requirement 5) */
         <div className="card" style={{ textAlign: 'center', padding: '3.5rem 2rem', background: '#ffffff', border: '2px dashed #cbd5e1' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📋</div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.75rem', color: 'var(--primary)' }}>
+            <IconClipboard size={40} />
+          </div>
           <h3 style={{ fontFamily: 'var(--font-heading)', color: 'var(--text-dark)', marginBottom: '0.5rem' }}>
-            No clinical decision-support report has been generated for this patient yet.
+            No report yet
           </h3>
           <p style={{ color: 'var(--text-muted)', maxWidth: '600px', margin: '0 auto 1.5rem auto', fontSize: '0.92rem' }}>
-            This patient has clinical data recorded in the system, but the 2026 AACE guideline rule engine has not yet been executed for this assessment. Launch a new clinical evaluation to generate their personalized 16-section report.
+            Run an assessment to generate this patient's report.
           </p>
           <button
             onClick={() => navigate('/assessment', { state: { patient: p } })}
@@ -562,69 +587,41 @@ export default function PatientDetailsPage() {
                   style={{ background: '#ffffff', color: '#0f766e', fontWeight: 600, fontSize: '0.85rem' }}
                   onClick={() => window.print()}
                 >
-                  🖨️ Print Report
+                  <IconPrinter size={15} /> Print Report
                 </button>
                 <button
                   className="btn btn-primary"
                   style={{ background: '#fef08a', color: '#713f12', fontWeight: 700, fontSize: '0.85rem', border: 'none' }}
                   onClick={() => navigate('/review', { state: { result: currentReport, formData: profile } })}
                 >
-                  Proceed to Clinician Authorization &rarr;
+                  Clinician Authorization &rarr;
                 </button>
               </div>
             </div>
           </div>
 
           {/* Clinical Navigation Tabs */}
-          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap', borderBottom: '2px solid var(--border-color)', paddingBottom: '0.5rem' }}>
-            <button
-              className={`btn ${activeTab === 'report16' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('report16')}
-            >
-              📑 16-Section CDS Report
+          <div className="tab-bar">
+            <button className={`tab-btn ${activeTab === 'report16' ? 'active' : ''}`} onClick={() => setActiveTab('report16')}>
+              <IconFileText size={14} /> 16-Section Report
             </button>
-            <button
-              className={`btn ${activeTab === 'primary' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('primary')}
-            >
-              ⚡ Primary Recommendation & Hierarchy
+            <button className={`tab-btn ${activeTab === 'primary' ? 'active' : ''}`} onClick={() => setActiveTab('primary')}>
+              <IconZap size={14} /> Primary Plan
             </button>
-            <button
-              className={`btn ${activeTab === 'cardio' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('cardio')}
-            >
-              ❤️ ASCVD Prevention (BP & Lipids)
+            <button className={`tab-btn ${activeTab === 'cardio' ? 'active' : ''}`} onClick={() => setActiveTab('cardio')}>
+              <IconHeart size={14} /> BP &amp; Lipids
             </button>
-            <button
-              className={`btn ${activeTab === 'insulin' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('insulin')}
-            >
-              💉 Insulin Pathway (Fig. 8)
+            <button className={`tab-btn ${activeTab === 'insulin' ? 'active' : ''}`} onClick={() => setActiveTab('insulin')}>
+              <IconSyringe size={14} /> Insulin (Fig. 8)
             </button>
-            <button
-              className={`btn ${activeTab === 'obesity' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('obesity')}
-            >
-              ⚖️ Obesity Pharmacotherapy (Fig. 10)
+            <button className={`tab-btn ${activeTab === 'obesity' ? 'active' : ''}`} onClick={() => setActiveTab('obesity')}>
+              <IconScale size={14} /> Obesity (Fig. 10)
             </button>
-            <button
-              className={`btn ${activeTab === 'vaccines' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('vaccines')}
-            >
-              🛡️ Vaccines (Fig. 11)
+            <button className={`tab-btn ${activeTab === 'vaccines' ? 'active' : ''}`} onClick={() => setActiveTab('vaccines')}>
+              <IconShield size={14} /> Vaccines (Fig. 11)
             </button>
-            <button
-              className={`btn ${activeTab === 'kb' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.85rem', padding: '0.45rem 0.9rem' }}
-              onClick={() => setActiveTab('kb')}
-            >
-              💊 Drug Knowledge Base (Fig. 9)
+            <button className={`tab-btn ${activeTab === 'kb' ? 'active' : ''}`} onClick={() => setActiveTab('kb')}>
+              <IconPill size={14} /> Drug Profiles (Fig. 9)
             </button>
           </div>
 
@@ -632,114 +629,11 @@ export default function PatientDetailsPage() {
           {/* TAB 1: FULL 16-SECTION REPORT (ALL 16 SECTIONS IN ORDER) */}
           {/* ========================================================================= */}
           {activeTab === 'report16' && rep16 && (
-            <div className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
-                <div>
-                  <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)', fontSize: '1.3rem', margin: 0 }}>
-                    16-Section Explainable Clinical Decision Support Report
-                  </h2>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
-                    Comprehensive report generated from saved clinical assessment #{selectedAssessmentId}
-                  </p>
-                </div>
-                <button className="btn btn-outline" style={{ fontSize: '0.85rem' }} onClick={() => window.print()}>
-                  🖨️ Print / Export Report
-                </button>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <div className="explain-card">
-                  <div className="explain-title">Section 1: Patient Overview & Identifiers</div>
-                  <div className="explain-body">{rep16.sec1PatientOverview}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 2: Key Clinical Measurements & Lab History</div>
-                  <div className="explain-body">{rep16.sec2KeyClinicalMeasurements}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 3: Diabetes Diagnosis & Classification Considerations (Figure 3)</div>
-                  <div className="explain-body">{rep16.sec3DiagnosisAndClassification}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 4: Prediabetes or Glycemic Control Assessment (Figure 2)</div>
-                  <div className="explain-body">{rep16.sec4PrediabetesOrGlycemicControl}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 5: ASCVD Risk Reduction - Dyslipidemia (Figure 4 & Table 2)</div>
-                  <div className="explain-body">{rep16.sec5CardiovascularRiskAndLipids}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 6: ASCVD Risk Reduction - Hypertension (Figure 5)</div>
-                  <div className="explain-body">{rep16.sec6HypertensionAssessment}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 7: Kidney Function & Albuminuria Staging (KDIGO Grid)</div>
-                  <div className="explain-body">{rep16.sec7KidneyFunctionKdigo}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 8: Comorbidities & Complications Hierarchy (Figure 6)</div>
-                  <div className="explain-body">{rep16.sec8ComorbiditiesHierarchy}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 9: Potential Pharmacological Management Pathways (Figures 6 & 7)</div>
-                  <div className="explain-body" style={{ whiteSpace: 'pre-line' }}>{rep16.sec9PotentialPharmacologyPathways}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 10: Insulin Considerations & Titration Workflow (Figure 8)</div>
-                  <div className="explain-body">{rep16.sec10InsulinTitrationWorkflow}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 11: Obesity & Lifestyle Management (Figures 10 & 1)</div>
-                  <div className="explain-body">{rep16.sec11ObesityAndLifestyle}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 12: Vaccine Recommendations for Adults with DM (Figure 11)</div>
-                  <div className="explain-body">{rep16.sec12VaccineRecommendations}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 13: Safety Alerts, Guardrails & Missing Information Audit</div>
-                  <div className="explain-body" style={{ whiteSpace: 'pre-line' }}>{rep16.sec13SafetyAlertsAndMissingData}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 14: Evidence Summary & Landmark Trial Citations</div>
-                  <div className="explain-body">{rep16.sec14EvidenceSummaryAndLandmarkTrials}</div>
-                </div>
-
-                <div className="explain-card">
-                  <div className="explain-title">Section 15: Monitoring Schedule & Shared Decision-Making</div>
-                  <div className="explain-body">{rep16.sec15MonitoringSchedule}</div>
-                </div>
-
-                <div className="explain-card" style={{ borderColor: 'var(--primary)', background: '#f0fdf4' }}>
-                  <div className="explain-title" style={{ color: 'var(--primary)' }}>Section 16: Clinician Review & Legal Notice</div>
-                  <div className="explain-body">
-                    <strong>{rep16.sec16ClinicianReviewAndApprovalNotice}</strong>
-                    <div style={{ marginTop: '0.75rem' }}>
-                      <button
-                        className="btn btn-primary"
-                        style={{ fontSize: '0.85rem' }}
-                        onClick={() => navigate('/review', { state: { result: currentReport, formData: profile } })}
-                      >
-                        Open Clinician Authorization Form &rarr;
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <Comprehensive16SectionReport
+              report={rep16}
+              assessmentId={selectedAssessmentId}
+              onAuthorize={() => navigate('/review', { state: { result: currentReport, formData: profile } })}
+            />
           )}
 
           {/* ========================================================================= */}
@@ -754,25 +648,29 @@ export default function PatientDetailsPage() {
                   <span className="badge badge-teal">Figure 6 Priority Hierarchy</span>
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
-                  {Object.entries(currentReport.evaluatedComorbidityStates || {}).map(([key, val]) => (
-                    <div
-                      key={key}
-                      style={{
-                        padding: '0.65rem 0.85rem',
-                        borderRadius: 'var(--radius-sm)',
-                        border: val.status === 'CONFIRMED' ? '1px solid #0f766e' : '1px solid #e2e8f0',
-                        background: val.status === 'CONFIRMED' ? '#f0fdfa' : '#f8fafc',
-                        fontSize: '0.85rem'
-                      }}
-                    >
-                      <div style={{ fontWeight: 700, color: val.status === 'CONFIRMED' ? '#0f766e' : '#64748b' }}>
-                        {key}
+                  {Object.entries(currentReport.evaluatedComorbidityStates || {}).map(([key, val]) => {
+                    const statusText = typeof val === 'string' ? val : (val?.status || 'UNASSESSED');
+                    const isPresent = statusText === 'PRESENT' || statusText === 'CONFIRMED';
+                    return (
+                      <div
+                        key={key}
+                        style={{
+                          padding: '0.65rem 0.85rem',
+                          borderRadius: 'var(--radius-sm)',
+                          border: isPresent ? '1px solid #0f766e' : '1px solid #e2e8f0',
+                          background: isPresent ? '#f0fdfa' : '#f8fafc',
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        <div style={{ fontWeight: 700, color: isPresent ? '#0f766e' : '#334155' }}>
+                          {key}
+                        </div>
+                        <div style={{ fontSize: '0.76rem', fontWeight: 600, color: isPresent ? '#b91c1c' : statusText === 'ABSENT' ? '#15803d' : '#b45309', marginTop: '0.15rem' }}>
+                          {statusText}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: val.status === 'CONFIRMED' ? '#047857' : '#94a3b8', marginTop: '0.2rem' }}>
-                        {val.status} • {val.figure}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -781,24 +679,19 @@ export default function PatientDetailsPage() {
                 <div className="card" style={{ borderLeft: '4px solid var(--primary)', margin: 0 }}>
                   <h3 className="card-title">
                     <span>PRIMARY THERAPY OPTIONS</span>
-                    <span className="badge badge-teal">First-Line Indications</span>
+                    <span className="badge badge-teal">Preferred</span>
                   </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    {(currentReport.primaryOptionsList || []).map((opt, idx) => (
-                      <div key={idx} className="rec-box" style={{ background: '#f0fdfa', border: '1px solid #ccfbf1' }}>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f766e' }}>
-                          ✓ {opt.drugClass || opt.medicationName || 'Recommended Drug Class'}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                    {(currentReport.primaryOptionsList || []).length === 0 ? (
+                      <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>Lifestyle therapy active.</div>
+                    ) : (
+                      (currentReport.primaryOptionsList || []).map((opt, idx) => (
+                        <div key={idx} className="rec-box" style={{ background: '#f0fdfa', border: '1px solid #ccfbf1', fontSize: '0.86rem', color: '#134e4a', display: 'flex', alignItems: 'flex-start', gap: '0.45rem' }}>
+                          <IconCheck size={15} style={{ color: '#0f766e', marginTop: '2px' }} />
+                          <span>{typeof opt === 'string' ? opt : (opt.drugClass || opt.medicationName || opt.guidelineIndication)}</span>
                         </div>
-                        <div style={{ fontSize: '0.85rem', color: 'var(--text-dark)', marginTop: '0.25rem' }}>
-                          {opt.guidelineIndication || opt.dosage}
-                        </div>
-                        {opt.contraindicationWarning && (
-                          <div style={{ fontSize: '0.78rem', color: '#b91c1c', marginTop: '0.2rem' }}>
-                            Precaution: {opt.contraindicationWarning}
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
 
@@ -859,22 +752,25 @@ export default function PatientDetailsPage() {
           {/* TAB 3: CARDIOVASCULAR PREVENTION (BP & LIPIDS) */}
           {/* ========================================================================= */}
           {activeTab === 'cardio' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-              <div className="card">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.15rem' }}>
+              <div className="card" style={{ margin: 0 }}>
                 <h3 className="card-title">
-                  <span>DYSLIPIDEMIA MANAGEMENT (FIGURE 4 & TABLE 2)</span>
-                  <span className="badge badge-teal">AACE Statin Algorithm</span>
+                  <span>Dyslipidemia (Fig. 4)</span>
+                  {currentReport.module4Dyslipidemia?.riskCategory && (
+                    <span className="badge badge-teal">{currentReport.module4Dyslipidemia.riskCategory}</span>
+                  )}
                 </h3>
                 {currentReport.module4Dyslipidemia ? (
-                  <div style={{ fontSize: '0.88rem', lineHeight: 1.6 }}>
-                    <div><strong>AACE ASCVD Risk Tier:</strong> {currentReport.module4Dyslipidemia.ascvdRiskCategory}</div>
-                    <div style={{ marginTop: '0.4rem' }}><strong>Recommended Statin Intensity:</strong> {currentReport.module4Dyslipidemia.recommendedStatinIntensity}</div>
-                    <div style={{ marginTop: '0.4rem' }}><strong>LDL-C Target:</strong> {currentReport.module4Dyslipidemia.targetLdlGoal}</div>
-                    <div style={{ marginTop: '0.4rem' }}><strong>First-Line Regimen:</strong> {currentReport.module4Dyslipidemia.firstLineTherapy}</div>
-                    {currentReport.module4Dyslipidemia.combinationTherapyRecommendation && (
-                      <div style={{ marginTop: '0.4rem', color: '#0369a1' }}>
-                        <strong>Combination Option:</strong> {currentReport.module4Dyslipidemia.combinationTherapyRecommendation}
-                      </div>
+                  <div style={{ fontSize: '0.86rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                    <div><strong>LDL-C Target:</strong> {currentReport.module4Dyslipidemia.ldlGoal}</div>
+                    <div><strong>Statin:</strong> {currentReport.module4Dyslipidemia.primaryStatinRecommendation}</div>
+                    <div><strong>Triglycerides:</strong> {currentReport.module4Dyslipidemia.triglycerideAssessment}</div>
+                    {(currentReport.module4Dyslipidemia.nonStatinAddOns || []).length > 0 && (
+                      <ul style={{ paddingLeft: '1.1rem', margin: '0.25rem 0 0', color: '#334155' }}>
+                        {currentReport.module4Dyslipidemia.nonStatinAddOns.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
                     )}
                   </div>
                 ) : (
@@ -882,20 +778,23 @@ export default function PatientDetailsPage() {
                 )}
               </div>
 
-              <div className="card">
+              <div className="card" style={{ margin: 0 }}>
                 <h3 className="card-title">
-                  <span>HYPERTENSION MANAGEMENT (FIGURE 5)</span>
-                  <span className="badge badge-teal">BP & Renal Protection</span>
+                  <span>Hypertension (Fig. 5)</span>
+                  {currentReport.module5Hypertension?.bpClassification && (
+                    <span className="badge badge-blue">{currentReport.module5Hypertension.bpClassification}</span>
+                  )}
                 </h3>
                 {currentReport.module5Hypertension ? (
-                  <div style={{ fontSize: '0.88rem', lineHeight: 1.6 }}>
-                    <div><strong>BP Staging:</strong> {currentReport.module5Hypertension.bpStage}</div>
-                    <div style={{ marginTop: '0.4rem' }}><strong>BP Target:</strong> {currentReport.module5Hypertension.targetBp}</div>
-                    <div style={{ marginTop: '0.4rem' }}><strong>Recommended First-Line:</strong> {currentReport.module5Hypertension.recommendedFirstLine}</div>
-                    {currentReport.module5Hypertension.aceArbMandatedForAlbuminuria && (
-                      <div style={{ marginTop: '0.4rem', color: '#b91c1c' }}>
-                        <strong>Albuminuria Mandate:</strong> ACEi or ARB indicated for renal protection. Dual RAAS blockade strictly contraindicated.
-                      </div>
+                  <div style={{ fontSize: '0.86rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                    <div><strong>Target BP:</strong> {currentReport.module5Hypertension.targetBp}</div>
+                    <div><strong>First-Line:</strong> {currentReport.module5Hypertension.initialTherapyRecommendation}</div>
+                    {(currentReport.module5Hypertension.addOnTherapySteps || []).length > 0 && (
+                      <ul style={{ paddingLeft: '1.1rem', margin: '0.25rem 0 0', color: '#334155' }}>
+                        {currentReport.module5Hypertension.addOnTherapySteps.map((step, idx) => (
+                          <li key={idx}>{step}</li>
+                        ))}
+                      </ul>
                     )}
                   </div>
                 ) : (
@@ -905,121 +804,128 @@ export default function PatientDetailsPage() {
             </div>
           )}
 
-          {/* ========================================================================= */}
           {/* TAB 4: INSULIN PATHWAY (FIGURE 8) */}
-          {/* ========================================================================= */}
           {activeTab === 'insulin' && (
             <div className="card">
               <h3 className="card-title">
-                <span>INSULIN INITIATION & TITRATION ALGORITHM (FIGURE 8)</span>
-                <span className="badge badge-teal">AACE Verified Workflow</span>
+                <span>Insulin Pathway (Fig. 8)</span>
+                <span className={`badge ${currentReport.module8Insulin?.insulinIndicated ? 'badge-red' : 'badge-green'}`}>
+                  {currentReport.module8Insulin?.insulinIndicated ? 'Indicated' : 'Not Required'}
+                </span>
               </h3>
               {currentReport.module8Insulin ? (
-                <div style={{ fontSize: '0.88rem', lineHeight: 1.6 }}>
-                  <div><strong>Insulin Status:</strong> {currentReport.module8Insulin.insulinIndicated ? 'Basal Insulin Indicated' : 'Not Currently Indicated'}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Clinical Indication Rationale:</strong> {currentReport.module8Insulin.indicationRationale}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Starting Dose:</strong> {currentReport.module8Insulin.startingDoseFormula}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Titration Target:</strong> {currentReport.module8Insulin.titrationTarget}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Titration Step:</strong> {currentReport.module8Insulin.titrationStep}</div>
-                  <div style={{ marginTop: '0.4rem', color: '#b91c1c' }}><strong>Hypoglycemia Protocol:</strong> {currentReport.module8Insulin.hypoglycemiaSafetyProtocol}</div>
+                <div style={{ fontSize: '0.86rem', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                  <div><strong>Trigger:</strong> {currentReport.module8Insulin.clinicalTrigger}</div>
+                  {currentReport.module8Insulin.insulinIndicated && (
+                    <>
+                      <div><strong>Start Dose:</strong> {currentReport.module8Insulin.calculatedStartingDoseUnits} U/day — {currentReport.module8Insulin.startingBasalRegimen}</div>
+                      <div><strong>Overbasalization:</strong> {currentReport.module8Insulin.overbasalizationDetected ? 'Detected (>0.5 U/kg)' : 'None'}</div>
+                    </>
+                  )}
+                  <div><strong>Titration:</strong> {currentReport.module8Insulin.titrationProtocol}</div>
+                  {currentReport.module8Insulin.prandialInsulinGuidance && (
+                    <div><strong>Prandial:</strong> {currentReport.module8Insulin.prandialInsulinGuidance}</div>
+                  )}
                 </div>
               ) : (
-                <p style={{ color: 'var(--text-muted)' }}>Insulin module evaluation not available.</p>
+                <p style={{ color: 'var(--text-muted)' }}>Insulin evaluation not available.</p>
               )}
             </div>
           )}
 
-          {/* ========================================================================= */}
           {/* TAB 5: OBESITY PHARMACOTHERAPY (FIGURE 10) */}
-          {/* ========================================================================= */}
           {activeTab === 'obesity' && (
             <div className="card">
               <h3 className="card-title">
-                <span>OBESITY PHARMACOTHERAPY HIERARCHY (FIGURE 10)</span>
-                <span className="badge badge-teal">Weight Management</span>
+                <span>Obesity Pharmacotherapy (Fig. 10)</span>
+                {currentReport.module10Obesity?.bmiClassification && (
+                  <span className="badge badge-teal">{currentReport.module10Obesity.bmiClassification}</span>
+                )}
               </h3>
               {currentReport.module10Obesity ? (
-                <div style={{ fontSize: '0.88rem', lineHeight: 1.6 }}>
-                  <div><strong>BMI Category:</strong> {currentReport.module10Obesity.bmiCategory}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Weight Loss Target:</strong> {currentReport.module10Obesity.weightLossTargetPercent}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Tier 1 Dual Efficacy (Highest):</strong> {currentReport.module10Obesity.tier1DualEfficacyAgents}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Tier 2 High Efficacy:</strong> {currentReport.module10Obesity.tier2HighEfficacyAgents}</div>
-                  <div style={{ marginTop: '0.4rem' }}><strong>Tier 3 Moderate Efficacy:</strong> {currentReport.module10Obesity.tier3ModerateEfficacyAgents}</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <div className="alert-box alert-info" style={{ margin: 0 }}>
+                    <strong>Goal:</strong> {currentReport.module10Obesity.weightLossTarget}
+                  </div>
+                  {(currentReport.module10Obesity.rankedMedications || []).map((med, idx) => (
+                    <div key={idx} style={{ border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', padding: '0.7rem 0.9rem', fontSize: '0.85rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                        <strong style={{ color: 'var(--primary)' }}>{med.drugName}</strong>
+                        <span className="badge badge-teal">{med.expectedWeightLossPercent}</span>
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                        {med.drugClass} · {med.startingAndMaxDose}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ) : (
-                <p style={{ color: 'var(--text-muted)' }}>Obesity module evaluation not available.</p>
+                <p style={{ color: 'var(--text-muted)' }}>Obesity evaluation not available.</p>
               )}
             </div>
           )}
 
-          {/* ========================================================================= */}
           {/* TAB 6: VACCINES (FIGURE 11) */}
-          {/* ========================================================================= */}
           {activeTab === 'vaccines' && (
             <div className="card">
               <h3 className="card-title">
-                <span>RECOMMENDED VACCINES FOR ADULTS WITH DIABETES (FIGURE 11)</span>
-                <span className="badge badge-teal">CDC / ACIP Harmonized</span>
+                <span>Recommended Vaccines (Fig. 11)</span>
+                {currentReport.module11Vaccines && (
+                  <span className="badge badge-blue">{currentReport.module11Vaccines.vaccinesDueCount} Due</span>
+                )}
               </h3>
               {currentReport.module11Vaccines ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.75rem', fontSize: '0.88rem' }}>
-                  <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                    <strong>Influenza:</strong> {currentReport.module11Vaccines.influenzaAnnual}
-                  </div>
-                  <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                    <strong>COVID-19:</strong> {currentReport.module11Vaccines.covid19Updated}
-                  </div>
-                  <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                    <strong>Pneumococcal:</strong> {currentReport.module11Vaccines.pneumococcalDosing}
-                  </div>
-                  <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                    <strong>Hepatitis B:</strong> {currentReport.module11Vaccines.hepatitisBSeries}
-                  </div>
-                  <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                    <strong>Herpes Zoster (Shingrix):</strong> {currentReport.module11Vaccines.zosterShingrix}
-                  </div>
-                  <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '4px', border: '1px solid #e2e8f0' }}>
-                    <strong>Tdap:</strong> {currentReport.module11Vaccines.tdapBooster}
-                  </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.65rem', fontSize: '0.85rem' }}>
+                  {(currentReport.module11Vaccines.vaccineSchedule || []).map((vac, idx) => (
+                    <div key={idx} style={{ background: '#f8fafc', padding: '0.7rem 0.85rem', borderRadius: '6px', border: '1px solid #e2e8f0' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                        <strong style={{ color: 'var(--primary)' }}>{vac.vaccineName}</strong>
+                        <span className={`badge ${vac.status?.includes('STRONGLY') ? 'badge-red' : 'badge-teal'}`}>{vac.status}</span>
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: '#334155', marginTop: '0.25rem' }}>{vac.recommendationText}</div>
+                    </div>
+                  ))}
                 </div>
               ) : (
-                <p style={{ color: 'var(--text-muted)' }}>Vaccination module evaluation not available.</p>
+                <p style={{ color: 'var(--text-muted)' }}>Vaccination evaluation not available.</p>
               )}
             </div>
           )}
 
-          {/* ========================================================================= */}
           {/* TAB 7: DRUG KNOWLEDGE BASE (FIGURE 9) */}
-          {/* ========================================================================= */}
           {activeTab === 'kb' && (
             <div className="card">
               <h3 className="card-title">
-                <span>PHARMACOLOGIC ATTRIBUTES & PROFILES (FIGURE 9)</span>
-                <span className="badge badge-teal">Evidence Profiles</span>
+                <span>Drug Profiles (Fig. 9)</span>
+                <span className="badge badge-teal">{(currentReport.module9DrugProfiles || []).length} Classes</span>
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
-                {(currentReport.module9DrugProfiles || []).map((drug, idx) => (
-                  <div key={idx} style={{ background: '#f8fafc', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid #e2e8f0', fontSize: '0.85rem' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--primary)', fontSize: '0.95rem' }}>
-                      {drug.className} ({drug.drugClassCode})
-                    </div>
-                    <div style={{ marginTop: '0.4rem', color: '#166534' }}>
-                      <strong>HbA1c Reduction Efficacy:</strong> {drug.a1cLoweringEfficacy}
-                    </div>
-                    <div style={{ marginTop: '0.2rem' }}>
-                      <strong>Weight Effect:</strong> {drug.weightEffect}
-                    </div>
-                    <div style={{ marginTop: '0.2rem' }}>
-                      <strong>Hypoglycemia Risk:</strong> {drug.hypoglycemiaRisk}
-                    </div>
-                    <div style={{ marginTop: '0.2rem' }}>
-                      <strong>Renal / eGFR Cutoffs:</strong> {drug.renalDosingCutoffs}
-                    </div>
-                    <div style={{ marginTop: '0.2rem' }}>
-                      <strong>Cardio / Renal Evidence:</strong> {drug.cardiovascularBenefits}
-                    </div>
-                  </div>
-                ))}
+              <div className="table-container">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Class</th>
+                      <th>A1C</th>
+                      <th>MACE</th>
+                      <th>HF</th>
+                      <th>CKD</th>
+                      <th>Weight</th>
+                      <th>Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(currentReport.module9DrugProfiles || []).map((drug, idx) => (
+                      <tr key={idx}>
+                        <td><strong>{drug.className}</strong></td>
+                        <td>{drug.glycemicEfficacy}</td>
+                        <td style={{ color: drug.maceEffect?.includes('BENEFIT') ? '#0f766e' : 'inherit', fontWeight: drug.maceEffect?.includes('BENEFIT') ? 700 : 400 }}>{drug.maceEffect}</td>
+                        <td style={{ color: drug.chfEffect?.includes('CONTRAINDICATED') ? '#b91c1c' : drug.chfEffect?.includes('BENEFIT') ? '#0f766e' : 'inherit', fontWeight: 600 }}>{drug.chfEffect}</td>
+                        <td style={{ color: drug.ckdEffect?.includes('BENEFIT') ? '#0f766e' : 'inherit' }}>{drug.ckdEffect}</td>
+                        <td>{drug.weightEffect}</td>
+                        <td><strong>{drug.costCategory}</strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
@@ -1027,7 +933,7 @@ export default function PatientDetailsPage() {
           {/* Clinical Disclaimer Banner */}
           <div className="disclaimer-banner" style={{ marginTop: '1.5rem' }}>
             <div>
-              <strong>AACE 2026 CLINICAL DECISION SUPPORT DISCLAIMER:</strong> This report is generated based on computerized clinical logic implementing the 2026 AACE Consensus Statement guidelines. Recommendations must be evaluated within the context of the patient's individual clinical presentation, comorbid risk, preferences, and tolerability. The treating physician assumes full medical and legal responsibility for therapeutic decisions.
+              <strong>Disclaimer:</strong> Advisory only. The treating clinician makes all final decisions.
             </div>
           </div>
         </div>

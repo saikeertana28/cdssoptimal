@@ -17,10 +17,10 @@ then
         "Chronic Kidney Disease",
         RecommendationType.PRIMARY,
         "SGLT2I",
-        "SGLT2 Inhibitor with proven kidney benefit (Canagliflozin 100mg QD, Empagliflozin 10mg QD, or Dapagliflozin 10mg QD)",
+        "SGLT2i: Empagliflozin 10 mg, Dapagliflozin 10 mg, or Canagliflozin 100 mg QD",
         20,
-        "AACE 2026 Figure 6: SGLT2 inhibitors provide proven slowing of CKD progression, reduction in doubling of serum creatinine, and reduction in ESKD/dialysis initiation down to eGFR >=20 mL/min.",
-        "2026 AACE Consensus Statement Figure 6; CREDENCE, DAPA-CKD, EMPA-KIDNEY",
+        "Slows CKD progression down to eGFR ≥20 mL/min.",
+        "AACE 2026 Fig. 6; CREDENCE, DAPA-CKD, EMPA-KIDNEY",
         "Confirmed CKD" + ($ckd.getDetails() != null ? " (" + $ckd.getDetails() + ")" : "")
     ));
 end
@@ -35,10 +35,10 @@ then
         "Chronic Kidney Disease",
         RecommendationType.PRIMARY,
         "GLP1_RA",
-        "GLP-1 RA with proven kidney and CV benefit (Semaglutide subcutaneous 0.5-1.0mg weekly, Liraglutide, or Dulaglutide)",
+        "GLP-1 RA: Semaglutide 0.5–1.0 mg weekly, Liraglutide, or Dulaglutide",
         22,
-        "AACE 2026 Figure 6: GLP-1 RA significantly reduces major kidney disease events, slows eGFR decline, reduces albuminuria, and delivers cardiovascular MACE protection in adults with T2D and CKD.",
-        "2026 AACE Consensus Statement Figure 6; FLOW Trial, LEADER, SUSTAIN-6",
+        "Reduces kidney progression, albuminuria, and MACE.",
+        "AACE 2026 Fig. 6; FLOW, LEADER, SUSTAIN-6",
         "Confirmed CKD with Cardiovascular/Renal Progression Risk"
     ));
 end
@@ -54,10 +54,10 @@ then
         "Chronic Kidney Disease (Albuminuric)",
         RecommendationType.PRIMARY,
         "FINERENONE",
-        "Finerenone (Non-steroidal MRA: 10mg or 20mg QD) for persistent albuminuria (UACR >=30 mg/g and eGFR >=25 mL/min)",
+        "Finerenone 10–20 mg QD (if UACR ≥30, eGFR ≥25, K+ ≤4.8)",
         25,
-        "AACE 2026 Figure 6: In T2D patients with persistent albuminuria (UACR >=30 mg/g) despite maximally tolerated ACEi/ARB and eGFR >=25 mL/min, Finerenone provides synergistic nephroprotection and reduces cardiovascular morbidity.",
-        "2026 AACE Consensus Statement Figure 6; FIDELIO-DKD, FIGARO-DKD",
+        "Added nephroprotection when albuminuria persists on ACEi/ARB.",
+        "AACE 2026 Fig. 6; FIDELIO-DKD, FIGARO-DKD",
         "Persistent Albuminuria: UACR " + $k.getUacrMgG() + " mg/g, eGFR: " + $k.getEgfr() + " mL/min"
     ));
 end
