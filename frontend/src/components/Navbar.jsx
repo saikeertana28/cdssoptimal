@@ -7,6 +7,7 @@ import {
   IconClipboard,
   IconLayers,
   IconPlus,
+  IconTrendingUp,
   IconUser
 } from './Icons';
 
@@ -64,7 +65,7 @@ export default function Navbar() {
           <IconBook size={15} /> Drug Profiles
         </NavLink>
         <NavLink to="/evidence" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>
-          Trials
+          <IconTrendingUp size={15} /> Trials
         </NavLink>
       </nav>
 

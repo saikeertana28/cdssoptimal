@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { IconAlert, IconCheckCircle } from '../components/Icons';
+import { IconAlert, IconCheckCircle, IconPlus, IconSearch, IconUser } from '../components/Icons';
+import '../components/PageShell.css';
+
+const humanSex = (sex = '') => {
+  const s = sex.toUpperCase();
+  if (s === 'MALE') return 'Male';
+  if (s === 'FEMALE') return 'Female';
+  if (s === 'PREGNANT_FEMALE') return 'Pregnant';
+  return sex;
+};
 
 export default function PatientListPage() {
   const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filter, setFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [currentDoctor, setCurrentDoctor] = useState(null);
   const navigate = useNavigate();
@@ -16,14 +26,12 @@ export default function PatientListPage() {
       try {
         const parsed = JSON.parse(doc);
         setCurrentDoctor(parsed);
-        if (parsed.doctorId) {
-          docId = parsed.doctorId;
-        }
+        if (parsed.doctorId) docId = parsed.doctorId;
       } catch (e) {}
     }
 
     fetch('/api/doctor/patients', {
-      headers: { 'X-Doctor-Id': docId, 'Accept': 'application/json' }
+      headers: { 'X-Doctor-Id': docId, Accept: 'application/json' }
     })
       .then((res) => (res.ok ? res.json() : fetch('/api/patients').then((r) => r.json())))
       .then((data) => {
@@ -41,152 +49,190 @@ export default function PatientListPage() {
       });
   }, []);
 
-  const filteredPatients = patients.filter(
-    (p) =>
-      p.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.mrn.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const totalCount = patients.length;
+  const obeseCount = patients.filter((p) => p.bmi && parseFloat(p.bmi) >= 30).length;
+  const barrierCount = patients.filter((p) => p.costAccessBarrier).length;
+
+  const filteredPatients = patients.filter((p) => {
+    const q = searchTerm.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      (p.fullName || '').toLowerCase().includes(q) ||
+      (p.mrn || '').toLowerCase().includes(q);
+    if (!matchesSearch) return false;
+    if (filter === 'BARRIER') return !!p.costAccessBarrier;
+    if (filter === 'STANDARD') return !p.costAccessBarrier;
+    if (filter === 'OBESE') return p.bmi && parseFloat(p.bmi) >= 30;
+    return true;
+  });
 
   return (
-    <div>
-      <div className="card-title" style={{ marginBottom: '1.25rem' }}>
-        <div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', color: 'var(--primary)' }}>
-            Patient Directory {currentDoctor ? `(Assigned to ${currentDoctor.fullName})` : ''}
-          </h2>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Open a patient to view profile and 16-section report
-          </p>
+    <div className="pg">
+      {/* Hero Banner */}
+      <section className="pg-hero">
+        <div className="pg-hero-grid-bg" aria-hidden="true" />
+        <div className="pg-hero-left">
+          <span className="pg-hero-pill">
+            <IconUser size={12} /> {currentDoctor?.fullName ? currentDoctor.fullName : 'Patient Registry'}
+          </span>
+          <h1 className="pg-hero-title">Patients</h1>
         </div>
-        <Link to="/assessment" className="btn btn-primary">
-          + Add New Patient Profile
-        </Link>
+        <div className="pg-hero-actions">
+          <Link to="/assessment" className="pg-btn-hero">
+            <IconPlus size={15} /> New Patient Assessment
+          </Link>
+        </div>
+      </section>
+
+      {/* Summary KPIs */}
+      <section className="pg-kpis">
+        <div className="pg-kpi pg-tone-teal">
+          <div className="pg-kpi-lbl">Total Patients</div>
+          <div className="pg-kpi-val is-tone">{loading ? '—' : totalCount}</div>
+        </div>
+        <div className="pg-kpi pg-tone-warn">
+          <div className="pg-kpi-lbl">Obesity (BMI ≥30)</div>
+          <div className="pg-kpi-val">{loading ? '—' : obeseCount}</div>
+        </div>
+        <div className="pg-kpi pg-tone-bad">
+          <div className="pg-kpi-lbl">Cost Barriers</div>
+          <div className="pg-kpi-val">{loading ? '—' : barrierCount}</div>
+        </div>
+      </section>
+
+      {/* Filter & Search Toolbar */}
+      <div className="pg-toolbar">
+        <div className="pg-filter-pills">
+          {[
+            { id: 'ALL', label: `All (${totalCount})` },
+            { id: 'OBESE', label: `BMI ≥30 (${obeseCount})` },
+            { id: 'BARRIER', label: `Cost Barrier (${barrierCount})` },
+            { id: 'STANDARD', label: `Standard Access (${totalCount - barrierCount})` }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`pg-pill-btn${filter === tab.id ? ' active' : ''}`}
+              onClick={() => setFilter(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="pg-search-wrap">
+          <span className="pg-search-icon" aria-hidden="true">
+            <IconSearch size={15} />
+          </span>
+          <input
+            type="search"
+            className="pg-search"
+            placeholder="Search by name or MRN..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
       </div>
 
-      <div className="card" style={{ marginBottom: '1.5rem', padding: '1rem' }}>
-        <input
-          type="text"
-          className="form-input"
-          placeholder="Search patient by MRN or Name..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{ width: '100%', fontSize: '0.95rem' }}
-        />
-      </div>
-
+      {/* Directory Table */}
       {loading ? (
-        <p style={{ color: 'var(--text-muted)' }}>Loading patient profiles...</p>
+        <div className="pg-empty">Loading patient directory...</div>
       ) : filteredPatients.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>No patients found matching "{searchTerm}".</p>
-          <Link to="/assessment" className="btn btn-primary" style={{ marginTop: '1rem' }}>
-            + Register New Patient
+        <div className="pg-empty">
+          <p>
+            {searchTerm
+              ? `No patients found matching "${searchTerm}".`
+              : 'No patients match the selected filter.'}
+          </p>
+          <Link to="/assessment" className="btn btn-primary" style={{ marginTop: '0.85rem' }}>
+            <IconPlus size={14} /> Register New Patient
           </Link>
         </div>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="pg-card" style={{ padding: 0, overflow: 'hidden' }}>
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
                   <th>Patient</th>
                   <th>MRN</th>
-                  <th>Age & Sex</th>
-                  <th>BMI Status</th>
-                  <th>Formulary / Cost Barrier</th>
-                  <th>Actions</th>
+                  <th>Age &amp; Sex</th>
+                  <th>BMI</th>
+                  <th>Access</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredPatients.map((patient) => {
                   const initials = patient.fullName
-                    ? patient.fullName.split(' ').map((n) => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+                    ? patient.fullName
+                        .split(' ')
+                        .map((n) => n[0])
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase()
                     : 'PT';
                   const bmiNum = patient.bmi ? parseFloat(patient.bmi) : null;
+                  const bmiTone = bmiNum == null ? 'neutral' : bmiNum >= 30 ? 'warn' : bmiNum >= 25 ? 'info' : 'good';
+                  const bmiLabel = bmiNum == null ? '' : bmiNum >= 30 ? 'Obesity' : bmiNum >= 25 ? 'Overweight' : 'Normal';
 
                   return (
                     <tr
                       key={patient.id}
                       onClick={() => navigate(`/doctor/patients/${patient.id}`)}
-                      style={{ cursor: 'pointer', transition: 'background-color 0.15s ease' }}
-                      title="Click row to view full details and saved CDSS report"
+                      style={{ cursor: 'pointer' }}
                     >
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                          <div style={{
-                            width: 36,
-                            height: 36,
-                            borderRadius: '50%',
-                            background: '#0f766e',
-                            color: '#ffffff',
-                            fontWeight: 700,
-                            fontSize: '0.85rem',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0
-                          }}>
-                            {initials}
-                          </div>
-                          <div>
-                            <strong style={{ color: '#0f172a', fontSize: '0.95rem' }}>{patient.fullName}</strong>
-                          </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                          <span className="pg-avatar">{initials}</span>
+                          <strong style={{ color: '#0f172a', fontSize: '0.92rem' }}>{patient.fullName}</strong>
                         </div>
                       </td>
                       <td>
-                        <span className="p16-pill p16-pill-muted" style={{ fontSize: '0.78rem', padding: '0.15rem 0.55rem' }}>
-                          {patient.mrn}
-                        </span>
+                        <span className="pg-mrn">{patient.mrn}</span>
                       </td>
                       <td>
-                        <strong>{patient.age} yrs</strong> • <span style={{ color: '#64748b' }}>{patient.sex}</span>
+                        <strong>{patient.age} yrs</strong>{' '}
+                        <span style={{ color: '#64748b', fontSize: '0.82rem' }}>· {humanSex(patient.sex)}</span>
                       </td>
                       <td>
-                        {bmiNum ? (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                            <span style={{ fontWeight: 700 }}>{bmiNum} kg/m²</span>
-                            <span
-                              className={`p16-tag ${
-                                bmiNum >= 30 ? 'p16-tag-warning' : bmiNum >= 25 ? 'p16-tag-info' : 'p16-tag-normal'
-                              }`}
-                              style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}
-                            >
-                              {bmiNum >= 30 ? 'Obesity' : bmiNum >= 25 ? 'Overweight' : 'Normal'}
-                            </span>
+                        {bmiNum != null ? (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                            <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{bmiNum}</strong>
+                            <span className={`pg-badge pg-tone-${bmiTone}`}>{bmiLabel}</span>
                           </div>
                         ) : (
-                          '--'
+                          <span style={{ color: '#94a3b8' }}>—</span>
                         )}
                       </td>
                       <td>
                         {patient.costAccessBarrier ? (
-                          <span className="p16-tag p16-tag-warning"><IconAlert size={12} /> Cost Barrier</span>
+                          <span className="pg-badge pg-tone-warn">
+                            <IconAlert size={12} /> Cost barrier
+                          </span>
                         ) : (
-                          <span className="p16-tag p16-tag-normal"><IconCheckCircle size={12} /> Standard Access</span>
+                          <span className="pg-badge pg-tone-good">
+                            <IconCheckCircle size={12} /> Standard
+                          </span>
                         )}
                       </td>
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                      <td onClick={(e) => e.stopPropagation()} style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
                           <Link
                             to={`/doctor/patients/${patient.id}`}
-                            className="btn btn-secondary"
-                            style={{
-                              padding: '0.3rem 0.75rem',
-                              fontSize: '0.82rem',
-                              background: '#e0f2fe',
-                              color: '#0369a1',
-                              border: '1px solid #bae6fd',
-                              fontWeight: 600
-                            }}
+                            className="btn btn-outline"
+                            style={{ padding: '0.28rem 0.72rem', fontSize: '0.78rem' }}
                           >
-                            Details & Report
+                            Report
                           </Link>
                           <button
+                            type="button"
                             onClick={() => navigate('/assessment', { state: { patient } })}
                             className="btn btn-primary"
-                            style={{ padding: '0.3rem 0.75rem', fontSize: '0.82rem' }}
+                            style={{ padding: '0.28rem 0.72rem', fontSize: '0.78rem' }}
                           >
-                            Assessment
+                            Assess
                           </button>
                         </div>
                       </td>

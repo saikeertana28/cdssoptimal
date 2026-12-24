@@ -322,6 +322,21 @@
   color: #1e293b;
 }
 
+/* Bullet list used by every section */
+.r16-bullets li::marker {
+  color: #0f766e;
+}
+
+.r16-li-k {
+  font-weight: 600;
+  color: #475569;
+}
+
+.r16-bullets li.r16-li-cont {
+  list-style: circle;
+  margin-left: 10px;
+}
+
 .r16-chips {
   display: flex;
   flex-wrap: wrap;

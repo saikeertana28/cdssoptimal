@@ -3,6 +3,8 @@ import { useLocation } from 'react-router-dom';
 import {
   IconAlert,
   IconBook,
+  IconClipboard,
+  IconPlus,
   IconPlusCircle,
   IconRefresh,
   IconShield,
@@ -11,13 +13,19 @@ import {
   IconX,
   IconZap
 } from '../components/Icons';
+import '../components/PageShell.css';
+
+const humanEnum = (val = '') =>
+  String(val)
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 
 export default function FollowUpHistoryPage() {
   const location = useLocation();
   const preselectedPatientId = location.state?.patientId;
 
-  // Active Clinician from session
-  const [currentDoctor, setCurrentDoctor] = useState(() => {
+  const [currentDoctor] = useState(() => {
     try {
       const saved = localStorage.getItem('doctorUser');
       return saved ? JSON.parse(saved) : { fullName: 'Dr. Sarah Jenkins, MD', doctorId: 'DOC-101', licenseNumber: 'MD-883921' };
@@ -34,7 +42,6 @@ export default function FollowUpHistoryPage() {
   const [prescribingGuides, setPrescribingGuides] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // New Follow-Up Assessment Form State
   const [showAddFollowUp, setShowAddFollowUp] = useState(false);
   const [newA1c, setNewA1c] = useState(8.2);
   const [newWeight, setNewWeight] = useState(85);
@@ -46,13 +53,11 @@ export default function FollowUpHistoryPage() {
   const [notes, setNotes] = useState('');
   const [submittingFollowUp, setSubmittingFollowUp] = useState(false);
 
-  // CDSS Adjustment Evaluation State
   const [adjustmentResult, setAdjustmentResult] = useState(null);
   const [evaluatingAdjustments, setEvaluatingAdjustments] = useState(false);
-  const [activeTab, setActiveTab] = useState('ALL'); // ALL, OPTIMIZATION, ADDITION, SWITCH, SAFETY, INSULIN
+  const [activeTab, setActiveTab] = useState('ALL');
   const [showPrescribingModal, setShowPrescribingModal] = useState(false);
 
-  // Clinician Approval Modal State
   const [selectedAdjustment, setSelectedAdjustment] = useState(null);
   const [approvalForm, setApprovalForm] = useState({
     changeType: 'DOSE_OPTIMIZATION',
@@ -68,25 +73,23 @@ export default function FollowUpHistoryPage() {
   });
   const [submittingApproval, setSubmittingApproval] = useState(false);
 
-  // Fetch Patients on Load
   useEffect(() => {
     fetch('/api/patients')
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
-        setPatients(data);
-        if (!selectedPatientId && data.length > 0) {
+        setPatients(Array.isArray(data) ? data : []);
+        if (!selectedPatientId && Array.isArray(data) && data.length > 0) {
           setSelectedPatientId(data[0].id);
         }
-      });
+      })
+      .catch(() => {});
 
-    // Fetch prescribing guidelines
     fetch('/api/cdss/medications/prescribing-guide')
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setPrescribingGuides(data))
+      .then((data) => setPrescribingGuides(Array.isArray(data) ? data : []))
       .catch(() => setPrescribingGuides([]));
   }, []);
 
-  // When selected patient changes, fetch their active meds, follow-up history, and treatment history
   useEffect(() => {
     if (selectedPatientId) {
       loadPatientDetails(selectedPatientId);
@@ -97,21 +100,17 @@ export default function FollowUpHistoryPage() {
     setLoading(true);
     setAdjustmentResult(null);
     try {
-      // 1. Active medications
-      const medsRes = await fetch(`/api/cdss/medications/active/patient/${patientId}`);
+      const [medsRes, followRes, histRes] = await Promise.all([
+        fetch(`/api/cdss/medications/active/patient/${patientId}`),
+        fetch(`/api/cdss/followup/patient/${patientId}`),
+        fetch(`/api/cdss/medications/history/patient/${patientId}`)
+      ]);
       const meds = medsRes.ok ? await medsRes.json() : [];
-      setActiveMeds(meds);
-
-      // 2. Follow-up visits
-      const followRes = await fetch(`/api/cdss/followup/patient/${patientId}`);
       const follows = followRes.ok ? await followRes.json() : [];
-      setFollowups(follows);
-
-      // 3. Chronological treatment history
-      const histRes = await fetch(`/api/cdss/medications/history/patient/${patientId}`);
       const history = histRes.ok ? await histRes.json() : [];
-      setTreatmentHistory(history);
-
+      setActiveMeds(Array.isArray(meds) ? meds : []);
+      setFollowups(Array.isArray(follows) ? follows : []);
+      setTreatmentHistory(Array.isArray(history) ? history : []);
       if (follows.length > 0) {
         setNewA1c(follows[0].newA1c || 8.0);
         setNewWeight(follows[0].newWeightKg || 85);
@@ -125,28 +124,24 @@ export default function FollowUpHistoryPage() {
   };
 
   const selectedPatient = patients.find((p) => String(p.id) === String(selectedPatientId));
+  const latestFollowup = followups.length > 0 ? followups[0] : null;
 
-  // Trigger CDSS Medication Adjustment Evaluation
   const handleEvaluateAdjustments = async () => {
     if (!selectedPatient) return;
     setEvaluatingAdjustments(true);
     setAdjustmentResult(null);
 
-    const latestFollow = followups.length > 0 ? followups[0] : null;
-
     const payload = {
       patientId: parseInt(selectedPatientId),
-      updatedA1c: latestFollow ? latestFollow.newA1c : (selectedPatient.currentA1c || 8.4),
-      targetA1c: latestFollow?.targetA1c || 6.5,
-      currentEgfr: latestFollow?.newEgfr || 52,
-      currentWeightKg: latestFollow?.newWeightKg || selectedPatient.weightKg,
-      currentUacrMgG: latestFollow?.uacrMgG || 45,
-      adherenceStatus: latestFollow?.adherenceStatus || 'HIGH',
-      tolerabilityNotes: latestFollow?.sideEffectsReported || '',
-      hypoglycemiaEvents: latestFollow?.hypoglycemiaEventsCount || 0,
-      activeComorbidities: [
-        selectedPatient.patientPreferenceNotes || ''
-      ],
+      updatedA1c: latestFollowup ? latestFollowup.newA1c : selectedPatient.currentA1c || 8.4,
+      targetA1c: latestFollowup?.targetA1c || 6.5,
+      currentEgfr: latestFollowup?.newEgfr || 52,
+      currentWeightKg: latestFollowup?.newWeightKg || selectedPatient.weightKg,
+      currentUacrMgG: latestFollowup?.uacrMgG || 45,
+      adherenceStatus: latestFollowup?.adherenceStatus || 'HIGH',
+      tolerabilityNotes: latestFollowup?.sideEffectsReported || '',
+      hypoglycemiaEvents: latestFollowup?.hypoglycemiaEventsCount || 0,
+      activeComorbidities: [selectedPatient.patientPreferenceNotes || ''],
       currentMedications: activeMeds.map((m) => ({
         medicationName: m.medicationName,
         drugClass: m.drugClass,
@@ -161,9 +156,7 @@ export default function FollowUpHistoryPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-
       if (!response.ok) throw new Error('CDSS Adjustment Engine returned an error');
-
       const data = await response.json();
       setAdjustmentResult(data);
     } catch (err) {
@@ -173,11 +166,9 @@ export default function FollowUpHistoryPage() {
     }
   };
 
-  // Record a New Follow-Up Visit
   const handleSaveFollowUp = async (e) => {
     e.preventDefault();
     setSubmittingFollowUp(true);
-
     const payload = {
       patientId: parseInt(selectedPatientId),
       newA1c: parseFloat(newA1c),
@@ -198,12 +189,10 @@ export default function FollowUpHistoryPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-
       if (!response.ok) throw new Error('Failed to record follow-up');
-
       await loadPatientDetails(selectedPatientId);
       setShowAddFollowUp(false);
-      alert('Follow-up visit successfully recorded.');
+      alert('Follow-up visit recorded.');
     } catch (err) {
       alert('Error saving follow-up: ' + err.message);
     } finally {
@@ -211,41 +200,32 @@ export default function FollowUpHistoryPage() {
     }
   };
 
-  // Open Approval Modal for a specific CDSS Adjustment Option
   const handleOpenApprovalModal = (option) => {
     setSelectedAdjustment(option);
-
-    // Calculate default next reassessment date (1 month for insulin, 3 months for oral)
     const today = new Date();
-    const monthsToAdd = option.category === 'INSULIN_TITRATION' ? 1 : 3;
-    today.setMonth(today.getMonth() + monthsToAdd);
-    const defaultNextDate = today.toISOString().split('T')[0];
-
+    today.setMonth(today.getMonth() + (option.category === 'INSULIN_TITRATION' ? 1 : 3));
     setApprovalForm({
       changeType: option.category,
       previousMedicationName: option.medicationTarget || '',
       previousDose: option.currentRegimen || '',
       previousFrequency: '',
-      newMedicationName: option.proposedRegimen.split(' ')[0] || option.medicationTarget,
+      newMedicationName: (option.proposedRegimen || '').split(' ')[0] || option.medicationTarget,
       newDose: option.proposedDose || '',
       newFrequency: option.proposedFrequency || 'Once daily',
       reasonForChange: option.clinicalRationale,
-      nextReassessmentDate: defaultNextDate,
-      clinicianNotes: `Approved based on AACE/ADA 2026 guidance: ${option.title}`
+      nextReassessmentDate: today.toISOString().split('T')[0],
+      clinicianNotes: `Approved per AACE/ADA 2026: ${option.title}`
     });
   };
 
-  // Submit Clinician Approval of Medication Adjustment
   const handleConfirmAdjustment = async (e) => {
     e.preventDefault();
     setSubmittingApproval(true);
-
-    const latestFollow = followups.length > 0 ? followups[0] : null;
-    const clinicalSnapshot = `HbA1c: ${latestFollow?.newA1c || newA1c}%, Target: ${latestFollow?.targetA1c || 6.5}%, eGFR: ${latestFollow?.newEgfr || newEgfr} mL/min, Weight: ${latestFollow?.newWeightKg || newWeight}kg`;
+    const clinicalSnapshot = `HbA1c: ${latestFollowup?.newA1c || newA1c}%, Target: ${latestFollowup?.targetA1c || 6.5}%, eGFR: ${latestFollowup?.newEgfr || newEgfr} mL/min, Weight: ${latestFollowup?.newWeightKg || newWeight}kg`;
 
     const payload = {
       patientId: parseInt(selectedPatientId),
-      followupId: latestFollow?.id || null,
+      followupId: latestFollowup?.id || null,
       changeType: approvalForm.changeType,
       previousMedicationName: approvalForm.previousMedicationName,
       previousDose: approvalForm.previousDose,
@@ -267,15 +247,11 @@ export default function FollowUpHistoryPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-
       if (!response.ok) throw new Error('Failed to apply medication adjustment');
-
-      alert('Clinician decision authorized! Treatment history updated and active medications refreshed.');
+      alert('Adjustment authorized and treatment history updated.');
       setSelectedAdjustment(null);
       await loadPatientDetails(selectedPatientId);
-      if (adjustmentResult) {
-        handleEvaluateAdjustments(); // Re-run adjustments against updated meds
-      }
+      if (adjustmentResult) handleEvaluateAdjustments();
     } catch (err) {
       alert('Error applying adjustment: ' + err.message);
     } finally {
@@ -283,618 +259,325 @@ export default function FollowUpHistoryPage() {
     }
   };
 
-  const latestFollowup = followups.length > 0 ? followups[0] : null;
+  const totalOptions = adjustmentResult
+    ? (adjustmentResult.doseOptimizationOptions?.length || 0) +
+      (adjustmentResult.classAdditionOptions?.length || 0) +
+      (adjustmentResult.medicationSwitchOptions?.length || 0) +
+      (adjustmentResult.safetyReductionDiscontinuationOptions?.length || 0) +
+      (adjustmentResult.insulinPathwayOptions?.length || 0)
+    : 0;
 
   return (
-    <div>
-      {/* Top Header */}
-      <div className="card" style={{ background: 'linear-gradient(135deg, #0f766e 0%, #0369a1 100%)', color: '#ffffff', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <div className="brand-badge" style={{ background: '#ccfbf1', color: '#0f766e' }}>
-              Longitudinal Treatment Management
-            </div>
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.6rem', fontWeight: 700, marginTop: '0.4rem' }}>
-              Medication Dose Adjustment & Treatment History Engine
-            </h1>
-            <p style={{ opacity: 0.9, fontSize: '0.9rem' }}>
-              Authoritative prescribing limits, titration schedules, comorbidity add-ons, and chronological audit trail
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <button
-              className="btn btn-secondary"
-              style={{ background: '#ffffff', color: '#0f766e', border: 'none', fontWeight: 600 }}
-              onClick={() => setShowPrescribingModal(true)}
-            >
-              <IconBook size={15} /> Prescribing Limits
-            </button>
-            <button
-              className="btn btn-primary"
-              style={{ background: '#fef08a', color: '#713f12', border: 'none', fontWeight: 700 }}
-              onClick={handleEvaluateAdjustments}
-              disabled={evaluatingAdjustments}
-            >
-              {evaluatingAdjustments ? 'Evaluating...' : (<><IconZap size={15} /> Evaluate Adjustments</>)}
-            </button>
-          </div>
+    <div className="pg">
+      {/* Hero Banner */}
+      <section className="pg-hero">
+        <div className="pg-hero-grid-bg" aria-hidden="true" />
+        <div className="pg-hero-left">
+          <span className="pg-hero-pill">
+            <IconClipboard size={12} /> Longitudinal Care
+          </span>
+          <h1 className="pg-hero-title">Follow-Up &amp; Dose Adjustments</h1>
         </div>
+        <div className="pg-hero-actions">
+          <button type="button" className="pg-btn-hero-ghost" onClick={() => setShowPrescribingModal(true)}>
+            <IconBook size={15} /> Prescribing Limits
+          </button>
+          <button
+            type="button"
+            className="pg-btn-hero"
+            onClick={handleEvaluateAdjustments}
+            disabled={evaluatingAdjustments || !selectedPatient}
+          >
+            <IconZap size={15} /> {evaluatingAdjustments ? 'Evaluating...' : 'Evaluate Adjustments'}
+          </button>
+        </div>
+      </section>
+
+      {/* Patient Selector Bar */}
+      <div className="pg-toolbar">
+        <div style={{ flex: 1, minWidth: '260px', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <label className="form-label" style={{ whiteSpace: 'nowrap', margin: 0 }}>Patient</label>
+          <select
+            className="form-select"
+            value={selectedPatientId}
+            onChange={(e) => setSelectedPatientId(e.target.value)}
+            style={{ flex: 1, minWidth: '220px', fontWeight: 600, color: 'var(--primary)' }}
+          >
+            {patients.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.fullName} ({p.mrn}) · {p.age} yrs · BMI {p.bmi}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button
+          type="button"
+          className={`btn ${showAddFollowUp ? 'btn-secondary' : 'btn-primary'}`}
+          onClick={() => setShowAddFollowUp(!showAddFollowUp)}
+        >
+          {showAddFollowUp ? <><IconX size={14} /> Close Form</> : <><IconPlus size={14} /> Record Visit</>}
+        </button>
       </div>
 
-      {/* Patient Selector Card */}
-      <div className="card" style={{ padding: '1rem', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ flex: 1, minWidth: '300px' }}>
-            <label className="form-label" style={{ marginBottom: '0.35rem' }}>
-              Select Patient for Follow-up & Medication Review
-            </label>
-            <select
-              className="form-select"
-              value={selectedPatientId}
-              onChange={(e) => setSelectedPatientId(e.target.value)}
-              style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--primary)' }}
-            >
-              {patients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.fullName} (MRN: {p.mrn}) — Age: {p.age} yrs • BMI: {p.bmi} kg/m²
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <button className="btn btn-secondary" onClick={() => setShowAddFollowUp(!showAddFollowUp)}>
-              {showAddFollowUp ? 'Close Follow-up Form' : '+ Record New Follow-up Visit'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* NEW FOLLOW-UP FORM ACCORDION */}
+      {/* Add Follow-Up Form */}
       {showAddFollowUp && (
-        <div className="card" style={{ borderLeft: '4px solid var(--primary)', marginBottom: '1.5rem' }}>
-          <h3 className="card-title">Record Follow-Up Clinical Findings</h3>
+        <section className="pg-card pg-card-accent pg-tone-teal">
+          <div className="pg-card-head">
+            <h2 className="pg-card-title">Record Follow-Up Findings</h2>
+          </div>
           <form onSubmit={handleSaveFollowUp}>
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label">Updated HbA1c (%) *</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  className="form-input"
-                  value={newA1c}
-                  onChange={(e) => setNewA1c(e.target.value)}
-                  required
-                />
+                <label className="form-label">HbA1c (%) *</label>
+                <input type="number" step="0.1" className="form-input" value={newA1c} onChange={(e) => setNewA1c(e.target.value)} required />
               </div>
-
               <div className="form-group">
-                <label className="form-label">Current Weight (kg)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  className="form-input"
-                  value={newWeight}
-                  onChange={(e) => setNewWeight(e.target.value)}
-                />
+                <label className="form-label">Weight (kg)</label>
+                <input type="number" step="0.5" className="form-input" value={newWeight} onChange={(e) => setNewWeight(e.target.value)} />
               </div>
-
               <div className="form-group">
-                <label className="form-label">Updated eGFR (mL/min)</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  value={newEgfr}
-                  onChange={(e) => setNewEgfr(e.target.value)}
-                />
+                <label className="form-label">eGFR (mL/min)</label>
+                <input type="number" className="form-input" value={newEgfr} onChange={(e) => setNewEgfr(e.target.value)} />
               </div>
-
               <div className="form-group">
                 <label className="form-label">UACR (mg/g)</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  value={newUacr}
-                  onChange={(e) => setNewUacr(e.target.value)}
-                />
+                <input type="number" className="form-input" value={newUacr} onChange={(e) => setNewUacr(e.target.value)} />
               </div>
-
               <div className="form-group">
-                <label className="form-label">Medication Adherence</label>
+                <label className="form-label">Adherence</label>
                 <select className="form-select" value={adherence} onChange={(e) => setAdherence(e.target.value)}>
-                  <option value="HIGH">High Adherence (&gt;80% doses taken)</option>
-                  <option value="MODERATE">Moderate Adherence (60-80%)</option>
-                  <option value="LOW">Low Adherence (&lt;60%)</option>
+                  <option value="HIGH">High (&gt;80%)</option>
+                  <option value="MODERATE">Moderate (60–80%)</option>
+                  <option value="LOW">Low (&lt;60%)</option>
                 </select>
               </div>
-
               <div className="form-group">
-                <label className="form-label">Hypoglycemia Events Count</label>
-                <input
-                  type="number"
-                  className="form-input"
-                  value={hypoEvents}
-                  onChange={(e) => setHypoEvents(e.target.value)}
-                />
+                <label className="form-label">Hypoglycemia Events</label>
+                <input type="number" className="form-input" value={hypoEvents} onChange={(e) => setHypoEvents(e.target.value)} />
               </div>
             </div>
-
-            <div className="form-group" style={{ marginTop: '1rem' }}>
-              <label className="form-label">Tolerability & Side Effects Reported</label>
-              <input
-                type="text"
-                className="form-input"
-                placeholder="e.g. Mild nausea with GLP-1, no hypoglycemia, diarrhea with metformin"
-                value={sideEffects}
-                onChange={(e) => setSideEffects(e.target.value)}
-              />
+            <div className="pg-grid-2" style={{ marginTop: '0.9rem' }}>
+              <div className="form-group">
+                <label className="form-label">Side Effects / Tolerability</label>
+                <input type="text" className="form-input" value={sideEffects} onChange={(e) => setSideEffects(e.target.value)} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Clinical Notes</label>
+                <input type="text" className="form-input" placeholder="Barriers, plan, next steps..." value={notes} onChange={(e) => setNotes(e.target.value)} />
+              </div>
             </div>
-
-            <div className="form-group" style={{ marginTop: '1rem' }}>
-              <label className="form-label">Clinical Visit Notes</label>
-              <textarea
-                className="form-textarea"
-                rows={2}
-                placeholder="Record lifestyle compliance, patient barriers, or planned adjustments..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-
-            <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-              <button type="button" className="btn btn-secondary" onClick={() => setShowAddFollowUp(false)}>
-                Cancel
-              </button>
+            <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+              <button type="button" className="btn btn-secondary" onClick={() => setShowAddFollowUp(false)}>Cancel</button>
               <button type="submit" className="btn btn-primary" disabled={submittingFollowUp}>
-                {submittingFollowUp ? 'Saving...' : 'Save Follow-Up & Evaluate Target'}
+                {submittingFollowUp ? 'Saving...' : 'Save Visit'}
               </button>
             </div>
           </form>
+        </section>
+      )}
+
+      {/* KPI Strip */}
+      {selectedPatient && (
+        <section className="pg-kpis">
+          <div className="pg-kpi pg-tone-teal">
+            <div className="pg-kpi-lbl">Latest A1C</div>
+            <div className="pg-kpi-val is-tone">{latestFollowup ? `${latestFollowup.newA1c}%` : selectedPatient.currentA1c ? `${selectedPatient.currentA1c}%` : '—'}</div>
+          </div>
+          <div className="pg-kpi pg-tone-info">
+            <div className="pg-kpi-lbl">Target A1C</div>
+            <div className="pg-kpi-val">≤{latestFollowup?.targetA1c || 6.5}%</div>
+          </div>
+          <div className={`pg-kpi pg-tone-${(latestFollowup?.a1cGap || 0) > 0 ? 'bad' : 'good'}`}>
+            <div className="pg-kpi-lbl">A1C Gap</div>
+            <div className="pg-kpi-val is-tone">
+              {latestFollowup?.a1cGap != null ? (latestFollowup.a1cGap > 0 ? `+${latestFollowup.a1cGap}%` : `${latestFollowup.a1cGap}%`) : '—'}
+            </div>
+          </div>
+          <div className={`pg-kpi pg-tone-${(latestFollowup?.newEgfr || 50) < 30 ? 'bad' : (latestFollowup?.newEgfr || 50) < 60 ? 'warn' : 'good'}`}>
+            <div className="pg-kpi-lbl">eGFR</div>
+            <div className="pg-kpi-val">
+              {latestFollowup?.newEgfr || '—'} {latestFollowup?.newEgfr && <span style={{ fontSize: '0.78rem', fontWeight: 500, color: '#64748b' }}>mL/min</span>}
+            </div>
+          </div>
+          <div className="pg-kpi pg-tone-purple">
+            <div className="pg-kpi-lbl">Weight · Adherence</div>
+            <div className="pg-kpi-val">{latestFollowup?.newWeightKg || selectedPatient.weightKg || '—'} {((latestFollowup?.newWeightKg || selectedPatient.weightKg) != null) && <span style={{ fontSize: '0.78rem', fontWeight: 500, color: '#64748b' }}>kg</span>}</div>
+            <div className="pg-kpi-sub">{humanEnum(latestFollowup?.adherenceStatus || 'HIGH')} adherence</div>
+          </div>
+        </section>
+      )}
+
+      {/* Inertia Alert */}
+      {latestFollowup?.therapeuticInertiaWarning && (
+        <div className="pg-card pg-tone-bad" style={{ background: '#fef2f2', borderColor: '#fecaca', borderLeft: '4px solid #dc2626', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#991b1b' }}>
+            <IconAlert size={18} />
+            <div>
+              <strong style={{ fontSize: '0.9rem' }}>Therapeutic inertia flagged</strong>
+              <div style={{ fontSize: '0.8rem' }}>
+                A1C {latestFollowup.newA1c}% vs target ≤{latestFollowup.targetA1c}% — evaluate dose optimization or add-on therapy.
+              </div>
+            </div>
+          </div>
+          <button type="button" className="btn btn-danger" onClick={handleEvaluateAdjustments}>
+            <IconZap size={14} /> Evaluate Now
+          </button>
         </div>
       )}
 
-      {/* PATIENT CURRENT STATUS & METRICS CARD */}
-      <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <div className="card-title">
-          <span>Patient Follow-Up Metrics & Current Regimen</span>
-          <span className="badge badge-teal">Clinician: {currentDoctor.fullName}</span>
+      {/* Active Medications */}
+      <section className="pg-card">
+        <div className="pg-card-head">
+          <h2 className="pg-card-title">Active Medications ({activeMeds.length})</h2>
+          {loading && <span className="pg-badge pg-tone-neutral">Loading...</span>}
         </div>
-
-        {selectedPatient && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
-            <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>LATEST A1C</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--primary)' }}>
-                {latestFollowup ? latestFollowup.newA1c : (selectedPatient.currentA1c || '—')}%
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>INDIVIDUALIZED TARGET</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#0369a1' }}>
-                &le; {latestFollowup?.targetA1c || 6.5}%
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>A1C GAP</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: (latestFollowup?.a1cGap || 0) > 0 ? 'var(--accent-red)' : 'var(--accent-green)' }}>
-                {latestFollowup?.a1cGap ? (latestFollowup.a1cGap > 0 ? `+${latestFollowup.a1cGap}%` : `${latestFollowup.a1cGap}%`) : '+1.9%'}
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>KIDNEY FUNCTION (eGFR)</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700, color: (latestFollowup?.newEgfr || 50) < 30 ? 'var(--accent-red)' : 'var(--text-dark)' }}>
-                {latestFollowup?.newEgfr || 50} <span style={{ fontSize: '0.75rem' }}>mL/min</span>
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--bg-subtle)', padding: '0.85rem', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>WEIGHT / ADHERENCE</div>
-              <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-dark)', marginTop: '0.2rem' }}>
-                {latestFollowup?.newWeightKg || selectedPatient.weightKg} kg
-              </div>
-              <span className={`badge ${latestFollowup?.adherenceStatus === 'HIGH' ? 'badge-teal' : 'badge-amber'}`} style={{ marginTop: '0.2rem' }}>
-                {latestFollowup?.adherenceStatus || 'HIGH'} Adherence
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Therapeutic Inertia Alert */}
-        {latestFollowup?.therapeuticInertiaWarning && (
-          <div className="alert-box alert-high" style={{ marginBottom: '1.25rem' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.92rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <IconAlert size={16} /> Therapeutic Inertia Alert — Reassess &amp; Intensify
-            </div>
-            <div style={{ fontSize: '0.85rem', marginTop: '0.2rem' }}>
-              A1C {latestFollowup.newA1c}% vs target &le;{latestFollowup.targetA1c}%. Titrate, add, or switch therapy (AACE 2026).
-            </div>
-          </div>
-        )}
-
-        {/* Current Active Medications Table */}
-        <div style={{ marginTop: '1rem' }}>
-          <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Current Active Medications ({activeMeds.length})</span>
-            <button className="btn btn-primary" style={{ padding: '0.28rem 0.7rem', fontSize: '0.78rem' }} onClick={handleEvaluateAdjustments}>
-              <IconZap size={13} /> Evaluate Adjustments
-            </button>
-          </div>
-
-          {activeMeds.length === 0 ? (
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>No active medications recorded for this patient.</p>
-          ) : (
-            <div className="table-container">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Medication Name</th>
-                    <th>Drug Class</th>
-                    <th>Current Dosage</th>
-                    <th>Frequency</th>
-                    <th>Status</th>
+        {activeMeds.length === 0 ? (
+          <div className="pg-empty" style={{ padding: '1.25rem' }}>No active medications recorded.</div>
+        ) : (
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Medication</th>
+                  <th>Class</th>
+                  <th>Dosage</th>
+                  <th>Frequency</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activeMeds.map((med) => (
+                  <tr key={med.id}>
+                    <td><strong>{med.medicationName}</strong></td>
+                    <td><span className="pg-badge pg-tone-info">{humanEnum(med.drugClass)}</span></td>
+                    <td>{med.dosage || 'Standard'}</td>
+                    <td>{med.frequency || 'Daily'}</td>
+                    <td><span className="pg-badge pg-tone-good">Active</span></td>
                   </tr>
-                </thead>
-                <tbody>
-                  {activeMeds.map((med) => (
-                    <tr key={med.id}>
-                      <td><strong>{med.medicationName}</strong></td>
-                      <td><span className="badge badge-blue">{med.drugClass}</span></td>
-                      <td>{med.dosage || 'Standard'}</td>
-                      <td>{med.frequency || 'Daily'}</td>
-                      <td><span className="badge badge-teal">Active</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
-      {/* CDSS MEDICATION ADJUSTMENT EVALUATION RESULTS */}
+      {/* Adjustment Pathways Results */}
       {adjustmentResult && (
-        <div className="card" style={{ borderTop: '4px solid var(--accent-amber)', marginBottom: '1.5rem' }}>
-          <div className="card-title">
+        <section className="pg-card pg-card-accent pg-tone-warn">
+          <div className="pg-card-head">
             <div>
-              <span style={{ color: 'var(--primary)', fontSize: '1.25rem' }}>
-                CDSS Source-Supported Treatment Adjustment Pathways
-              </span>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                {adjustmentResult.clinicalSummary}
-              </p>
+              <h2 className="pg-card-title">Recommended Adjustment Pathways</h2>
+              {adjustmentResult.clinicalSummary && <div className="pg-sub">{adjustmentResult.clinicalSummary}</div>}
             </div>
-            <span className="badge badge-teal">AACE 2026 Protocol</span>
+            <span className="pg-badge pg-tone-teal">AACE 2026</span>
           </div>
 
-          {/* Navigation Filter Tabs */}
           <div className="tab-bar">
             <button className={`tab-btn ${activeTab === 'ALL' ? 'active' : ''}`} onClick={() => setActiveTab('ALL')}>
-              All ({
-                adjustmentResult.doseOptimizationOptions.length +
-                adjustmentResult.classAdditionOptions.length +
-                adjustmentResult.medicationSwitchOptions.length +
-                adjustmentResult.safetyReductionDiscontinuationOptions.length +
-                adjustmentResult.insulinPathwayOptions.length
-              })
+              All ({totalOptions})
             </button>
             <button className={`tab-btn ${activeTab === 'OPTIMIZATION' ? 'active' : ''}`} onClick={() => setActiveTab('OPTIMIZATION')}>
               <IconTrendingUp size={13} /> Optimize ({adjustmentResult.doseOptimizationOptions.length})
             </button>
             <button className={`tab-btn ${activeTab === 'ADDITION' ? 'active' : ''}`} onClick={() => setActiveTab('ADDITION')}>
-              <IconPlusCircle size={13} /> Add Class ({adjustmentResult.classAdditionOptions.length})
+              <IconPlusCircle size={13} /> Add ({adjustmentResult.classAdditionOptions.length})
             </button>
             <button className={`tab-btn ${activeTab === 'SWITCH' ? 'active' : ''}`} onClick={() => setActiveTab('SWITCH')}>
               <IconRefresh size={13} /> Switch ({adjustmentResult.medicationSwitchOptions.length})
             </button>
             <button className={`tab-btn ${activeTab === 'SAFETY' ? 'active' : ''}`} onClick={() => setActiveTab('SAFETY')}>
-              <IconShield size={13} /> Safety Stop ({adjustmentResult.safetyReductionDiscontinuationOptions.length})
+              <IconShield size={13} /> Safety ({adjustmentResult.safetyReductionDiscontinuationOptions.length})
             </button>
             <button className={`tab-btn ${activeTab === 'INSULIN' ? 'active' : ''}`} onClick={() => setActiveTab('INSULIN')}>
               <IconSyringe size={13} /> Insulin ({adjustmentResult.insulinPathwayOptions.length})
             </button>
           </div>
 
-          {/* Render Option Cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {/* 1. DOSE OPTIMIZATION */}
-            {(activeTab === 'ALL' || activeTab === 'OPTIMIZATION') &&
-              adjustmentResult.doseOptimizationOptions.map((opt, i) => (
-                <div key={'opt-' + i} style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#166534', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <IconTrendingUp size={15} /> 1. {opt.title}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {[
+              { key: 'OPTIMIZATION', label: 'Dose optimization', tone: 'good', Icon: IconTrendingUp, items: adjustmentResult.doseOptimizationOptions, cta: 'Approve titration' },
+              { key: 'ADDITION', label: 'Class addition', tone: 'info', Icon: IconPlusCircle, items: adjustmentResult.classAdditionOptions, cta: 'Approve addition' },
+              { key: 'SWITCH', label: 'Medication switch', tone: 'warn', Icon: IconRefresh, items: adjustmentResult.medicationSwitchOptions, cta: 'Approve switch' },
+              { key: 'SAFETY', label: 'Safety stop', tone: 'bad', Icon: IconShield, items: adjustmentResult.safetyReductionDiscontinuationOptions, cta: 'Authorize stop', danger: true },
+              { key: 'INSULIN', label: 'Insulin protocol', tone: 'purple', Icon: IconSyringe, items: adjustmentResult.insulinPathwayOptions, cta: 'Authorize insulin' }
+            ]
+              .filter((g) => activeTab === 'ALL' || activeTab === g.key)
+              .flatMap((g) =>
+                (g.items || []).map((opt, idx) => (
+                  <div
+                    key={`${g.key}-${idx}`}
+                    className={`pg-tone-${g.tone}`}
+                    style={{
+                      background: 'var(--tone-bg)',
+                      border: '1px solid var(--tone-border)',
+                      borderLeft: '4px solid var(--tone)',
+                      borderRadius: '9px',
+                      padding: '0.9rem 1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.45rem'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <strong style={{ color: 'var(--text-dark)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.95rem' }}>
+                        <g.Icon size={15} /> {opt.title}
+                      </strong>
+                      <span className={`pg-badge pg-tone-${g.tone}`}>{opt.urgency ? humanEnum(opt.urgency) : g.label}</span>
                     </div>
-                    <span className="badge badge-teal">Dose Optimization</span>
-                  </div>
-                  <div style={{ fontSize: '0.88rem', color: '#14532d', marginBottom: '0.5rem' }}>
-                    <strong>Current Regimen:</strong> {opt.currentRegimen} &rarr; <strong>Proposed Target Dose:</strong> {opt.proposedRegimen}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.4rem' }}>
-                    {opt.clinicalRationale}
-                  </div>
-                  <div style={{ fontSize: '0.8rem', background: '#ffffff', padding: '0.45rem 0.65rem', borderRadius: '4px', border: '1px solid #dcfce7', color: '#334155', marginBottom: '0.6rem' }}>
-                    <strong>Schedule:</strong> {opt.authoritativeGuidance}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#15803d' }}>Safety Note: {opt.safetyNotice}</span>
-                    <button className="btn btn-primary" style={{ padding: '0.35rem 0.85rem', fontSize: '0.82rem' }} onClick={() => handleOpenApprovalModal(opt)}>
-                      Review & Approve Dose Titration &rarr;
-                    </button>
-                  </div>
-                </div>
-              ))}
 
-            {/* 2. CLASS ADDITION */}
-            {(activeTab === 'ALL' || activeTab === 'ADDITION') &&
-              adjustmentResult.classAdditionOptions.map((opt, i) => (
-                <div key={'add-' + i} style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#1e40af', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <IconPlusCircle size={15} /> 2. {opt.title}
+                    <div style={{ fontSize: '0.84rem', color: '#1e293b' }}>
+                      {opt.currentRegimen && <><span>{opt.currentRegimen}</span> <strong>→</strong> </>}
+                      <strong>{opt.proposedRegimen}</strong>
                     </div>
-                    <span className="badge badge-blue">Class Addition</span>
-                  </div>
-                  <div style={{ fontSize: '0.88rem', color: '#1e3a8a', marginBottom: '0.5rem' }}>
-                    <strong>Proposed Initiation:</strong> {opt.proposedRegimen}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.4rem' }}>
-                    {opt.clinicalRationale}
-                  </div>
-                  <div style={{ fontSize: '0.8rem', background: '#ffffff', padding: '0.45rem 0.65rem', borderRadius: '4px', border: '1px solid #dbeafe', color: '#334155', marginBottom: '0.6rem' }}>
-                    <strong>Note:</strong> {opt.authoritativeGuidance}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#1d4ed8' }}>Safety Note: {opt.safetyNotice}</span>
-                    <button className="btn btn-primary" style={{ padding: '0.35rem 0.85rem', fontSize: '0.82rem' }} onClick={() => handleOpenApprovalModal(opt)}>
-                      Review & Approve Class Addition &rarr;
-                    </button>
-                  </div>
-                </div>
-              ))}
 
-            {/* 3. MEDICATION SWITCH */}
-            {(activeTab === 'ALL' || activeTab === 'SWITCH') &&
-              adjustmentResult.medicationSwitchOptions.map((opt, i) => (
-                <div key={'switch-' + i} style={{ background: '#fef3c7', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#92400e', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <IconRefresh size={15} /> 3. {opt.title}
-                    </div>
-                    <span className="badge badge-amber">Medication Switch</span>
-                  </div>
-                  <div style={{ fontSize: '0.88rem', color: '#78350f', marginBottom: '0.5rem' }}>
-                    <strong>Current Regimen:</strong> {opt.currentRegimen} &rarr; <strong>Switch To:</strong> {opt.proposedRegimen}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.5rem' }}>
-                    <strong>Justification:</strong> {opt.clinicalRationale}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#b45309' }}>Caution: {opt.safetyNotice}</span>
-                    <button className="btn btn-primary" style={{ padding: '0.35rem 0.85rem', fontSize: '0.82rem' }} onClick={() => handleOpenApprovalModal(opt)}>
-                      Review & Approve Medication Switch &rarr;
-                    </button>
-                  </div>
-                </div>
-              ))}
+                    <div style={{ fontSize: '0.82rem', color: '#475569' }}>{opt.clinicalRationale}</div>
 
-            {/* 4. SAFETY REDUCTION & DISCONTINUATION */}
-            {(activeTab === 'ALL' || activeTab === 'SAFETY') &&
-              adjustmentResult.safetyReductionDiscontinuationOptions.map((opt, i) => (
-                <div key={'safe-' + i} style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#991b1b', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <IconShield size={15} /> 4. {opt.title}
-                    </div>
-                    <span className="badge badge-red">{opt.urgency}</span>
-                  </div>
-                  <div style={{ fontSize: '0.88rem', color: '#7f1d1d', marginBottom: '0.5rem' }}>
-                    <strong>Required Action:</strong> {opt.proposedRegimen}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.5rem' }}>
-                    <strong>Clinical Safety Hazard:</strong> {opt.clinicalRationale}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#b91c1c', fontWeight: 600 }}>Source: {opt.authoritativeGuidance}</span>
-                    <button className="btn btn-danger" style={{ padding: '0.35rem 0.85rem', fontSize: '0.82rem' }} onClick={() => handleOpenApprovalModal(opt)}>
-                      Authorize Safety De-escalation &rarr;
-                    </button>
-                  </div>
-                </div>
-              ))}
+                    {opt.authoritativeGuidance && (
+                      <div style={{ fontSize: '0.78rem', background: '#ffffff', border: '1px solid var(--tone-border)', padding: '0.42rem 0.65rem', borderRadius: '6px', color: '#334155' }}>
+                        {opt.authoritativeGuidance}
+                      </div>
+                    )}
 
-            {/* 5. VERIFIED INSULIN PATHWAY */}
-            {(activeTab === 'ALL' || activeTab === 'INSULIN') &&
-              adjustmentResult.insulinPathwayOptions.map((opt, i) => (
-                <div key={'ins-' + i} style={{ background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#6b21a8', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <IconSyringe size={15} /> 5. {opt.title}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.2rem' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--tone)', fontWeight: 600 }}>{opt.safetyNotice}</span>
+                      <button
+                        type="button"
+                        className={`btn ${g.danger ? 'btn-danger' : 'btn-primary'}`}
+                        style={{ padding: '0.34rem 0.85rem', fontSize: '0.8rem' }}
+                        onClick={() => handleOpenApprovalModal(opt)}
+                      >
+                        {g.cta} →
+                      </button>
                     </div>
-                    <span className="badge badge-blue">Verified Insulin Protocol</span>
                   </div>
-                  <div style={{ fontSize: '0.88rem', color: '#581c87', marginBottom: '0.5rem' }}>
-                    <strong>Protocol:</strong> {opt.proposedRegimen}
-                  </div>
-                  <div style={{ fontSize: '0.85rem', color: '#1e293b', marginBottom: '0.5rem' }}>
-                    <strong>Rationale:</strong> {opt.clinicalRationale}
-                  </div>
-                  <div style={{ fontSize: '0.82rem', background: '#ffffff', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #f3e8ff', color: '#334155', marginBottom: '0.75rem' }}>
-                    <strong>Titration Algorithm:</strong> {opt.authoritativeGuidance}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#7e22ce' }}>Safety: {opt.safetyNotice}</span>
-                    <button className="btn btn-primary" style={{ padding: '0.35rem 0.85rem', fontSize: '0.82rem' }} onClick={() => handleOpenApprovalModal(opt)}>
-                      Authorize Insulin Initiation / Titration &rarr;
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
           </div>
-
-          <div className="disclaimer-banner" style={{ marginTop: '1.25rem', fontSize: '0.82rem' }}>
-            <div>{adjustmentResult.disclaimer}</div>
-          </div>
-        </div>
+        </section>
       )}
 
-      {/* CLINICIAN APPROVAL MODAL */}
-      {selectedAdjustment && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-          <div className="card" style={{ maxWidth: '650px', width: '100%', maxHeight: '90vh', overflowY: 'auto', borderTop: '5px solid var(--primary)', margin: 0 }}>
-            <div className="card-title">
-              <div>
-                <span style={{ color: 'var(--primary)', fontSize: '1.2rem' }}>Clinician Treatment Adjustment Authorization</span>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Review and authorize clinical prescription modification</div>
-              </div>
-              <button className="btn btn-secondary" style={{ padding: '0.25rem 0.45rem' }} onClick={() => setSelectedAdjustment(null)} aria-label="Close"><IconX size={15} /></button>
-            </div>
-
-            <form onSubmit={handleConfirmAdjustment}>
-              <div style={{ background: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', marginBottom: '1rem', fontSize: '0.85rem' }}>
-                <div><strong>Patient:</strong> {selectedPatient?.fullName} (MRN: {selectedPatient?.mrn})</div>
-                <div><strong>Approving Clinician:</strong> {currentDoctor.fullName} ({currentDoctor.licenseNumber || currentDoctor.doctorId})</div>
-                <div><strong>Selected Pathway:</strong> {selectedAdjustment.title}</div>
-              </div>
-
-              <div className="form-grid">
-                <div className="form-group">
-                  <label className="form-label">Previous Medication & Dose</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={approvalForm.previousMedicationName}
-                    onChange={(e) => setApprovalForm({ ...approvalForm, previousMedicationName: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">New Medication Name</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={approvalForm.newMedicationName}
-                    onChange={(e) => setApprovalForm({ ...approvalForm, newMedicationName: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Authorized New Dose</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={approvalForm.newDose}
-                    onChange={(e) => setApprovalForm({ ...approvalForm, newDose: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Frequency / Timing</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={approvalForm.newFrequency}
-                    onChange={(e) => setApprovalForm({ ...approvalForm, newFrequency: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-group" style={{ marginTop: '0.85rem' }}>
-                <label className="form-label">Clinical Reason for Change (Required)</label>
-                <textarea
-                  className="form-textarea"
-                  rows={2}
-                  value={approvalForm.reasonForChange}
-                  onChange={(e) => setApprovalForm({ ...approvalForm, reasonForChange: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div className="form-grid" style={{ marginTop: '0.85rem' }}>
-                <div className="form-group">
-                  <label className="form-label">Next Reassessment Date *</label>
-                  <input
-                    type="date"
-                    className="form-input"
-                    value={approvalForm.nextReassessmentDate}
-                    onChange={(e) => setApprovalForm({ ...approvalForm, nextReassessmentDate: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Approving Clinician Signature</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    disabled
-                    value={`${currentDoctor.fullName} — ${currentDoctor.licenseNumber || 'Verified'}`}
-                  />
-                </div>
-              </div>
-
-              <div className="form-group" style={{ marginTop: '0.85rem' }}>
-                <label className="form-label">Clinician Notes & Counseling Instructions</label>
-                <textarea
-                  className="form-textarea"
-                  rows={2}
-                  placeholder="Record dietary counseling, titration dates, or adverse effect safety warnings..."
-                  value={approvalForm.clinicianNotes}
-                  onChange={(e) => setApprovalForm({ ...approvalForm, clinicianNotes: e.target.value })}
-                />
-              </div>
-
-              <div style={{ marginTop: '1.25rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-                <button type="button" className="btn btn-secondary" onClick={() => setSelectedAdjustment(null)}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submittingApproval}>
-                  {submittingApproval ? 'Authorizing & Saving...' : 'Confirm & Execute Treatment Change'}
-                </button>
-              </div>
-            </form>
-          </div>
+      {/* Chronological Treatment History */}
+      <section className="pg-card">
+        <div className="pg-card-head">
+          <h2 className="pg-card-title">Treatment History</h2>
+          <span className="pg-badge pg-tone-teal">{treatmentHistory.length} records</span>
         </div>
-      )}
-
-      {/* CHRONOLOGICAL TREATMENT HISTORY TIMELINE */}
-      <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <div className="card-title">
-          <div>
-            <span>Chronological Treatment History & Dose Audit Trail</span>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Complete audit log of clinician-approved medication modifications and clinical responses
-            </div>
-          </div>
-          <span className="badge badge-teal">{treatmentHistory.length} Recorded Adjustments</span>
-        </div>
-
         {treatmentHistory.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '2rem', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)' }}>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              No treatment adjustments recorded yet for {selectedPatient?.fullName}.
-            </p>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-              Click <strong>Evaluate Adjustments</strong> above to generate dose and class options.
-            </p>
+          <div className="pg-empty" style={{ padding: '1.5rem' }}>
+            No adjustments recorded yet for {selectedPatient?.fullName || 'this patient'}.
           </div>
         ) : (
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Date & Time</th>
-                  <th>Change Type</th>
-                  <th>Previous Regimen</th>
-                  <th>New Prescribed Regimen</th>
-                  <th>Clinical Reason</th>
-                  <th>Vitals Snapshot</th>
-                  <th>Approving Clinician</th>
-                  <th>Next Reassessment</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Previous</th>
+                  <th>New Regimen</th>
+                  <th>Reason</th>
+                  <th>Clinician</th>
+                  <th>Reassess</th>
                 </tr>
               </thead>
               <tbody>
@@ -902,44 +585,34 @@ export default function FollowUpHistoryPage() {
                   <tr key={item.id}>
                     <td>
                       <strong>{new Date(item.changeDate).toLocaleDateString()}</strong>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
                         {new Date(item.changeDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </td>
                     <td>
-                      <span className={`badge ${
-                        item.changeType === 'DOSE_OPTIMIZATION' ? 'badge-teal' :
-                        item.changeType === 'CLASS_ADDITION' ? 'badge-blue' :
-                        item.changeType === 'MEDICATION_SWITCH' ? 'badge-amber' :
-                        item.changeType === 'INSULIN_TITRATION' ? 'badge-blue' : 'badge-red'
+                      <span className={`pg-badge pg-tone-${
+                        item.changeType === 'DOSE_OPTIMIZATION' ? 'teal' :
+                        item.changeType === 'CLASS_ADDITION' ? 'info' :
+                        item.changeType === 'MEDICATION_SWITCH' ? 'warn' :
+                        item.changeType === 'INSULIN_TITRATION' ? 'purple' : 'bad'
                       }`}>
-                        {item.changeType}
+                        {humanEnum(item.changeType)}
                       </span>
                     </td>
-                    <td>
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                        {item.previousMedicationName} {item.previousDose ? `(${item.previousDose})` : ''}
-                      </div>
+                    <td style={{ color: '#64748b', fontSize: '0.82rem' }}>
+                      {item.previousMedicationName} {item.previousDose ? `(${item.previousDose})` : ''}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, color: 'var(--primary)', fontSize: '0.9rem' }}>
+                      <strong style={{ color: 'var(--primary)' }}>
                         {item.newMedicationName} {item.newDose ? `(${item.newDose} ${item.newFrequency || ''})` : ''}
-                      </div>
+                      </strong>
                     </td>
-                    <td style={{ maxWidth: '240px', fontSize: '0.82rem' }}>
-                      {item.reasonForChange}
-                    </td>
-                    <td style={{ fontSize: '0.78rem', color: '#475569' }}>
-                      {item.clinicalMetricsSnapshot || 'Baseline'}
+                    <td style={{ maxWidth: '220px', fontSize: '0.8rem' }}>{item.reasonForChange}</td>
+                    <td style={{ fontSize: '0.8rem' }}>
+                      <strong>{item.approvingClinicianName}</strong>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, fontSize: '0.82rem' }}>{item.approvingClinicianName}</div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{item.approvingClinicianId}</div>
-                    </td>
-                    <td>
-                      <span className="badge badge-teal" style={{ fontSize: '0.78rem' }}>
-                        {item.nextReassessmentDate || '3 Months'}
-                      </span>
+                      <span className="pg-badge pg-tone-teal">{item.nextReassessmentDate || '3 months'}</span>
                     </td>
                   </tr>
                 ))}
@@ -947,30 +620,28 @@ export default function FollowUpHistoryPage() {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* LONGITUDINAL FOLLOW-UP VISITS TABLE */}
-      <div className="card">
-        <div className="card-title">
-          <span>Longitudinal Visit Timeline ({followups.length} Visits)</span>
-          <span className="badge badge-blue">Reassessment Audit</span>
+      {/* Visit Timeline */}
+      <section className="pg-card">
+        <div className="pg-card-head">
+          <h2 className="pg-card-title">Visit Timeline</h2>
+          <span className="pg-badge pg-tone-info">{followups.length} visits</span>
         </div>
-
         {followups.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)' }}>No follow-up visits recorded yet.</p>
+          <div className="pg-empty" style={{ padding: '1.5rem' }}>No follow-up visits recorded yet.</div>
         ) : (
           <div className="table-container">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Visit Date</th>
-                  <th>Follow-Up A1C</th>
-                  <th>A1C Target / Gap</th>
+                  <th>Date</th>
+                  <th>A1C</th>
+                  <th>Target / Gap</th>
                   <th>Weight</th>
                   <th>eGFR</th>
                   <th>Adherence</th>
-                  <th>Side Effects / Tolerability</th>
-                  <th>Therapeutic Inertia</th>
+                  <th>Status</th>
                   <th>Clinician</th>
                 </tr>
               </thead>
@@ -978,62 +649,119 @@ export default function FollowUpHistoryPage() {
                 {followups.map((f) => (
                   <tr key={f.id}>
                     <td><strong>{new Date(f.followupDate).toLocaleDateString()}</strong></td>
-                    <td><strong style={{ fontSize: '1rem', color: 'var(--primary)' }}>{f.newA1c}%</strong></td>
-                    <td>
-                      &le;{f.targetA1c || 6.5}%
-                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: (f.a1cGap || 0) > 0 ? 'var(--accent-red)' : 'var(--accent-green)' }}>
-                        Gap: {f.a1cGap ? (f.a1cGap > 0 ? `+${f.a1cGap}%` : `${f.a1cGap}%`) : 'N/A'}
-                      </div>
-                    </td>
-                    <td>{f.newWeightKg ? `${f.newWeightKg} kg` : 'N/A'}</td>
-                    <td>{f.newEgfr ? `${f.newEgfr} mL/min` : 'N/A'}</td>
-                    <td>
-                      <span className={`badge ${f.adherenceStatus === 'HIGH' ? 'badge-teal' : 'badge-amber'}`}>
-                        {f.adherenceStatus}
+                    <td><strong style={{ color: 'var(--primary)' }}>{f.newA1c}%</strong></td>
+                    <td style={{ fontSize: '0.82rem' }}>
+                      ≤{f.targetA1c || 6.5}%{' '}
+                      <span style={{ color: (f.a1cGap || 0) > 0 ? '#b91c1c' : '#15803d', fontWeight: 700 }}>
+                        ({f.a1cGap != null ? (f.a1cGap > 0 ? `+${f.a1cGap}%` : `${f.a1cGap}%`) : '—'})
                       </span>
                     </td>
-                    <td style={{ fontSize: '0.82rem' }}>{f.sideEffectsReported || 'None'}</td>
+                    <td>{f.newWeightKg ? `${f.newWeightKg} kg` : '—'}</td>
+                    <td>{f.newEgfr ? `${f.newEgfr} mL/min` : '—'}</td>
+                    <td>
+                      <span className={`pg-badge pg-tone-${f.adherenceStatus === 'HIGH' ? 'good' : 'warn'}`}>
+                        {humanEnum(f.adherenceStatus)}
+                      </span>
+                    </td>
                     <td>
                       {f.therapeuticInertiaWarning ? (
-                        <span className="badge badge-red">Inertia Warning (Intensify)</span>
+                        <span className="pg-badge pg-tone-bad">Intensify</span>
                       ) : (
-                        <span className="badge badge-teal">On Target</span>
+                        <span className="pg-badge pg-tone-good">On target</span>
                       )}
                     </td>
-                    <td style={{ fontSize: '0.8rem' }}>{f.doctorName || 'Dr. Attending'}</td>
+                    <td style={{ fontSize: '0.8rem' }}>{f.doctorName || 'Attending'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* AUTHORITATIVE PRESCRIBING LIMITS MODAL */}
-      {showPrescribingModal && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-          <div className="card" style={{ maxWidth: '850px', width: '100%', maxHeight: '85vh', overflowY: 'auto', borderTop: '5px solid var(--primary)', margin: 0 }}>
-            <div className="card-title">
+      {/* Clinician Approval Modal */}
+      {selectedAdjustment && (
+        <div className="pg-modal-backdrop" onClick={() => setSelectedAdjustment(null)}>
+          <div className="pg-modal" style={{ maxWidth: '640px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="pg-card-head">
               <div>
-                <span style={{ color: 'var(--primary)', fontSize: '1.25rem' }}>
-                  Authoritative Antidiabetic Prescribing Limits & Titration Reference
-                </span>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  FDA Prescribing Information & ADA/AACE 2026 Standards of Care
+                <h3 className="pg-card-title">Authorize Adjustment</h3>
+                <div className="pg-sub">{selectedPatient?.fullName} ({selectedPatient?.mrn})</div>
+              </div>
+              <button type="button" className="btn btn-outline" style={{ padding: '0.28rem 0.5rem' }} onClick={() => setSelectedAdjustment(null)}>
+                <IconX size={15} />
+              </button>
+            </div>
+            <form onSubmit={handleConfirmAdjustment}>
+              <div className="form-grid">
+                <div className="form-group">
+                  <label className="form-label">Previous Medication</label>
+                  <input type="text" className="form-input" value={approvalForm.previousMedicationName} onChange={(e) => setApprovalForm({ ...approvalForm, previousMedicationName: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">New Medication *</label>
+                  <input type="text" className="form-input" value={approvalForm.newMedicationName} onChange={(e) => setApprovalForm({ ...approvalForm, newMedicationName: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">New Dose *</label>
+                  <input type="text" className="form-input" value={approvalForm.newDose} onChange={(e) => setApprovalForm({ ...approvalForm, newDose: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Frequency *</label>
+                  <input type="text" className="form-input" value={approvalForm.newFrequency} onChange={(e) => setApprovalForm({ ...approvalForm, newFrequency: e.target.value })} required />
                 </div>
               </div>
-              <button className="btn btn-secondary" style={{ padding: '0.25rem 0.45rem' }} onClick={() => setShowPrescribingModal(false)} aria-label="Close"><IconX size={15} /></button>
-            </div>
+              <div className="form-group" style={{ marginTop: '0.85rem' }}>
+                <label className="form-label">Reason for Change *</label>
+                <textarea className="form-textarea" rows={2} value={approvalForm.reasonForChange} onChange={(e) => setApprovalForm({ ...approvalForm, reasonForChange: e.target.value })} required />
+              </div>
+              <div className="form-grid" style={{ marginTop: '0.85rem' }}>
+                <div className="form-group">
+                  <label className="form-label">Next Reassessment *</label>
+                  <input type="date" className="form-input" value={approvalForm.nextReassessmentDate} onChange={(e) => setApprovalForm({ ...approvalForm, nextReassessmentDate: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Clinician</label>
+                  <input type="text" className="form-input" disabled value={currentDoctor.fullName} />
+                </div>
+              </div>
+              <div className="form-group" style={{ marginTop: '0.85rem' }}>
+                <label className="form-label">Notes</label>
+                <textarea className="form-textarea" rows={2} value={approvalForm.clinicianNotes} onChange={(e) => setApprovalForm({ ...approvalForm, clinicianNotes: e.target.value })} />
+              </div>
+              <div style={{ marginTop: '1.15rem', display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setSelectedAdjustment(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={submittingApproval}>
+                  {submittingApproval ? 'Saving...' : 'Confirm & Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
+      {/* Prescribing Limits Modal */}
+      {showPrescribingModal && (
+        <div className="pg-modal-backdrop" onClick={() => setShowPrescribingModal(false)}>
+          <div className="pg-modal" style={{ maxWidth: '860px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="pg-card-head">
+              <div>
+                <h3 className="pg-card-title">Prescribing Limits &amp; Titration Reference</h3>
+                <div className="pg-sub">FDA Prescribing Information · ADA/AACE 2026</div>
+              </div>
+              <button type="button" className="btn btn-outline" style={{ padding: '0.28rem 0.5rem' }} onClick={() => setShowPrescribingModal(false)}>
+                <IconX size={15} />
+              </button>
+            </div>
             <div className="table-container">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Medication Class & Name</th>
-                    <th>Approved Initial Dose</th>
-                    <th>Titration Schedule</th>
-                    <th>Maximum Approved Dose</th>
-                    <th>Renal & Safety Precautions</th>
+                    <th>Drug</th>
+                    <th>Initial</th>
+                    <th>Titration</th>
+                    <th>Max Dose</th>
+                    <th>Renal / Safety</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1041,22 +769,19 @@ export default function FollowUpHistoryPage() {
                     <tr key={idx}>
                       <td>
                         <strong>{guide.drugName}</strong>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Class: {guide.drugClass}</div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748b' }}>{humanEnum(guide.drugClass)}</div>
                       </td>
                       <td style={{ fontSize: '0.82rem' }}>{guide.initialDose}</td>
                       <td style={{ fontSize: '0.82rem' }}>{guide.titrationSchedule}</td>
-                      <td><span className="badge badge-teal">{guide.maxApprovedDose}</span></td>
+                      <td><span className="pg-badge pg-tone-teal">{guide.maxApprovedDose}</span></td>
                       <td style={{ fontSize: '0.8rem', color: '#475569' }}>{guide.renalConsiderations}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-
-            <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-              <button className="btn btn-primary" onClick={() => setShowPrescribingModal(false)}>
-                Close Reference Guide
-              </button>
+            <div style={{ marginTop: '1rem', textAlign: 'right' }}>
+              <button type="button" className="btn btn-primary" onClick={() => setShowPrescribingModal(false)}>Close</button>
             </div>
           </div>
         </div>

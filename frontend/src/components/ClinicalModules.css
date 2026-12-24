@@ -1,0 +1,907 @@
+/* Shared styles for Cardio (BP & Lipids), Insulin, Obesity, Vaccines & Drug Profile panels */
+
+.cm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  --cm-good: #15803d;
+  --cm-good-bg: #f0fdf4;
+  --cm-good-border: #bbf7d0;
+  --cm-warn: #b45309;
+  --cm-warn-bg: #fffbeb;
+  --cm-warn-border: #fde68a;
+  --cm-bad: #b91c1c;
+  --cm-bad-bg: #fef2f2;
+  --cm-bad-border: #fecaca;
+  --cm-info: #0369a1;
+  --cm-info-bg: #f0f9ff;
+  --cm-info-border: #bae6fd;
+  --cm-neutral: #475569;
+  --cm-neutral-bg: #f8fafc;
+  --cm-neutral-border: #e2e8f0;
+}
+
+.cm .card {
+  margin-bottom: 0;
+}
+
+/* Tone helpers */
+.cm-tone-good {
+  --tone: var(--cm-good);
+  --tone-bg: var(--cm-good-bg);
+  --tone-border: var(--cm-good-border);
+}
+
+.cm-tone-warn {
+  --tone: var(--cm-warn);
+  --tone-bg: var(--cm-warn-bg);
+  --tone-border: var(--cm-warn-border);
+}
+
+.cm-tone-bad {
+  --tone: var(--cm-bad);
+  --tone-bg: var(--cm-bad-bg);
+  --tone-border: var(--cm-bad-border);
+}
+
+.cm-tone-info {
+  --tone: var(--cm-info);
+  --tone-bg: var(--cm-info-bg);
+  --tone-border: var(--cm-info-border);
+}
+
+.cm-tone-neutral {
+  --tone: var(--cm-neutral);
+  --tone-bg: var(--cm-neutral-bg);
+  --tone-border: var(--cm-neutral-border);
+}
+
+/* Shared card chrome */
+.cm-card {
+  padding: 0;
+  overflow: hidden;
+  border-top: 3px solid var(--primary);
+}
+
+.cm-card.is-bad {
+  border-top-color: var(--cm-bad);
+}
+
+.cm-card.is-warn {
+  border-top-color: var(--cm-warn);
+}
+
+.cm-card.is-info {
+  border-top-color: var(--cm-info);
+}
+
+.cm-card.is-good {
+  border-top-color: var(--cm-good);
+}
+
+.cm-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.2rem 0.9rem;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.cm-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.cm-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid #99f6e4;
+  flex-shrink: 0;
+}
+
+.cm-head-icon.is-blue {
+  background: var(--cm-info-bg);
+  color: var(--cm-info);
+  border-color: var(--cm-info-border);
+}
+
+.cm-head-icon.is-red {
+  background: var(--cm-bad-bg);
+  color: var(--cm-bad);
+  border-color: var(--cm-bad-border);
+}
+
+.cm-head-icon.is-amber {
+  background: var(--cm-warn-bg);
+  color: var(--cm-warn);
+  border-color: var(--cm-warn-border);
+}
+
+.cm-card-head h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+
+.cm-card-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.14rem;
+}
+
+.cm-card-body {
+  padding: 1.1rem 1.2rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Badges & Pills */
+.cm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--tone);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+  white-space: nowrap;
+}
+
+.cm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone, var(--cm-neutral));
+  flex-shrink: 0;
+}
+
+.cm-subhead {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.48rem;
+}
+
+/* Two-column layouts */
+.cm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.cm-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.65rem;
+}
+
+.cm-kpi {
+  padding: 0.78rem 0.88rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--tone, #cbd5e1);
+}
+
+.cm-kpi-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.cm-kpi-val {
+  margin-top: 0.28rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-kpi-val.is-lg {
+  font-size: 1.45rem;
+}
+
+.cm-kpi-sub {
+  margin-top: 0.2rem;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.cm-kpi-tag {
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--tone);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Primary directive callout */
+.cm-directive {
+  padding: 0.82rem 0.95rem;
+  border-radius: 8px;
+  background: var(--primary-light);
+  border: 1px solid #99f6e4;
+  border-left: 3.5px solid var(--primary);
+}
+
+.cm-directive-lbl {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  margin-bottom: 0.16rem;
+}
+
+.cm-directive-txt {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  line-height: 1.4;
+}
+
+/* Numbered step list */
+.cm-steps {
+  list-style: none;
+  display: grid;
+  gap: 0.48rem;
+}
+
+.cm-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  font-size: 0.84rem;
+  color: #1e293b;
+  line-height: 1.42;
+}
+
+.cm-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cm-step.is-accent {
+  background: var(--primary-light);
+  border-color: #99f6e4;
+}
+
+.cm-step.is-accent .cm-step-num {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* HTN vertical timeline */
+.cm-timeline {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.cm-tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 0.65rem;
+  padding-bottom: 0.6rem;
+}
+
+.cm-tl-item:last-child {
+  padding-bottom: 0;
+}
+
+.cm-tl-badge {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.22rem 0.45rem;
+  border-radius: 6px;
+  background: var(--cm-info-bg);
+  border: 1px solid var(--cm-info-border);
+  color: var(--cm-info);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cm-tl-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 30px;
+  top: 26px;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.cm-tl-body {
+  padding: 0.42rem 0.72rem;
+  border-radius: 7px;
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  font-size: 0.84rem;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+/* Tone box (safety / info / lifestyle) */
+.cm-box {
+  padding: 0.78rem 0.9rem;
+  border-radius: 8px;
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+  border-left: 3.5px solid var(--tone);
+  font-size: 0.83rem;
+  color: var(--text-dark);
+}
+
+.cm-box-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tone);
+  margin-bottom: 0.38rem;
+}
+
+.cm-box-list {
+  list-style: none;
+  display: grid;
+  gap: 0.34rem;
+}
+
+.cm-box-list li {
+  position: relative;
+  padding-left: 0.95rem;
+  line-height: 1.4;
+}
+
+.cm-box-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.54em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+/* Lifestyle chip strip */
+.cm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 7px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 0.78rem;
+  color: #334155;
+  line-height: 1.3;
+}
+
+/* ============================================================
+   Insulin Titration & Hypo Protocol Cards
+   ============================================================ */
+.cm-rule-cards {
+  display: grid;
+  gap: 0.48rem;
+}
+
+.cm-rule-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.62rem 0.82rem;
+  border-radius: 7px;
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+  border-left: 3px solid var(--tone);
+}
+
+.cm-rule-trigger {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.cm-rule-action {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--tone);
+}
+
+/* ============================================================
+   Obesity BMI Spectrum & Ranked Medication Cards
+   ============================================================ */
+.cm-bmi-wrap {
+  margin-top: 0.45rem;
+}
+
+.cm-bmi-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18fr 22fr 16fr 16fr 14fr 14fr;
+  height: 8px;
+  border-radius: 999px;
+  overflow: visible;
+  gap: 2px;
+}
+
+.cm-bmi-seg:first-child { border-radius: 999px 0 0 999px; }
+.cm-bmi-seg:last-child { border-radius: 0 999px 999px 0; }
+.cm-bmi-seg.s-under { background: #93c5fd; }
+.cm-bmi-seg.s-normal { background: #4ade80; }
+.cm-bmi-seg.s-over { background: #fbbf24; }
+.cm-bmi-seg.s-c1 { background: #fb923c; }
+.cm-bmi-seg.s-c2 { background: #f87171; }
+.cm-bmi-seg.s-c3 { background: #dc2626; }
+
+.cm-bmi-pin {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: #0f172a;
+  box-shadow: 0 0 0 2px #ffffff;
+  transform: translateX(-50%);
+}
+
+.cm-bmi-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-med-grid {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.cm-med-card {
+  padding: 0.92rem 1rem;
+  border-radius: 9px;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid #94a3b8;
+  background: #ffffff;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.cm-med-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.cm-med-card.is-top {
+  border-color: #99f6e4;
+  border-left-color: var(--primary);
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 55%);
+}
+
+.cm-med-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cm-med-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.cm-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.32rem;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cm-med-card:not(.is-top) .cm-rank {
+  background: #64748b;
+}
+
+.cm-med-name {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.cm-med-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.cm-loss-badge {
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cm-med-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin-top: 0.42rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.cm-med-meta strong {
+  color: #334155;
+}
+
+.cm-med-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.68rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.cm-med-detail {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.cm-med-detail-lbl {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.1rem;
+}
+
+.cm-med-detail.is-benefit .cm-med-detail-lbl { color: var(--cm-good); }
+.cm-med-detail.is-benefit { color: #1e293b; }
+.cm-med-detail.is-risk .cm-med-detail-lbl { color: var(--cm-bad); }
+.cm-med-detail.is-risk { color: #7f1d1d; }
+
+/* ============================================================
+   Vaccines Summary Bar, Filters & Grid
+   ============================================================ */
+.cm-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.cm-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.cm-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: #475569;
+  font-family: var(--font-main);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cm-filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.cm-filter-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.cm-meter {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  gap: 2px;
+}
+
+.cm-meter-seg.is-bad { background: var(--cm-bad); }
+.cm-meter-seg.is-teal { background: var(--primary); }
+.cm-meter-seg.is-amber { background: #f59e0b; }
+.cm-meter-seg.is-slate { background: #cbd5e1; }
+
+.cm-vac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0.72rem;
+}
+
+.cm-vac-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-left: 3.5px solid var(--tone, #cbd5e1);
+}
+
+.cm-vac-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cm-vac-name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.cm-vac-rec {
+  font-size: 0.84rem;
+  color: #1e293b;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.cm-vac-note {
+  margin-top: auto;
+  padding-top: 0.38rem;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   Drug Profiles Table (Fig. 9)
+   ============================================================ */
+.cm-search {
+  padding: 0.36rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  min-width: 220px;
+  color: var(--text-dark);
+  background: #ffffff;
+}
+
+.cm-search:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.cm-drug-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.cm-drug-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.cm-drug-table th {
+  padding: 0.65rem 0.72rem;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.cm-drug-table td {
+  padding: 0.68rem 0.72rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.cm-drug-row {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.cm-drug-row:hover {
+  background: #f0fdfa;
+}
+
+.cm-drug-row.is-open {
+  background: #f0fdfa;
+}
+
+.cm-drug-class {
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.25;
+}
+
+.cm-drug-agents {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
+}
+
+.cm-effect-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.48rem;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--tone);
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-border);
+  white-space: nowrap;
+}
+
+.cm-drug-detail-row td {
+  background: #f8fafc;
+  padding: 0.75rem 0.9rem;
+}
+
+.cm-drug-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.55rem 0.9rem;
+  font-size: 0.79rem;
+}
+
+.cm-drug-detail-lbl {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.12rem;
+}
+
+.cm-cost {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #334155;
+}
+
+.cm-cost.is-low { color: var(--cm-good); }
+.cm-cost.is-high { color: var(--cm-warn); }
+
+.cm-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+@media (max-width: 960px) {
+  .cm-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .cm-med-details {
+    grid-template-columns: 1fr;
+  }
+
+  .cm-tl-item {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .cm-tl-item::before {
+    display: none;
+  }
+
+  .cm-tl-badge {
+    justify-self: start;
+  }
+
+  .cm-search {
+    min-width: 0;
+    width: 100%;
+  }
+}

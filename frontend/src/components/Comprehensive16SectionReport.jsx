@@ -2,10 +2,7 @@ import React from 'react';
 import {
   BrandLogo,
   IconActivity,
-  IconAlert,
-  IconBook,
   IconCalendar,
-  IconCheckCircle,
   IconClipboard,
   IconDroplet,
   IconHeart,
@@ -16,14 +13,42 @@ import {
   IconShield,
   IconStethoscope,
   IconSyringe,
-  IconUser,
-  IconUserCheck
+  IconUser
 } from './Icons';
 import './Comprehensive16SectionReport.css';
+import { fixSymbols } from '../utils/fixSymbols';
 
-/* ---------- small parsing & shortening helpers ---------- */
+/* ---------- parsing helpers (no truncation: every line is shown in full) ---------- */
 
-const MAX_BULLET = 130;
+/** Remove a trailing "(...)" explanation (nested brackets allowed), e.g. "<120/70 mmHg (intensive — CKD)" -> "<120/70 mmHg". */
+function dropParen(text) {
+  const t = clean(text).replace(/\.$/, '');
+  if (!t.endsWith(')')) return t;
+  let depth = 0;
+  for (let i = t.length - 1; i >= 0; i--) {
+    if (t[i] === ')') depth++;
+    else if (t[i] === '(' && --depth === 0) return clean(t.slice(0, i)) || t;
+  }
+  return t;
+}
+
+/** Normalise whitespace, underscores and trailing punctuation. Never cuts text. */
+function clean(text) {
+  return (text || '')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.;,\s]+$/, '');
+}
+
+/** Missing values the backend sends as "--", "null", "Not available", "-- mg/dL"... */
+const isBlank = (v) => {
+  const t = clean(v);
+  return !t || /^--/.test(t) || /^(null|n\/?a|none)$/i.test(t) || /not (available|assessed)/i.test(t);
+};
+
+/** Join the values that are present, e.g. "38.0 · 1.4 mg/dL"; '' if all are missing. */
+const joinVals = (...vals) => vals.filter((v) => !isBlank(v)).map(clean).join(' · ');
 
 function parsePipes(raw) {
   const out = {};
@@ -34,40 +59,26 @@ function parsePipes(raw) {
   return out;
 }
 
+/** Text after "Label:" up to the next of the given labels (or the end). */
 function pick(raw, label, nextLabels = []) {
   if (!raw) return '';
   const start = raw.toLowerCase().indexOf(label.toLowerCase() + ':');
   if (start < 0) return '';
-  let rest = raw.slice(start + label.length + 1);
+  const rest = raw.slice(start + label.length + 1);
   let end = rest.length;
   nextLabels.forEach((n) => {
     const j = rest.toLowerCase().indexOf(n.toLowerCase() + ':');
     if (j >= 0 && j < end) end = j;
   });
-  return rest.slice(0, end).trim().replace(/[.\s]+$/, '');
+  return clean(rest.slice(0, end));
 }
 
-function shorten(text, max = MAX_BULLET) {
-  let t = (text || '').replace(/\s+/g, ' ').trim();
-  const firstSentence = t.match(/^(.+?[.;])\s+[A-Z(]/);
-  if (t.length > max && firstSentence) t = firstSentence[1];
-  if (t.length > max) {
-    const cut = t.lastIndexOf(' ', max);
-    t = t.slice(0, cut > 20 ? cut : max) + '…';
-  }
-  return t.replace(/[.;]$/, '');
-}
-
-function toBullets(raw, limit = 3) {
-  if (!raw) return [];
-  return raw
-    .replace(/\|/g, '\n')
-    .split(/\n|•|(?<=[.;])\s+(?=[A-Z[])/)
-    .map((s) => s.trim())
-    .filter((s) => s && !/^[0-9]+\.\s*[A-Z0-9 &/,()-]+:$/.test(s) && !/^[A-Z0-9 &/,()-]+:$/.test(s))
-    .map((s) => shorten(s))
-    .filter(Boolean)
-    .slice(0, limit);
+/** Split prose into whole sentences (". " followed by a capital letter). */
+function sentences(raw) {
+  return (raw || '')
+    .split(/\n|•|(?<=\.)\s+(?=[A-Z])/)
+    .map(clean)
+    .filter(Boolean);
 }
 
 function parseNumberedBlocks(raw) {
@@ -81,7 +92,7 @@ function parseNumberedBlocks(raw) {
       current = h[1].toUpperCase();
       blocks[current] = [];
     } else if (current) {
-      blocks[current].push(l.replace(/^•\s*/, ''));
+      blocks[current].push(clean(l.replace(/^•\s*/, '')));
     }
   });
   return blocks;
@@ -92,25 +103,13 @@ function findBlock(blocks, word) {
   return key ? blocks[key] : [];
 }
 
-function parseAlert(line) {
-  const [rawMsg, rawAction] = line.split('->');
-  const m = (rawMsg || '').match(/^\[(HIGH|MEDIUM|LOW|CRITICAL)\s*([^\]]*)\]\s*(.*)$/i);
-  if (m) {
-    return {
-      severity: m[1].toUpperCase(),
-      category: m[2].trim().replace(/_/g, ' '),
-      message: shorten(m[3], 125),
-      action: rawAction ? shorten(rawAction, 95) : ''
-    };
-  }
-  return { severity: 'MEDIUM', category: '', message: shorten(rawMsg, 125), action: rawAction ? shorten(rawAction, 95) : '' };
-}
-
-const isBlank = (v) => !v || v === '--' || /^n\/?a$/i.test(v) || /not (available|assessed)/i.test(v);
+/** Short badge text, e.g. "HIGH RISK (Age ≥40 or CKD)" -> "HIGH RISK". */
+const statusOf = (text) => clean((text || '').replace(/\(.*\)/, ''));
 
 /* ---------- component ---------- */
 
-export default function Comprehensive16SectionReport({ report, onAuthorize, assessmentId }) {
+export default function Comprehensive16SectionReport({ report: rawReport, onAuthorize, assessmentId }) {
+  const report = fixSymbols(rawReport);
   if (!report) {
     return (
       <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -123,34 +122,49 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
   const s2 = parsePipes(report.sec2KeyClinicalMeasurements);
   const today = new Date().toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
 
-  // Section 3: Diagnosis & Classification
+  // Diagnosis & Classification
   const sec3 = report.sec3DiagnosisAndClassification || '';
-  const verdict = (sec3.match(/Verdict:\s*([^.]+)/i)?.[1] || '').replace(/_/g, ' ').trim();
-  const sec3Rest = toBullets(sec3.replace(/Verdict:\s*[^.]+\.?/i, ''), 2);
+  const verdict = clean(sec3.match(/Verdict:\s*([^.]+)/i)?.[1]);
+  const sec3Body = sec3
+    .replace(/Verdict:\s*[^.]+\.?/i, '')
+    // backend joins the evidence and the referral advice without a full stop
+    .replace(/\s+(?=(FPG|Random glucose|Established T2D|Refer for|Urgent Endocrinology))/g, (m, w) =>
+      /^(FPG|Random glucose)$/.test(w) ? '; ' : '. '
+    );
+  const diagnosisLines = sentences(sec3Body)
+    .filter((l) => !/^Established T2D confirmed$/i.test(l))
+    .map((l) => l.replace(/^Diabetes criteria verified:\s*/i, 'Criteria met: '));
 
-  // Section 5: Lipids (ASCVD Risk)
+  // Glycemic control
+  const glycemicAll = sentences(report.sec4PrediabetesOrGlycemicControl);
+  const glycemicKept = glycemicAll.filter((l) => !/^(Established T2D Confirmed|Routed to Algorithm)/i.test(l));
+  const glycemicLines = glycemicKept.length ? glycemicKept : glycemicAll;
+
+  // Lipids
   const sec5 = report.sec5CardiovascularRiskAndLipids || '';
-  const ascvdRisk = pick(sec5, 'ASCVD Risk Category', ['Primary Statin', 'Triglycerides']).split('.')[0].replace(/_/g, ' ');
-  const ldlGoal = sec5.replace(/ASCVD Risk Category:[^.]*\./i, '').split(/Primary Statin:/i)[0].trim().replace(/\.$/, '');
+  const ascvdRisk = clean(pick(sec5, 'ASCVD Risk Category', ['Primary Statin', 'Triglycerides']).split('.')[0]);
+  const ldlGoal = clean(sec5.replace(/ASCVD Risk Category:[^.]*\./i, '').split(/Primary Statin:/i)[0]);
   const statin = pick(sec5, 'Primary Statin', ['Triglycerides']);
   const tg = pick(sec5, 'Triglycerides');
 
-  // Section 6: Blood Pressure
+  // Blood pressure
   const sec6 = report.sec6HypertensionAssessment || '';
   const bpStage = pick(sec6, 'BP Staging', ['Goal', 'First-Line Directive']);
   const bpGoal = pick(sec6, 'Goal', ['First-Line Directive']);
-  const bpFirstLine = pick(sec6, 'First-Line Directive');
+  const bpFirstLine = pick(sec6, 'First-Line Directive').replace(/^First-line:?\s*/i, '');
 
-  // Section 7: Kidney (KDIGO)
+  // Kidney
   const sec7 = report.sec7KidneyFunctionKdigo || '';
-  const ckdStage = (sec7.match(/KDIGO CKD Staging:\s*([^|]+)/i)?.[1] || '').trim();
-  const albStage = (sec7.match(/Albuminuria Stage:\s*([^.]+\))/i)?.[1] || sec7.match(/Albuminuria Stage:\s*([^.]+)/i)?.[1] || '').trim();
+  const ckdStage = clean(sec7.match(/KDIGO CKD Staging:\s*([^|]+)/i)?.[1]);
+  const albStage = clean(
+    sec7.match(/Albuminuria Stage:\s*([^.]+\))/i)?.[1] || sec7.match(/Albuminuria Stage:\s*([^.]+)/i)?.[1]
+  );
 
-  // Section 8: Comorbidities
+  // Comorbidities
   const sec8 = report.sec8ComorbiditiesHierarchy || '';
-  const activeConditionsMatch = sec8.match(/Active Conditions \((\d+)\):\s*([^\n]+)/i) || [];
-  const conditionCount = activeConditionsMatch[1];
-  const conditionListRaw = (activeConditionsMatch[2] || '').replace(/\.$/, '');
+  const activeMatch = sec8.match(/Active Conditions \((\d+)\):\s*([^\n]+)/i) || [];
+  const conditionCount = activeMatch[1];
+  const conditionListRaw = clean(activeMatch[2]);
   const conditionChips =
     conditionListRaw && !/^none/i.test(conditionListRaw)
       ? conditionListRaw.split(',').map((c) => c.trim()).filter(Boolean)
@@ -164,139 +178,136 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
       : sec8Lines
           .slice(from + 1, to > from ? to : undefined)
           .filter((l) => l.startsWith('•'))
-          .map((l) => shorten(l.slice(1)));
-  const synergies = grab(synergyIdx, conflictIdx).slice(0, 2);
-  const conflicts = grab(conflictIdx, -1).slice(0, 3);
+          .map((l) => clean(l.slice(1)));
+  // "SGLT2i — covers HF + CKD (long rationale)" -> keep the complete "covers" phrase
+  const synergies = grab(synergyIdx, conflictIdx).map(dropParen);
+  const conflicts = grab(conflictIdx, -1);
 
-  // Section 9: Medication Plan
+  // Medication plan
   const s9 = parseNumberedBlocks(report.sec9PotentialPharmacologyPathways);
   const pathway = findBlock(s9, 'SELECTED');
   const pathwayName = (pathway.find((l) => /^Pathway:/i.test(l)) || '').replace(/^Pathway:\s*/i, '');
-  const followFromS9 = (pathway.find((l) => /^Follow-Up/i.test(l)) || '').replace(/^Follow-Up[^:]*:\s*/i, '');
-  const primary = findBlock(s9, 'PRIMARY').map((x) => shorten(x, 120)).slice(0, 4);
-  const alternative = findBlock(s9, 'ALTERNATIVE').map((x) => shorten(x, 120)).slice(0, 3);
+  const reassess = (pathway.find((l) => /^Follow-Up/i.test(l)) || '').replace(/^Follow-Up[^:]*:\s*/i, '');
+  // "(Heart Failure + CKD)" tags repeat the pathway line, so drop them; keep short notes like "(avoid in HF)"
+  const dropIndicationTag = (x) => clean(x.replace(/\s*\(([^()]*\s\+\s[^()]*)\)\s*$/, ''));
+  const primary = findBlock(s9, 'PRIMARY').map(dropIndicationTag);
+  const alternative = findBlock(s9, 'ALTERNATIVE').map(dropIndicationTag);
+  const listedDrugs = [...primary, ...alternative].join(' ').toLowerCase();
   const conditional = findBlock(s9, 'CONDITIONAL')
     .filter((x) => !/no conditional restrictions/i.test(x))
-    .map((x) => shorten(x, 120))
-    .slice(0, 2);
-  const glucose = findBlock(s9, 'GLUCOSE').map((x) => shorten(x, 125)).slice(0, 2);
+    // skip a prerequisite whose drug is already listed above (e.g. Finerenone with the same UACR/eGFR/K+ criteria)
+    .filter((x) => {
+      const drug = (x.match(/^([A-Z][a-z]{4,})/) || [])[1];
+      return !drug || !listedDrugs.includes(drug.toLowerCase());
+    });
+  const glucose = findBlock(s9, 'GLUCOSE');
 
-  // Section 10: Insulin
+  // Insulin
   const sec10 = report.sec10InsulinTitrationWorkflow || '';
   const insulinNeeded = /insulin indicated/i.test(sec10);
-  const insulinDose = sec10.match(/Starting Dose:\s*([^.]+?\))/i)?.[1];
-  const overbasal = sec10.match(/Overbasalization:\s*(.+)$/i)?.[1];
+  const insulinTrigger = clean(sec10.match(/Insulin Indicated:\s*(.+?)\.\s*Starting Dose/i)?.[1]);
+  const insulinDose = clean(sec10.match(/Starting Dose:\s*(.+?\))/i)?.[1]);
+  const titration = clean(sec10.match(/Starting Dose:.+?\)\.\s*(.*?)\s*Overbasalization:/i)?.[1]);
+  const overbasal = clean(sec10.match(/Overbasalization:\s*(.+)$/i)?.[1]);
 
-  // Section 11: Obesity & Lifestyle
+  // Weight & lifestyle
   const sec11 = report.sec11ObesityAndLifestyle || '';
   const bmiClass = pick(sec11, 'Obesity Evaluation', ['Target']);
-  const weightTarget = pick(sec11, 'Target').split('. ')[0];
+  const [weightTarget, ...lifestyleRest] = pick(sec11, 'Target').split(/\.\s+/);
+  const lifestyle = clean(lifestyleRest.join('. '));
 
-  // Section 12: Vaccines
+  // Vaccines
   const sec12 = report.sec12VaccineRecommendations || '';
   const vaccineCount = sec12.match(/(\d+)\s+of\s+(\d+)/);
+  const vaccinesDue = pick(sec12, 'Key Due');
 
-  // Section 13: Safety Alerts & Missing Data
+  // Safety data (not a section any more, but still feeds the Key Points strip)
   const sec13 = report.sec13SafetyAlertsAndMissingData || '';
-  const sec13Lines = sec13.split('\n').map((l) => l.trim()).filter(Boolean);
-  const safetyPassed = /Safety Screen Passed/i.test(sec13);
-  const alertObjects = sec13Lines.filter((l) => l.startsWith('[')).map(parseAlert).slice(0, 5);
-  const missingIdx = sec13Lines.findIndex((l) => /MISSING DATA/i.test(l));
-  const missing =
-    missingIdx < 0
-      ? []
-      : sec13Lines
-          .slice(missingIdx + 1)
-          .join('\n')
-          .split('•')
-          .map((x) => x.trim())
-          .filter(Boolean)
-          .map((x) => shorten(x, 95))
-          .slice(0, 4);
+  const alertCount = sec13.split('\n').filter((l) => l.trim().startsWith('[')).length;
+  const missingCount = (sec13.split(/MISSING DATA[^\n]*\n/i)[1] || '').split('•').filter((x) => x.trim()).length;
 
-  // Section 14: Evidence
-  const ruleTrace = (report.sec14EvidenceSummaryAndLandmarkTrials || '').match(/Executed Drools Rules Trace:\s*(.*)$/im)?.[1] || '';
-  const ruleCount = ruleTrace.split(',').map((r) => r.trim()).filter(Boolean).length;
-
-  // Section 15: Monitoring
-  const sec15 = report.sec15MonitoringSchedule || '';
-  const followWeeks = sec15.match(/every\s+(\d+)\s+weeks/i)?.[1];
+  // Monitoring
+  const monitoring = sentences(report.sec15MonitoringSchedule);
 
   // Key clinical callouts
   const gapNum = !isBlank(s2['glycemic gap']) ? parseFloat(s2['glycemic gap']) : null;
   const egfrShort = (s2['egfr'] || '--').replace(/\s*mL\/min.*/i, '');
+  const kpi = (v, unit) => (isBlank(v) ? '--' : clean(v).replace(unit, '').trim());
   const flags = [
     gapNum != null && gapNum > 0 ? { text: `A1C +${gapNum.toFixed(1)}% above goal`, tone: 'amber' } : null,
-    !safetyPassed && alertObjects.length > 0 ? { text: `${alertObjects.length} Safety Alert${alertObjects.length > 1 ? 's' : ''}`, tone: 'red' } : null,
+    alertCount > 0 ? { text: `${alertCount} Safety Alert${alertCount > 1 ? 's' : ''}`, tone: 'red' } : null,
     insulinNeeded ? { text: 'Insulin Indicated', tone: 'red' } : null,
     conflicts.length > 0 ? { text: `${conflicts.length} Conflict${conflicts.length > 1 ? 's' : ''} to Review`, tone: 'amber' } : null,
-    missing.length > 0 ? { text: `${missing.length} Missing Data`, tone: 'slate' } : null
+    missingCount > 0 ? { text: `${missingCount} Missing Data`, tone: 'slate' } : null
   ].filter(Boolean);
 
-  /* ---------- 16 clean, structured sections ---------- */
+  /* ---------- sections: kv rows are [label, value]; an empty label continues the row above ---------- */
 
-  const kvRows = (pairs) =>
-    pairs.filter(([, v]) => v && !/^--$/.test(String(v).trim()));
+  const kvRows = (pairs) => pairs.filter(([, v]) => !isBlank(v));
 
   const sections = [
     {
       title: 'Patient Overview',
       Icon: IconUser,
       kv: kvRows([
-        ['Patient', s1['patient'] || 'Patient'],
-        ['Age / Sex', `${s1['age'] || '--'} yrs / ${s1['sex'] || '--'}`],
-        ['Wt / Ht / BMI', `${s1['weight'] || '--'} · ${s1['height'] || '--'} · ${s1['bmi'] || '--'}`],
-        ['T2D Duration', s1['t2d duration'] || '--']
+        ['Wt / Ht', joinVals(s1['weight'], s1['height'])],
+        ['T2D Duration', s1['t2d duration']]
       ])
     },
     {
       title: 'Key Measurements',
       Icon: IconActivity,
       kv: kvRows([
-        ['A1C / Target', `${s2['current a1c'] || '--'} (goal ${s2['target a1c'] || '--'})`],
-        ['Glycemic Gap', s2['glycemic gap'] || '--'],
-        ['eGFR / Cr', `${egfrShort} · ${s2['serum creatinine'] || '--'}`],
-        ['UACR / BP', `${s2['uacr'] || '--'} · ${s2['blood pressure'] || '--'}`],
-        ['LDL-C / TG', `${s2['ldl-c'] || '--'} · ${s2['triglycerides'] || '--'}`]
+        ['A1C Gap', gapNum != null && gapNum > 0 ? `+${gapNum.toFixed(1)}% above goal` : s2['glycemic gap']],
+        ['Creatinine', s2['serum creatinine']],
+        ['UACR', s2['uacr']],
+        ['TG', s2['triglycerides']]
       ])
     },
     {
       title: 'Diagnosis & Classification',
       Icon: IconStethoscope,
-      badge: verdict ? { text: verdict, tone: /T2D/i.test(verdict) ? 'teal' : 'amber' } : null,
-      items: sec3Rest.length ? sec3Rest : [verdict ? `Confirmed: ${verdict}` : 'No data recorded']
+      badge: verdict ? { text: verdict, tone: /T2D|TYPE 2/i.test(verdict) ? 'teal' : 'amber' } : null,
+      items: diagnosisLines.length ? diagnosisLines : [verdict && `Confirmed: ${verdict}`].filter(Boolean)
     },
     {
       title: 'Glycemic Control',
       Icon: IconDroplet,
-      items: toBullets(report.sec4PrediabetesOrGlycemicControl, 2)
+      items: glycemicLines
     },
     {
       title: 'Lipids & ASCVD Risk',
       Icon: IconHeart,
-      badge: ascvdRisk ? { text: ascvdRisk, tone: /EXTREME|VERY HIGH/i.test(ascvdRisk) ? 'red' : 'blue' } : null,
+      badge: ascvdRisk ? { text: statusOf(ascvdRisk), tone: /EXTREME|VERY HIGH/i.test(ascvdRisk) ? 'red' : 'blue' } : null,
       kv: kvRows([
-        ['LDL Target', shorten(ldlGoal, 75)],
-        ['Statin', shorten(statin, 80)],
-        ['Triglycerides', shorten(tg, 70)]
+        ['LDL Target', ldlGoal.replace(/^LDL-C\s*/i, '')],
+        ['Statin', statin],
+        ['TG', tg]
       ])
     },
     {
       title: 'Blood Pressure',
       Icon: IconActivity,
-      badge: bpStage ? { text: shorten(bpStage, 26), tone: /STAGE 2|CRISIS/i.test(bpStage) ? 'red' : /NORMAL/i.test(bpStage) ? 'green' : 'amber' } : null,
+      badge: bpStage
+        ? {
+            text: statusOf(bpStage),
+            tone: /STAGE 2|CRISIS/i.test(bpStage) ? 'red' : /NORMAL|OPTIMAL/i.test(bpStage) ? 'green' : 'amber'
+          }
+        : null,
       kv: kvRows([
-        ['Goal', shorten(bpGoal, 70)],
-        ['First-Line', shorten(bpFirstLine, 95)]
+        ['Goal', dropParen(bpGoal)],
+        ['First-Line', bpFirstLine]
       ])
     },
     {
       title: 'Kidney Function (KDIGO)',
       Icon: IconDroplet,
-      badge: ckdStage ? { text: ckdStage.split(' ')[0], tone: /G4|G5/i.test(ckdStage) ? 'red' : /G3/i.test(ckdStage) ? 'amber' : 'green' } : null,
+      badge: ckdStage
+        ? { text: ckdStage.split(' ')[0], tone: /G4|G5/i.test(ckdStage) ? 'red' : /G3/i.test(ckdStage) ? 'amber' : 'green' }
+        : null,
       kv: kvRows([
-        ['eGFR Stage', ckdStage || '--'],
-        ['Albuminuria', albStage || '--']
+        ['eGFR Stage', ckdStage],
+        ['Albuminuria', albStage]
       ])
     },
     {
@@ -307,143 +318,62 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
           ? { text: `${conditionCount} Active`, tone: Number(conditionCount) > 1 ? 'amber' : 'teal' }
           : null,
       chips: conditionChips,
-      items: [
-        ...synergies.map((s) => `Synergy: ${s}`),
-        ...conflicts.map((c) => `Conflict: ${c}`),
-        ...(conditionChips.length === 0 && !synergies.length && !conflicts.length ? ['Isolated glycemic control (no major comorbidity)'] : [])
-      ]
+      kv: [
+        ...synergies.map((s, i) => [i === 0 ? 'Synergy' : '', s]),
+        ...conflicts.map((c, i) => [i === 0 ? 'Conflict' : '', c])
+      ],
+      items:
+        conditionChips.length === 0 && !synergies.length && !conflicts.length
+          ? ['Isolated glycemic control (no major comorbidity)']
+          : []
     },
     {
       title: 'Medication Plan (Fig. 6 & 7)',
       Icon: IconPill,
       wide: true,
       accent: 'teal',
-      badge: followFromS9 ? { text: `Reassess: ${followFromS9}`, tone: 'teal' } : null,
-      custom: (
-        <div className="r16-medplan">
-          {pathwayName && (
-            <div className="r16-plan-banner">
-              <span className="r16-plan-lbl">Pathway</span>
-              <strong>{pathwayName}</strong>
-            </div>
-          )}
-          <div className="r16-plan-cols">
-            {primary.length > 0 && (
-              <div className="r16-plan-group">
-                <div className="r16-plan-sub r16-sub-teal">Preferred First-Line</div>
-                <ul>
-                  {primary.map((p, i) => <li key={i}>{p}</li>)}
-                </ul>
-              </div>
-            )}
-            {alternative.length > 0 && (
-              <div className="r16-plan-group">
-                <div className="r16-plan-sub r16-sub-blue">Alternative / Step-Up</div>
-                <ul>
-                  {alternative.map((a, i) => <li key={i}>{a}</li>)}
-                </ul>
-              </div>
-            )}
-            {conditional.length > 0 && (
-              <div className="r16-plan-group">
-                <div className="r16-plan-sub r16-sub-amber">Check First</div>
-                <ul>
-                  {conditional.map((c, i) => <li key={i}>{c}</li>)}
-                </ul>
-              </div>
-            )}
-          </div>
-          {glucose.length > 0 && (
-            <div className="r16-plan-note">
-              <strong>Glycemic Note:</strong> {glucose.join(' · ')}
-            </div>
-          )}
-        </div>
-      )
+      badge: reassess ? { text: `Reassess: ${reassess}`, tone: 'teal' } : null,
+      kv: kvRows([
+        ['Pathway', pathwayName],
+        ...primary.map((p, i) => [i === 0 ? 'First-Line' : '', p]),
+        ...alternative.map((a, i) => [i === 0 ? 'Step-Up' : '', a]),
+        ...conditional.map((c, i) => [i === 0 ? 'Check First' : '', c]),
+        ...glucose.map((g) => ['Glycemic', g])
+      ])
     },
     {
       title: 'Insulin Pathway',
       Icon: IconSyringe,
       badge: insulinNeeded ? { text: 'Indicated', tone: 'red' } : { text: 'Not Required', tone: 'green' },
-      items: insulinNeeded
-        ? [insulinDose && `Start dose: ${insulinDose}`, overbasal && `Overbasalization: ${overbasal}`].filter(Boolean)
-        : ['Target reachable with non-insulin therapy']
+      kv: insulinNeeded
+        ? kvRows([
+            ['Reason', insulinTrigger],
+            ['Start Dose', insulinDose],
+            ['Titration', titration],
+            ['Overbasalization', overbasal]
+          ])
+        : [],
+      items: insulinNeeded ? [] : ['Target reachable with non-insulin therapy']
     },
     {
       title: 'Weight & Lifestyle',
       Icon: IconScale,
       kv: kvRows([
-        ['BMI Class', shorten(bmiClass, 55)],
-        ['Target', shorten(weightTarget, 65)],
-        ['Core Plan', 'Healthy diet, ≥150 min/wk activity']
+        ['BMI Class', dropParen(bmiClass)],
+        ['Target', clean(weightTarget)],
+        ['Core Plan', lifestyle || 'Healthy diet, ≥150 min/wk activity']
       ])
     },
     {
       title: 'Vaccines (ACIP)',
       Icon: IconShield,
       badge: vaccineCount ? { text: `${vaccineCount[1]}/${vaccineCount[2]} Due`, tone: 'blue' } : null,
-      items: ['Influenza, COVID-19, Pneumococcal', 'Hep B (≤59 y), Shingrix (≥50 y)']
-    },
-    {
-      title: 'Safety Alerts & Missing Data',
-      Icon: IconAlert,
-      wide: true,
-      accent: alertObjects.length > 0 ? 'red' : missing.length > 0 ? 'amber' : 'green',
-      badge:
-        alertObjects.length > 0
-          ? { text: `${alertObjects.length} Alert${alertObjects.length > 1 ? 's' : ''}`, tone: 'red' }
-          : { text: 'Cleared', tone: 'green' },
-      custom: (
-        <div className="r16-safety">
-          {safetyPassed && alertObjects.length === 0 && (
-            <div className="r16-safe-ok">
-              <IconCheckCircle size={14} /> No contraindications or incretin duplications detected.
-            </div>
-          )}
-          {alertObjects.map((a, i) => (
-            <div key={i} className={`r16-alert-row ${a.severity === 'HIGH' || a.severity === 'CRITICAL' ? 'is-high' : 'is-med'}`}>
-              <span className={`r16-sev ${a.severity === 'HIGH' || a.severity === 'CRITICAL' ? 'sev-high' : 'sev-med'}`}>
-                {a.severity}
-              </span>
-              <div className="r16-alert-body">
-                {a.category && <strong>{a.category}: </strong>}
-                <span>{a.message}</span>
-                {a.action && <div className="r16-alert-act">Action: {a.action}</div>}
-              </div>
-            </div>
-          ))}
-          {missing.length > 0 && (
-            <div className="r16-missing">
-              <div className="r16-missing-lbl">Missing / Unassessed Data</div>
-              <ul>
-                {missing.map((m, i) => <li key={i}>{m}</li>)}
-              </ul>
-            </div>
-          )}
-        </div>
-      )
-    },
-    {
-      title: 'Evidence & Rules',
-      Icon: IconBook,
-      items: [
-        '2026 AACE T2D Algorithm (Endocr Pract. 32:473–518)',
-        ruleCount ? `${ruleCount} Drools decision rules applied` : null
-      ].filter(Boolean)
+      kv: kvRows([['Due', vaccinesDue || 'Influenza, COVID-19, Pneumococcal, Hep B (≤59 y), Shingrix (≥50 y)']])
     },
     {
       title: 'Monitoring Plan',
       Icon: IconCalendar,
-      items: [
-        followWeeks ? `Recheck A1C & vitals every ${followWeeks} weeks` : shorten(sec15, 95),
-        'Recheck eGFR & K+ after ACEi/ARB or SGLT2i changes'
-      ]
-    },
-    {
-      title: 'Clinician Review',
-      Icon: IconUserCheck,
-      wide: true,
-      items: ['Advisory summary only — the treating clinician retains final prescribing authority.']
+      items: monitoring.length ? monitoring : ['Recheck A1C & vitals at the next visit']
     }
   ];
 
@@ -451,7 +381,7 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
     <div className="r16-wrap">
       <div className="r16-toolbar no-print">
         <div className="r16-toolbar-note">
-          <IconClipboard size={15} /> 16-Section Clinical Summary · A4 Print-Ready
+          <IconClipboard size={15} /> Clinical Summary · A4 Print-Ready
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button className="btn btn-outline" onClick={() => window.print()}>
@@ -482,7 +412,7 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
           </div>
         </header>
 
-        {/* Patient Identity & At-a-Glance Clinical KPI Strip */}
+        {/* Patient Identity & At-a-Glance KPI Strip */}
         <div className="r16-patient-bar">
           <div className="r16-pt-name">
             <strong>{s1['patient'] || 'Patient'}</strong>
@@ -501,15 +431,15 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
             </div>
             <div className="r16-kpi">
               <span className="r16-kpi-lbl">eGFR</span>
-              <span className="r16-kpi-val">{egfrShort}</span>
+              <span className="r16-kpi-val">{kpi(egfrShort)}</span>
             </div>
             <div className="r16-kpi">
               <span className="r16-kpi-lbl">BP</span>
-              <span className="r16-kpi-val">{(s2['blood pressure'] || '--').replace(/\s*mmHg/i, '')}</span>
+              <span className="r16-kpi-val">{kpi(s2['blood pressure'], /\s*mmHg/i)}</span>
             </div>
             <div className="r16-kpi">
               <span className="r16-kpi-lbl">LDL-C</span>
-              <span className="r16-kpi-val">{(s2['ldl-c'] || '--').replace(/\s*mg\/dL/i, '')}</span>
+              <span className="r16-kpi-val">{kpi(s2['ldl-c'], /\s*mg\/dL/i)}</span>
             </div>
           </div>
         </div>
@@ -524,13 +454,16 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
           </div>
         )}
 
-        {/* 16-Section Grid */}
+        {/* Section Grid */}
         <div className="r16-grid">
           {sections.map((s, i) => {
             const SectionIcon = s.Icon;
+            const kv = s.kv || [];
+            const items = s.items || [];
+            const chips = s.chips || [];
             return (
               <section
-                key={i}
+                key={s.title}
                 className={`r16-sec${s.wide ? ' r16-wide' : ''}${s.accent ? ` r16-accent-${s.accent}` : ''}`}
               >
                 <h2>
@@ -539,44 +472,29 @@ export default function Comprehensive16SectionReport({ report, onAuthorize, asse
                     {SectionIcon && <SectionIcon size={13} className="r16-sec-ico" />}
                     <span>{s.title}</span>
                   </span>
-                  {s.badge && (
-                    <span className={`r16-sec-badge r16-tone-${s.badge.tone}`}>{s.badge.text}</span>
-                  )}
+                  {s.badge && <span className={`r16-sec-badge r16-tone-${s.badge.tone}`}>{s.badge.text}</span>}
                 </h2>
 
-                {s.custom ? (
-                  s.custom
-                ) : (
-                  <>
-                    {s.chips && s.chips.length > 0 && (
-                      <div className="r16-chips">
-                        {s.chips.map((c, j) => (
-                          <span key={j} className="r16-chip">{c}</span>
-                        ))}
-                      </div>
-                    )}
-                    {s.kv && s.kv.length > 0 && (
-                      <dl className="r16-kv">
-                        {s.kv.map(([k, v], j) => (
-                          <div key={j} className="r16-kv-row">
-                            <dt>{k}</dt>
-                            <dd>{v}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                    {s.items && s.items.length > 0 && (
-                      <ul>
-                        {s.items.map((b, j) => (
-                          <li key={j}>{b}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {(!s.kv || !s.kv.length) && (!s.items || !s.items.length) && (!s.chips || !s.chips.length) && (
-                      <div className="r16-empty">No data recorded</div>
-                    )}
-                  </>
+                {chips.length > 0 && (
+                  <div className="r16-chips">
+                    {chips.map((c, j) => (
+                      <span key={j} className="r16-chip">{c}</span>
+                    ))}
+                  </div>
                 )}
+                {(kv.length > 0 || items.length > 0) && (
+                  <ul className="r16-bullets">
+                    {kv.map(([k, v], j) => (
+                      <li key={`kv${j}`} className={k ? '' : 'r16-li-cont'}>
+                        {k && <span className="r16-li-k">{k}:</span>} {v}
+                      </li>
+                    ))}
+                    {items.map((b, j) => (
+                      <li key={`it${j}`}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+                {!kv.length && !items.length && !chips.length && <div className="r16-empty">No data recorded</div>}
               </section>
             );
           })}

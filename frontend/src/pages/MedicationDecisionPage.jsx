@@ -1,510 +1,474 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IconAlert, IconPill, IconScale, IconShield } from '../components/Icons';
+import { IconAlert, IconPill, IconPlus, IconScale, IconSearch, IconShield, IconShieldAlert } from '../components/Icons';
+import '../components/PageShell.css';
+
+const DRUG_CLASSES = [
+  {
+    id: 'METFORMIN',
+    name: 'Biguanides (Metformin)',
+    drugs: 'Metformin IR/ER',
+    efficacy: '++ (~1.0–1.5%)',
+    mace: { tone: 'neutral', text: 'Neutral' },
+    stroke: { tone: 'neutral', text: 'Neutral' },
+    chf: { tone: 'neutral', text: 'Neutral' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'good', text: 'Slight loss' },
+    masld: { tone: 'neutral', text: 'Neutral' },
+    renal: 'Max 1000 mg/d if eGFR 30–44; stop if <30 mL/min.',
+    gi: 'Mild–moderate (take with meals, titrate slowly).',
+    other: 'Monitor Vitamin B12 periodically on long-term use.',
+    cost: '$'
+  },
+  {
+    id: 'GLP1_RA',
+    name: 'GLP-1 Receptor Agonists',
+    drugs: 'Semaglutide, Dulaglutide, Liraglutide',
+    efficacy: '++/+++ (1.5–2.0%)',
+    mace: { tone: 'good', text: 'Benefit (3P-MACE)' },
+    stroke: { tone: 'good', text: 'Benefit' },
+    chf: { tone: 'good', text: 'Potential (HFpEF)' },
+    ckd: { tone: 'good', text: 'Benefit (FLOW)' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'good', text: 'Loss (10–15%)' },
+    masld: { tone: 'good', text: 'Benefit' },
+    renal: 'No renal dose adjustment for semaglutide or dulaglutide.',
+    gi: 'Moderate nausea / vomiting; 4-week titration.',
+    other: 'Avoid in MTC/MEN2. Do not combine with DPP-4i.',
+    cost: '$$$'
+  },
+  {
+    id: 'GIP_GLP1_RA',
+    name: 'Dual GIP/GLP-1 RA',
+    drugs: 'Tirzepatide (Mounjaro / Zepbound)',
+    efficacy: '++/++++ (2.0–2.5%)',
+    mace: { tone: 'good', text: 'Benefit (SURPASS)' },
+    stroke: { tone: 'good', text: 'Benefit' },
+    chf: { tone: 'good', text: 'Potential (SUMMIT)' },
+    ckd: { tone: 'good', text: 'Benefit' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'good', text: 'Loss (15–21%)' },
+    masld: { tone: 'good', text: 'Benefit (MASH)' },
+    renal: 'No adjustment across CKD stages; maintain hydration.',
+    gi: 'Moderate GI effects; gradual 4-week titration.',
+    other: 'OSA benefit (SURMOUNT-OSA). Avoid in MTC/MEN2 & w/ DPP-4i.',
+    cost: '$$$'
+  },
+  {
+    id: 'SGLT2I',
+    name: 'SGLT2 Inhibitors',
+    drugs: 'Empagliflozin, Dapagliflozin, Canagliflozin',
+    efficacy: '++ (0.7–1.0%)',
+    mace: { tone: 'good', text: 'Benefit' },
+    stroke: { tone: 'good', text: 'Benefit (Cana)' },
+    chf: { tone: 'good', text: 'Cornerstone benefit' },
+    ckd: { tone: 'good', text: 'Primary benefit' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'good', text: 'Mild loss (2–3 kg)' },
+    masld: { tone: 'good', text: 'Potential benefit' },
+    renal: 'Start down to eGFR ≥20 for HF/CKD; maintain until dialysis.',
+    gi: 'None.',
+    other: 'Genital mycotic infection, volume depletion; hold 3–4 d pre-op (eDKA).',
+    cost: '$$$'
+  },
+  {
+    id: 'TZD',
+    name: 'Thiazolidinediones',
+    drugs: 'Pioglitazone (Actos)',
+    efficacy: '++ (1.0–1.5%)',
+    mace: { tone: 'good', text: 'Benefit (PROactive)' },
+    stroke: { tone: 'good', text: 'Benefit (IRIS)' },
+    chf: { tone: 'bad', text: 'Contraindicated' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'warn', text: 'Gain' },
+    masld: { tone: 'good', text: 'Benefit (MASH)' },
+    renal: 'No dose adjustment required.',
+    gi: 'None.',
+    other: 'Fracture risk, edema. Avoid in NYHA II–IV heart failure.',
+    cost: '$'
+  },
+  {
+    id: 'DPP4I',
+    name: 'DPP-4 Inhibitors',
+    drugs: 'Linagliptin, Sitagliptin, Saxagliptin, Alogliptin',
+    efficacy: '+/++ (0.5–0.8%)',
+    mace: { tone: 'neutral', text: 'Neutral' },
+    stroke: { tone: 'neutral', text: 'Neutral' },
+    chf: { tone: 'warn', text: 'Avoid Saxagliptin' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'neutral', text: 'Neutral' },
+    masld: { tone: 'neutral', text: 'Neutral' },
+    renal: 'Linagliptin: no adjustment. Others require renal dosing.',
+    gi: 'None.',
+    other: 'Do not combine with GLP-1 RA or Tirzepatide.',
+    cost: '$$'
+  },
+  {
+    id: 'SULFONYLUREA',
+    name: 'Sulfonylureas',
+    drugs: 'Glimepiride, Glipizide, Gliclazide',
+    efficacy: '++/+++ (rapid)',
+    mace: { tone: 'neutral', text: 'Neutral' },
+    stroke: { tone: 'neutral', text: 'Neutral' },
+    chf: { tone: 'neutral', text: 'Neutral' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'bad', text: 'Moderate–High' },
+    weight: { tone: 'warn', text: 'Gain (2–4 kg)' },
+    masld: { tone: 'neutral', text: 'Neutral' },
+    renal: 'Higher hypo risk in CKD; avoid Glyburide.',
+    gi: 'None.',
+    other: 'De-escalate in elderly or when starting insulin / GLP-1 RA.',
+    cost: '$'
+  },
+  {
+    id: 'GLN',
+    name: 'Meglitinides / Glinides',
+    drugs: 'Repaglinide, Nateglinide',
+    efficacy: '+/++ (prandial)',
+    mace: { tone: 'neutral', text: 'Neutral' },
+    stroke: { tone: 'neutral', text: 'Neutral' },
+    chf: { tone: 'neutral', text: 'Neutral' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'warn', text: 'Low–Moderate' },
+    weight: { tone: 'warn', text: 'Gain' },
+    masld: { tone: 'neutral', text: 'Neutral' },
+    renal: 'Repaglinide usable in CKD with cautious titration.',
+    gi: 'None.',
+    other: 'Dose with each meal; skip if meal skipped.',
+    cost: '$$'
+  },
+  {
+    id: 'AGI',
+    name: 'Alpha-Glucosidase Inhibitors',
+    drugs: 'Acarbose, Miglitol',
+    efficacy: '+/++ (0.5–0.8%)',
+    mace: { tone: 'neutral', text: 'Neutral' },
+    stroke: { tone: 'neutral', text: 'Neutral' },
+    chf: { tone: 'neutral', text: 'Neutral' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'good', text: 'None' },
+    weight: { tone: 'neutral', text: 'Neutral' },
+    masld: { tone: 'neutral', text: 'Neutral' },
+    renal: 'Avoid if eGFR <25 mL/min or Cr >2.0 mg/dL.',
+    gi: 'Moderate flatulence / diarrhea.',
+    other: 'Treat hypo (with SU/insulin) using pure glucose (dextrose).',
+    cost: '$$'
+  },
+  {
+    id: 'INSULIN',
+    name: 'Insulins (Basal / Prandial)',
+    drugs: 'Glargine, Degludec, Aspart, Lispro',
+    efficacy: '++++ (unlimited)',
+    mace: { tone: 'neutral', text: 'Neutral (ORIGIN)' },
+    stroke: { tone: 'neutral', text: 'Neutral' },
+    chf: { tone: 'neutral', text: 'Neutral' },
+    ckd: { tone: 'neutral', text: 'Neutral' },
+    hypo: { tone: 'bad', text: 'Moderate–High' },
+    weight: { tone: 'warn', text: 'Gain' },
+    masld: { tone: 'good', text: 'Potential benefit' },
+    renal: 'Lower renal clearance raises hypo risk in advanced CKD.',
+    gi: 'None.',
+    other: 'Pair with CGM/SMBG education and rescue glucagon.',
+    cost: '$'
+  }
+];
+
+const SAFETY_BLOCKS = [
+  {
+    title: 'Renal eGFR Cutoffs',
+    badge: 'Renal safety',
+    tone: 'bad',
+    rows: [
+      ['Metformin', 'eGFR 30–44 max 1000 mg · <30 stop'],
+      ['SGLT2i', 'Start down to eGFR ≥20 (HF/CKD)'],
+      ['Finerenone', 'eGFR ≥25 & K+ ≤4.8 mEq/L'],
+      ['Exenatide', 'Avoid <45 · stop <30'],
+      ['Acarbose', 'Stop if eGFR <25 or Cr >2.0']
+    ]
+  },
+  {
+    title: 'Incretin Duplication Block',
+    badge: 'Guardrail',
+    tone: 'warn',
+    rows: [
+      ['Blocked pair', 'DPP-4i + GLP-1 RA / Tirzepatide'],
+      ['Reason', 'Redundant pathway, no added benefit'],
+      ['Action', 'Stop DPP-4i before starting GLP-1']
+    ]
+  },
+  {
+    title: 'Avoid in Heart Failure',
+    badge: 'HF safety',
+    tone: 'bad',
+    rows: [
+      ['Pioglitazone (TZD)', 'Contraindicated in NYHA II–IV'],
+      ['Saxagliptin', 'Avoid (higher HF admission risk)'],
+      ['Alogliptin', 'Caution · prefer Linagliptin']
+    ]
+  },
+  {
+    title: 'Pregnancy Safety',
+    badge: 'Teratogenicity',
+    tone: 'purple',
+    rows: [
+      ['Avoid', 'Oral drugs, SGLT2i, GLP-1, RAASi, statins'],
+      ['Anti-obesity', 'Strictly contraindicated'],
+      ['Preferred', 'Insulin with CGM / SMBG']
+    ]
+  }
+];
+
+const OBESITY_TIERS = [
+  {
+    tier: 'Tier 1 · Highest efficacy',
+    loss: '>15% loss',
+    tone: 'good',
+    title: 'Tirzepatide & Semaglutide 2.4 mg',
+    rows: [
+      ['Tirzepatide', '15–20.9% loss · OSA & HFpEF benefit'],
+      ['Semaglutide 2.4', '~15% loss · 20% MACE reduction'],
+      ['Role', 'First-line weight-centric therapy']
+    ]
+  },
+  {
+    tier: 'Tier 2 · Moderate efficacy',
+    loss: '6–8% loss',
+    tone: 'info',
+    title: 'Liraglutide 3.0 mg (Saxenda)',
+    rows: [
+      ['Liraglutide', 'Daily SubQ · CV safety (LEADER)'],
+      ['Role', 'Alternative if weekly incretin unavailable']
+    ]
+  },
+  {
+    tier: 'Tier 3 · Non-incretin',
+    loss: '~5% loss',
+    tone: 'purple',
+    title: 'Orlistat (Xenical)',
+    rows: [
+      ['Mechanism', 'Lipase inhibitor · GI tolerability limits'],
+      ['Role', 'Only if incretins contraindicated']
+    ]
+  }
+];
 
 export default function MedicationDecisionPage() {
   const [activeTab, setActiveTab] = useState('safety');
   const [filterPriority, setFilterPriority] = useState('ALL');
+  const [query, setQuery] = useState('');
 
-  // Algorithm Fig. 9: Complete 10 Drug Classes Profile Knowledge Base
-  const drugClasses = [
-    {
-      id: 'METFORMIN',
-      name: 'Biguanides (Metformin)',
-      drugs: 'Metformin IR/ER (Glucophage)',
-      efficacy: '++ (~1.0–1.5% A1C reduction)',
-      mace: 'NEUTRAL (UKPDS long-term benefit)',
-      stroke: 'NEUTRAL',
-      chf: 'NEUTRAL',
-      ckd: 'NEUTRAL',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia)',
-      weight: 'SLIGHT_LOSS (Neutral to mild reduction)',
-      masld: 'NEUTRAL',
-      renal: 'Max 1000 mg/d if eGFR 30–44; CONTRAINDICATED if eGFR <30 mL/min.',
-      gi: 'MILD_TO_MODERATE (Diarrhea, nausea; titrate slowly and take with meals)',
-      other: 'Monitor Vitamin B12 levels periodically with long-term use.',
-      cost: '$'
-    },
-    {
-      id: 'GLP1_RA',
-      name: 'GLP-1 Receptor Agonists',
-      drugs: 'Semaglutide (Ozempic/Rybelsus), Dulaglutide (Trulicity), Liraglutide (Victoza)',
-      efficacy: '++/+++ (1.5–2.0% A1C reduction)',
-      mace: 'BENEFIT (Proven 3-point MACE reduction: LEADER, SUSTAIN-6, REWIND, SELECT)',
-      stroke: 'BENEFIT (Significant ischemic stroke reduction)',
-      chf: 'POTENTIAL_BENEFIT (Functional improvement in obesity-related HFpEF; STEP-HFpEF)',
-      ckd: 'BENEFIT (Delays kidney disease progression, reduces albuminuria; FLOW trial: 24% RRR)',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia)',
-      weight: 'LOSS (Profound weight reduction up to 10–15%)',
-      masld: 'BENEFIT (Steatohepatitis resolution; STEP/SYNERGY data)',
-      renal: 'No renal dose adjustment for semaglutide or dulaglutide across CKD spectrum.',
-      gi: 'MODERATE (Nausea, vomiting, diarrhea, constipation; 4-week titration)',
-      other: 'CONTRAINDICATED in personal/family history of MTC or MEN2. Do NOT combine with DPP-4i.',
-      cost: '$$$'
-    },
-    {
-      id: 'GIP_GLP1_RA',
-      name: 'Dual GIP/GLP-1 Receptor Agonists',
-      drugs: 'Tirzepatide (Mounjaro / Zepbound)',
-      efficacy: '++/++++ (Superior A1C reduction up to 2.0–2.5%)',
-      mace: 'BENEFIT (SURPASS-CVOT demonstrated non-inferiority/superiority vs dulaglutide)',
-      stroke: 'BENEFIT',
-      chf: 'POTENTIAL_BENEFIT (SUMMIT trial demonstrated symptom/functional class improvement in HFpEF)',
-      ckd: 'BENEFIT (Preserves eGFR decline and decreases progression to macroalbuminuria)',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia)',
-      weight: 'LOSS (Maximum weight reduction up to 15–20.9%; SURMOUNT-2)',
-      masld: 'BENEFIT (SYNERGY-NASH: Up to 74% MASH resolution without fibrosis worsening)',
-      renal: 'No dose adjustment required across CKD stages; ensure adequate hydration.',
-      gi: 'MODERATE (Gastrointestinal nausea, diarrhea, decreased appetite; gradual 4-week titration)',
-      other: 'OSA Benefit (SURMOUNT-OSA). Contraindicated in MTC/MEN2. Do NOT combine with DPP-4i.',
-      cost: '$$$'
-    },
-    {
-      id: 'SGLT2I',
-      name: 'SGLT2 Inhibitors',
-      drugs: 'Empagliflozin (Jardiance), Dapagliflozin (Farxiga), Canagliflozin (Invokana)',
-      efficacy: '++ (0.7–1.0% A1C reduction; diminishes as eGFR declines)',
-      mace: 'BENEFIT (Proven cardiovascular mortality and MACE benefit in EMPA-REG, CANVAS)',
-      stroke: 'BENEFIT (Canagliflozin hemorrhagic stroke / CV benefit)',
-      chf: 'BENEFIT (Cornerstone therapy: 25–35% reduction in HF hospitalizations; DAPA-HF, EMPEROR, DELIVER)',
-      ckd: 'BENEFIT (Primary renal protection: slows eGFR loss, delays ESRD; CREDENCE, DAPA-CKD, EMPA-KIDNEY)',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia)',
-      weight: 'MILD_LOSS (Caloric wasting via glucosuria; ~2–3 kg)',
-      masld: 'POTENTIAL_BENEFIT (Reduces intrahepatic lipid content)',
-      renal: 'Initiate down to eGFR ≥20 mL/min/1.73m² for cardiorenal protection; maintain down to dialysis.',
-      gi: 'NONE (Very well tolerated gastrointestinally)',
-      other: 'Genital mycotic infections, volume depletion, risk of Euglycemic DKA (hold 3–4 days prior to surgery).',
-      cost: '$$$'
-    },
-    {
-      id: 'TZD',
-      name: 'Thiazolidinediones',
-      drugs: 'Pioglitazone (Actos)',
-      efficacy: '++ (1.0–1.5% durable glycemic lowering)',
-      mace: 'BENEFIT (Secondary ASCVD and stroke prevention; PROactive, IRIS trial)',
-      stroke: 'BENEFIT (Significant reduction in recurrent stroke and MI in IRIS trial)',
-      chf: 'CONTRAINDICATED in NYHA Class II–IV Heart Failure (causes sodium/fluid retention)',
-      ckd: 'NEUTRAL',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia when used as monotherapy)',
-      weight: 'GAIN (Fluid retention and subcutaneous fat deposition)',
-      masld: 'BENEFIT (Biopsy-proven improvement in steatohepatitis and fibrosis in MASH)',
-      renal: 'No dose adjustment required across renal impairment.',
-      gi: 'NONE',
-      other: 'Fracture risk in postmenopausal women, macular edema. Start low (15 mg QD) and titrate slowly.',
-      cost: '$'
-    },
-    {
-      id: 'DPP4I',
-      name: 'DPP-4 Inhibitors',
-      drugs: 'Linagliptin (Tradjenta), Sitagliptin (Januvia), Saxagliptin (Onglyza), Alogliptin (Nesina)',
-      efficacy: '+/++ (0.5–0.8% modest glycemic lowering)',
-      mace: 'NEUTRAL (Cardiovascular safety confirmed in CARMELINA, TECOS, EXAMINE)',
-      stroke: 'NEUTRAL',
-      chf: 'Saxagliptin increases HF hospitalization risk (SAVOR-TIMI 53); Linagliptin/Sitagliptin neutral.',
-      ckd: 'NEUTRAL',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia)',
-      weight: 'NEUTRAL',
-      masld: 'NEUTRAL',
-      renal: 'Linagliptin requires NO dose adjustment. Sitagliptin/Saxagliptin/Alogliptin require renal dose reduction.',
-      gi: 'NONE',
-      other: 'MANDATORY INCRETIN GUARDRAIL: Do NOT co-administer with GLP-1 RA or Tirzepatide.',
-      cost: '$$'
-    },
-    {
-      id: 'SULFONYLUREA',
-      name: 'Sulfonylureas',
-      drugs: 'Glimepiride (Amaryl), Glipizide (Glucotrol), Gliclazide',
-      efficacy: '++/+++ (Rapid initial A1C lowering; lacks long-term durability)',
-      mace: 'NEUTRAL',
-      stroke: 'NEUTRAL',
-      chf: 'NEUTRAL',
-      ckd: 'NEUTRAL',
-      hypo: 'MODERATE_TO_HIGH (High risk of severe and prolonged hypoglycemia)',
-      weight: 'GAIN (~2–4 kg weight gain)',
-      masld: 'NEUTRAL',
-      renal: 'Increased hypoglycemia risk in renal impairment. Glyburide strictly contraindicated in CKD.',
-      gi: 'NONE',
-      other: 'Accelerates beta-cell exhaustion. De-escalate or discontinue in elderly or upon insulin/GLP-1 start.',
-      cost: '$'
-    },
-    {
-      id: 'GLN',
-      name: 'Meglitinides / Glinides',
-      drugs: 'Repaglinide (Prandin), Nateglinide (Starlix)',
-      efficacy: '+/++ (Short-acting secretagogue targeting postprandial glucose peaks)',
-      mace: 'NEUTRAL',
-      stroke: 'NEUTRAL',
-      chf: 'NEUTRAL',
-      ckd: 'NEUTRAL',
-      hypo: 'LOW_TO_MODERATE (Lower than SUs due to rapid glucose-dependent clearance)',
-      weight: 'GAIN',
-      masld: 'NEUTRAL',
-      renal: 'Repaglinide can be safely used in renal insufficiency with cautious titration.',
-      gi: 'NONE',
-      other: 'Requires dosing with each meal; risk of hypoglycemia if meal is skipped.',
-      cost: '$$'
-    },
-    {
-      id: 'AGI',
-      name: 'Alpha-Glucosidase Inhibitors',
-      drugs: 'Acarbose (Precose), Miglitol (Glyset)',
-      efficacy: '+/++ (0.5–0.8% reduction in postprandial glucose)',
-      mace: 'NEUTRAL',
-      stroke: 'NEUTRAL',
-      chf: 'NEUTRAL',
-      ckd: 'NEUTRAL',
-      hypo: 'NEUTRAL (Zero intrinsic hypoglycemia as monotherapy)',
-      weight: 'NEUTRAL',
-      masld: 'NEUTRAL',
-      renal: 'Contraindicated if eGFR <25 mL/min/1.73m² or serum creatinine >2.0 mg/dL.',
-      gi: 'MODERATE (Flatulence, diarrhea, abdominal distension due to colonic carbohydrate fermentation)',
-      other: 'Hypoglycemia (if combined with SU/insulin) must be treated with pure glucose (dextrose), not table sugar (sucrose).',
-      cost: '$$'
-    },
-    {
-      id: 'INSULIN',
-      name: 'Insulins (Basal, Prandial, Premixed)',
-      drugs: 'Glargine (Lantus/Toujeo), Degludec (Tresiba), Aspart, Lispro',
-      efficacy: '++++ (Virtually unlimited glycemic lowering; overcomes severe glucotoxicity)',
-      mace: 'NEUTRAL (ORIGIN trial demonstrated cardiovascular safety of glargine)',
-      stroke: 'NEUTRAL',
-      chf: 'NEUTRAL',
-      ckd: 'NEUTRAL',
-      hypo: 'MODERATE_TO_HIGH (Highest risk of severe hypoglycemia; requires SMBG or CGM)',
-      weight: 'GAIN (Dose-dependent weight gain)',
-      masld: 'POTENTIAL_BENEFIT (Rapid resolution of hepatic glucotoxicity)',
-      renal: 'Hypoglycemia risk sharply elevated in advanced CKD due to reduced renal insulin clearance.',
-      gi: 'NONE',
-      other: 'Mandatory patient education on injection technique, glucose self-monitoring/CGM, and fast-acting carbohydrate rescue.',
-      cost: '$'
-    }
-  ];
-
-  const filteredDrugClasses = drugClasses.filter((dc) => {
+  const filteredDrugClasses = DRUG_CLASSES.filter((dc) => {
+    const q = query.trim().toLowerCase();
+    const matchesQ = !q || `${dc.name} ${dc.drugs} ${dc.renal} ${dc.other}`.toLowerCase().includes(q);
+    if (!matchesQ) return false;
     if (filterPriority === 'ALL') return true;
-    if (filterPriority === 'HF') return dc.chf.includes('BENEFIT');
-    if (filterPriority === 'CKD') return dc.ckd.includes('BENEFIT');
-    if (filterPriority === 'ASCVD') return dc.mace.includes('BENEFIT');
-    if (filterPriority === 'WEIGHT_LOSS') return dc.weight.includes('LOSS');
-    if (filterPriority === 'ZERO_HYPO') return dc.hypo.includes('NEUTRAL');
-    if (filterPriority === 'MASLD') return dc.masld.includes('BENEFIT');
+    if (filterPriority === 'HF') return dc.chf.tone === 'good';
+    if (filterPriority === 'CKD') return dc.ckd.tone === 'good';
+    if (filterPriority === 'ASCVD') return dc.mace.tone === 'good';
+    if (filterPriority === 'WEIGHT_LOSS') return dc.weight.tone === 'good';
+    if (filterPriority === 'ZERO_HYPO') return dc.hypo.tone === 'good';
+    if (filterPriority === 'MASLD') return dc.masld.tone === 'good';
     return true;
   });
 
   return (
-    <div>
-      {/* Top Banner Header */}
-      <div className="card" style={{ background: 'linear-gradient(135deg, #0f766e 0%, #0369a1 100%)', color: '#ffffff', marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <div className="brand-badge" style={{ background: '#ccfbf1', color: '#0f766e' }}>
-              Dashboard C: Medication Decision Support
-            </div>
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: 700, marginTop: '0.4rem' }}>
-              Safety Engine & Pharmacotherapy Knowledge Base
-            </h1>
-            <p style={{ opacity: 0.9, fontSize: '0.88rem' }}>
-              Real-time safety rules, incretin duplication guardrail, Algorithm Fig. 9 (10 T2D Classes) & Fig. 10 (Obesity Pharmacotherapy)
-            </p>
-          </div>
-          <Link to="/assessment" className="btn btn-secondary" style={{ background: '#ffffff', color: '#0f766e', fontWeight: 700, border: 'none' }}>
-            + Test Against Patient Profile
+    <div className="pg">
+      {/* Hero Banner */}
+      <section className="pg-hero">
+        <div className="pg-hero-grid-bg" aria-hidden="true" />
+        <div className="pg-hero-left">
+          <span className="pg-hero-pill">
+            <IconPill size={12} /> AACE 2026 · Fig. 9 &amp; Fig. 10
+          </span>
+          <h1 className="pg-hero-title">Drug Profiles &amp; Safety Engine</h1>
+        </div>
+        <div className="pg-hero-actions">
+          <Link to="/assessment" className="pg-btn-hero">
+            <IconPlus size={15} /> Test Against Patient
           </Link>
         </div>
-      </div>
+      </section>
 
-      {/* Navigation Sub-Tabs */}
-      <div className="tab-bar">
+      {/* Tabs */}
+      <div className="tab-bar" style={{ marginBottom: 0 }}>
         <button className={`tab-btn ${activeTab === 'safety' ? 'active' : ''}`} onClick={() => setActiveTab('safety')}>
-          <IconShield size={14} /> Safety Engine Grid
+          <IconShield size={14} /> Safety Guardrails
         </button>
         <button className={`tab-btn ${activeTab === 'fig9' ? 'active' : ''}`} onClick={() => setActiveTab('fig9')}>
-          <IconPill size={14} /> Fig. 9: 10 Drug Profiles
+          <IconPill size={14} /> 10 Drug Profiles
         </button>
         <button className={`tab-btn ${activeTab === 'fig10' ? 'active' : ''}`} onClick={() => setActiveTab('fig10')}>
-          <IconScale size={14} /> Fig. 10: Obesity Agents
+          <IconScale size={14} /> Obesity Tiers
         </button>
       </div>
 
-      {/* ========================================================================= */}
-      {/* TAB 1: REAL-TIME SAFETY ENGINE GRID */}
-      {/* ========================================================================= */}
+      {/* TAB 1: SAFETY GUARDRAILS */}
       {activeTab === 'safety' && (
-        <div className="card">
-          <div className="card-title">
-            <span>Centralized Medication Safety & Guardrail Engine</span>
-            <span className="badge badge-red">Safety Pre-Check</span>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-            AACE 2026 non-negotiable safety rules evaluated before generating any pharmacological recommendation.
-          </p>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-            {/* Renal Cutoffs */}
-            <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                <span className="badge badge-red">Renal Safety</span>
-                <strong style={{ color: '#9f1239', fontSize: '0.94rem' }}>eGFR Cutoffs</strong>
+        <div className="pg-grid-2">
+          {SAFETY_BLOCKS.map((blk) => (
+            <article key={blk.title} className={`pg-card pg-card-accent pg-tone-${blk.tone}`}>
+              <div className="pg-card-head">
+                <h2 className="pg-card-title">
+                  <span className="pg-head-icon" aria-hidden="true">
+                    <IconShieldAlert size={15} />
+                  </span>
+                  {blk.title}
+                </h2>
+                <span className={`pg-badge pg-tone-${blk.tone}`}>{blk.badge}</span>
               </div>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.1rem', color: '#881337', lineHeight: '1.55' }}>
-                <li><strong>Metformin:</strong> eGFR 30–44 max 1000 mg/d; &lt;30 stop.</li>
-                <li><strong>SGLT2i:</strong> Start down to eGFR &ge;20 (HF/CKD).</li>
-                <li><strong>Finerenone:</strong> Needs eGFR &ge;25 and K+ &le;4.8.</li>
-                <li><strong>Exenatide:</strong> Avoid if eGFR &lt;45; stop &lt;30.</li>
-                <li><strong>Acarbose:</strong> Stop if eGFR &lt;25 or Cr &gt;2.0.</li>
+              <ul className="pg-kv-list">
+                {blk.rows.map(([k, v]) => (
+                  <li key={k} className="pg-kv-row">
+                    <span className="pg-kv-k">{k}</span>
+                    <span className="pg-kv-v">{v}</span>
+                  </li>
+                ))}
               </ul>
-            </div>
-
-            {/* Incretin Duplication Block */}
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                <span className="badge badge-amber">Guardrail</span>
-                <strong style={{ color: '#92400e', fontSize: '0.94rem' }}>No Incretin Duplication</strong>
-              </div>
-              <p style={{ fontSize: '0.82rem', color: '#78350f', lineHeight: '1.5', marginBottom: '0.5rem' }}>
-                Do not combine <strong>DPP-4i</strong> with <strong>GLP-1 RA</strong> or <strong>Tirzepatide</strong> (no added benefit).
-              </p>
-              <div style={{ background: '#ffffff', padding: '0.5rem 0.7rem', borderRadius: '4px', border: '1px solid #fde68a', fontSize: '0.78rem', color: '#78350f' }}>
-                <strong>Action:</strong> Stop DPP-4i when starting GLP-1 RA / Tirzepatide.
-              </div>
-            </div>
-
-            {/* Heart Failure Contraindications */}
-            <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                <span className="badge badge-red">Heart Failure</span>
-                <strong style={{ color: '#1e293b', fontSize: '0.94rem' }}>Avoid in HF</strong>
-              </div>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.1rem', color: '#334155', lineHeight: '1.55' }}>
-                <li><strong>Pioglitazone (TZD):</strong> Avoid in NYHA II–IV (fluid retention).</li>
-                <li><strong>Saxagliptin:</strong> Avoid (higher HF admission risk).</li>
-                <li><strong>Alogliptin:</strong> Use caution; prefer Linagliptin if needed.</li>
-              </ul>
-            </div>
-
-            {/* Pregnancy & Teratogenicity */}
-            <div style={{ background: '#fdf4ff', border: '1px solid #f5d0fe', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                <span className="badge badge-purple">Pregnancy</span>
-                <strong style={{ color: '#86198f', fontSize: '0.94rem' }}>Pregnancy Safety</strong>
-              </div>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.1rem', color: '#701a75', lineHeight: '1.55' }}>
-                <li><strong>Avoid:</strong> Oral drugs, SGLT2i, GLP-1, RAASi, statins, obesity drugs.</li>
-                <li><strong>Use:</strong> Insulin with CGM/SMBG.</li>
-              </ul>
-            </div>
-          </div>
+            </article>
+          ))}
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 2: ALGORITHM FIG. 9: 10 T2D DRUG PROFILES */}
-      {/* ========================================================================= */}
+      {/* TAB 2: 10 DRUG PROFILES */}
       {activeTab === 'fig9' && (
-        <div className="card">
-          <div className="card-title">
-            <span>Algorithm Fig. 9: Profiles of Pharmacotherapy for Type 2 Diabetes</span>
-            <span className="badge badge-teal">10 Classes</span>
+        <>
+          <div className="pg-toolbar">
+            <div className="pg-filter-pills">
+              {[
+                { id: 'ALL', label: `All (${DRUG_CLASSES.length})` },
+                { id: 'HF', label: 'HF Benefit' },
+                { id: 'CKD', label: 'CKD Benefit' },
+                { id: 'ASCVD', label: 'MACE Benefit' },
+                { id: 'WEIGHT_LOSS', label: 'Weight Loss' },
+                { id: 'ZERO_HYPO', label: 'No Hypo' },
+                { id: 'MASLD', label: 'MASLD Benefit' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`pg-pill-btn${filterPriority === tab.id ? ' active' : ''}`}
+                  onClick={() => setFilterPriority(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <div className="pg-search-wrap">
+              <span className="pg-search-icon" aria-hidden="true">
+                <IconSearch size={15} />
+              </span>
+              <input
+                type="search"
+                className="pg-search"
+                placeholder="Search drug class or agent..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
           </div>
 
-          {/* Quick Filter Bar */}
-          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' }}>Filter Classes:</span>
-            <button
-              className={`btn ${filterPriority === 'ALL' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('ALL')}
-            >
-              All (10)
-            </button>
-            <button
-              className={`btn ${filterPriority === 'HF' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('HF')}
-            >
-              Heart Failure Benefit
-            </button>
-            <button
-              className={`btn ${filterPriority === 'CKD' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('CKD')}
-            >
-              CKD Renal Benefit
-            </button>
-            <button
-              className={`btn ${filterPriority === 'ASCVD' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('ASCVD')}
-            >
-              ASCVD / MACE Benefit
-            </button>
-            <button
-              className={`btn ${filterPriority === 'WEIGHT_LOSS' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('WEIGHT_LOSS')}
-            >
-              Weight Loss Efficacy
-            </button>
-            <button
-              className={`btn ${filterPriority === 'ZERO_HYPO' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('ZERO_HYPO')}
-            >
-              Zero Hypoglycemia Risk
-            </button>
-            <button
-              className={`btn ${filterPriority === 'MASLD' ? 'btn-primary' : 'btn-outline'}`}
-              style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem' }}
-              onClick={() => setFilterPriority('MASLD')}
-            >
-              MASLD / MASH Benefit
-            </button>
-          </div>
-
-          {/* Cards Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '1.25rem' }}>
-            {filteredDrugClasses.map((dc) => (
-              <div
-                key={dc.id}
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '1.25rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between'
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
-                    <h3 style={{ fontSize: '1rem', color: 'var(--primary)', margin: 0, fontFamily: 'var(--font-heading)' }}>
-                      {dc.name}
-                    </h3>
-                    <span className="badge badge-teal" style={{ fontSize: '0.72rem' }}>Cost: {dc.cost}</span>
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-                    {dc.drugs}
+          {filteredDrugClasses.length === 0 ? (
+            <div className="pg-empty">No drug classes match your filter.</div>
+          ) : (
+            <div className="pg-grid-auto">
+              {filteredDrugClasses.map((dc) => (
+                <article key={dc.id} className="pg-card pg-card-accent pg-tone-teal" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                    <div>
+                      <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.02rem', color: 'var(--text-dark)' }}>
+                        {dc.name}
+                      </h3>
+                      <div className="pg-sub">{dc.drugs}</div>
+                    </div>
+                    <span className={`pg-badge pg-tone-${dc.cost.length === 1 ? 'good' : dc.cost.length >= 3 ? 'warn' : 'neutral'}`}>
+                      {dc.cost}
+                    </span>
                   </div>
 
-                  <div style={{ fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                    <div>
-                      <strong>Glycemic Efficacy:</strong> {dc.efficacy}
-                    </div>
-                    <div>
-                      <strong>MACE / ASCVD:</strong>{' '}
-                      <span style={{ color: dc.mace.includes('BENEFIT') ? '#166534' : 'inherit', fontWeight: dc.mace.includes('BENEFIT') ? 700 : 400 }}>
-                        {dc.mace}
-                      </span>
-                    </div>
-                    <div>
-                      <strong>Heart Failure:</strong>{' '}
-                      <span
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.38rem' }}>
+                    {[
+                      ['A1C', { tone: 'info', text: dc.efficacy }],
+                      ['MACE', dc.mace],
+                      ['HF', dc.chf],
+                      ['CKD', dc.ckd],
+                      ['Weight', dc.weight],
+                      ['Hypo risk', dc.hypo],
+                      ['Stroke', dc.stroke],
+                      ['MASLD', dc.masld]
+                    ].map(([lbl, info]) => (
+                      <div
+                        key={lbl}
                         style={{
-                          color: dc.chf.includes('CONTRAINDICATED') ? '#b91c1c' : dc.chf.includes('BENEFIT') ? '#166534' : 'inherit',
-                          fontWeight: dc.chf.includes('BENEFIT') || dc.chf.includes('CONTRAINDICATED') ? 700 : 400
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '0.35rem',
+                          padding: '0.3rem 0.48rem',
+                          borderRadius: '6px',
+                          background: '#f8fafc',
+                          fontSize: '0.74rem'
                         }}
                       >
-                        {dc.chf}
-                      </span>
-                    </div>
-                    <div>
-                      <strong>Kidney Disease:</strong>{' '}
-                      <span style={{ color: dc.ckd.includes('BENEFIT') ? '#166534' : 'inherit', fontWeight: dc.ckd.includes('BENEFIT') ? 700 : 400 }}>
-                        {dc.ckd}
-                      </span>
-                    </div>
-                    <div>
-                      <strong>Weight Impact:</strong> {dc.weight}
-                    </div>
-                    <div>
-                      <strong>Hypoglycemia Risk:</strong> {dc.hypo}
-                    </div>
-                    <div>
-                      <strong>MASLD / MASH:</strong> {dc.masld}
-                    </div>
+                        <span style={{ color: '#64748b', fontWeight: 600 }}>{lbl}</span>
+                        <span className={`pg-badge pg-tone-${info.tone}`} style={{ padding: '0.08rem 0.42rem', fontSize: '0.67rem' }}>
+                          {info.text}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                </div>
 
-                <div style={{ marginTop: '1rem', borderTop: '1px solid #f1f5f9', paddingTop: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  <div><strong>Renal:</strong> {dc.renal}</div>
-                  <div style={{ marginTop: '0.25rem' }}><strong>Safety / Notes:</strong> {dc.other}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+                  <div style={{ marginTop: 'auto', paddingTop: '0.65rem', borderTop: '1px solid #e2e8f0', fontSize: '0.78rem', color: '#475569', display: 'grid', gap: '0.25rem' }}>
+                    <div><strong>Renal:</strong> {dc.renal}</div>
+                    <div><strong>Safety:</strong> {dc.other}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 3: ALGORITHM FIG. 10: OBESITY PHARMACOTHERAPY */}
-      {/* ========================================================================= */}
+      {/* TAB 3: OBESITY TIERS */}
       {activeTab === 'fig10' && (
-        <div className="card">
-          <div className="card-title">
-            <span>Algorithm Fig. 10: Profiles of Pharmacotherapy for Obesity</span>
-            <span className="badge badge-purple">Weight Loss Tiers</span>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-            AACE 2026 tiered anti-obesity medications for adults with T2D or prediabetes with overweight/obesity (BMI &ge;27 kg/m² with comorbidities or &ge;30 kg/m²).
-          </p>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem' }}>
-            {/* Tier 1 */}
-            <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <span className="badge badge-green" style={{ fontWeight: 700 }}>Tier 1: Highest Efficacy</span>
-                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#166534' }}>&gt;15% Weight Loss</span>
-              </div>
-              <h3 style={{ fontSize: '1.05rem', color: '#14532d', marginBottom: '0.5rem' }}>
-                Tirzepatide & Semaglutide 2.4 mg
-              </h3>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#15803d', lineHeight: '1.6' }}>
-                <li><strong>Tirzepatide (SURMOUNT-2):</strong> Up to 15.0–20.9% mean weight loss in T2D. Also improves obstructive sleep apnea (SURMOUNT-OSA) and HFpEF (SUMMIT).</li>
-                <li><strong>Semaglutide 2.4 mg (STEP-2 / SELECT):</strong> Up to 15% mean weight loss; proven 20% reduction in MACE (SELECT trial).</li>
-                <li><strong>Clinical Indication:</strong> Preferred first-line weight-centric agent for T2D with obesity.</li>
-              </ul>
-            </div>
-
-            {/* Tier 2 */}
-            <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <span className="badge badge-blue" style={{ fontWeight: 700 }}>Tier 2: Moderate Efficacy</span>
-                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1e40af' }}>6–8% Weight Loss</span>
-              </div>
-              <h3 style={{ fontSize: '1.05rem', color: '#1e3a8a', marginBottom: '0.5rem' }}>
-                Saxenda (Liraglutide 3.0 mg)
-              </h3>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#1d4ed8', lineHeight: '1.6' }}>
-                <li><strong>Liraglutide 3.0 mg (Saxenda):</strong> Daily SubQ GLP-1 RA; achieves ~6–8% mean weight reduction with established CV safety profile (LEADER) and delays prediabetes progression to T2D.</li>
-                <li><strong>Clinical Role:</strong> Alternative incretin option if once-weekly dual GIP/GLP-1 or GLP-1 agents are contraindicated or unavailable.</li>
-              </ul>
-            </div>
-
-            {/* Tier 3 */}
-            <div style={{ background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: 'var(--radius-sm)', padding: '1.25rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <span className="badge badge-purple" style={{ fontWeight: 700 }}>Tier 3: Non-Incretin Alternative</span>
-                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#6b21a8' }}>~5% Weight Loss</span>
-              </div>
-              <h3 style={{ fontSize: '1.05rem', color: '#581c87', marginBottom: '0.5rem' }}>
-                Orlistat (Xenical)
-              </h3>
-              <ul style={{ fontSize: '0.82rem', paddingLeft: '1.2rem', color: '#6b21a8', lineHeight: '1.6' }}>
-                <li><strong>Orlistat (Xenical):</strong> Gastric/pancreatic lipase inhibitor; ~5% weight loss. Gastrointestinal fat malabsorption and fecal urgency limit long-term compliance.</li>
-                <li><strong>Clinical Role:</strong> Non-systemic option strictly reserved when all incretin-based therapies are contraindicated or not tolerated.</li>
-              </ul>
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="pg-grid-3">
+            {OBESITY_TIERS.map((t) => (
+              <article key={t.tier} className={`pg-card pg-card-accent pg-tone-${t.tone}`}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
+                  <span className={`pg-badge pg-tone-${t.tone}`}>{t.tier}</span>
+                  <strong style={{ fontSize: '0.82rem', color: 'var(--text-dark)' }}>{t.loss}</strong>
+                </div>
+                <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.05rem', color: 'var(--text-dark)', marginBottom: '0.65rem' }}>
+                  {t.title}
+                </h3>
+                <ul className="pg-kv-list">
+                  {t.rows.map(([k, v]) => (
+                    <li key={k} className="pg-kv-row">
+                      <span className="pg-kv-k">{k}</span>
+                      <span className="pg-kv-v">{v}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
 
-          {/* Critical Obesity Pharmacotherapy Warnings */}
-          <div style={{ marginTop: '1.25rem', background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: 'var(--radius-sm)', padding: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, color: '#9f1239', fontSize: '0.85rem' }}>
+          <div className="pg-card pg-card-accent pg-tone-bad" style={{ background: '#fef2f2', borderColor: '#fecaca' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 700, color: '#991b1b', fontSize: '0.88rem', marginBottom: '0.4rem' }}>
               <IconAlert size={15} /> Key Warnings
             </div>
-            <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.82rem', color: '#881337', lineHeight: '1.5' }}>
-              <li><strong>Deprecated:</strong> Phentermine, Qsymia, and Contrave removed (favor incretins).</li>
-              <li><strong>Pregnancy:</strong> All anti-obesity drugs are strictly contraindicated.</li>
+            <ul className="pg-kv-list">
+              <li className="pg-kv-row" style={{ background: '#ffffff' }}>
+                <span className="pg-kv-k">Deprecated</span>
+                <span className="pg-kv-v">Phentermine, Qsymia &amp; Contrave removed in favor of incretins</span>
+              </li>
+              <li className="pg-kv-row" style={{ background: '#ffffff' }}>
+                <span className="pg-kv-k">Pregnancy</span>
+                <span className="pg-kv-v">All anti-obesity drugs are strictly contraindicated</span>
+              </li>
             </ul>
           </div>
         </div>
