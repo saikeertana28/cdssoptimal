@@ -54,7 +54,9 @@ public class DroolsConfig {
 
             String path = "src/main/resources/" + pkg.replace('.', '/') + "/" + resource.getFilename();
             log.info("Registering Drools DRL: {} -> {}", resource.getFilename(), path);
-            kieFileSystem.write(path, content);
+            // Drools compiles rule consequences with the platform charset (Cp1252 on Windows), which turns
+            // "–", "≥", "≤" into "â€“", "â‰¥"... Escaping non-ASCII as \\uXXXX makes the source pure ASCII.
+            kieFileSystem.write(path, escapeNonAscii(dsl).getBytes(StandardCharsets.US_ASCII));
         }
 
         KieBuilder kieBuilder = kieServices.newKieBuilder(kieFileSystem);
@@ -68,5 +70,19 @@ public class DroolsConfig {
 
         log.info("Drools KIE Container successfully compiled and initialized with all clinical rules.");
         return kieServices.newKieContainer(kieServices.getRepository().getDefaultReleaseId());
+    }
+
+    /** Replaces every non-ASCII character with a Java unicode escape (e.g. "≥" -> "\u2265"). */
+    static String escapeNonAscii(String text) {
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c < 128) {
+                sb.append(c);
+            } else {
+                sb.append(String.format("\\u%04x", (int) c));
+            }
+        }
+        return sb.toString();
     }
 }

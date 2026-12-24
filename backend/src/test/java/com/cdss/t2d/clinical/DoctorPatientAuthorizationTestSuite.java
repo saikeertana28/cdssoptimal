@@ -402,7 +402,7 @@ public class DoctorPatientAuthorizationTestSuite {
         assertFalse(conditional.isEmpty());
 
         // Metformin dose reduction required for eGFR 30-44 mL/min
-        assertTrue(conditional.stream().anyMatch(c -> c.contains("Metformin Renal Cap")),
+        assertTrue(conditional.stream().anyMatch(c -> c.contains("Cap Metformin at 1000 mg/day")),
                 "Expected Metformin Renal Cap warning when eGFR is 38 mL/min");
 
         // Finerenone prerequisite warning for CKD with persistent albuminuria

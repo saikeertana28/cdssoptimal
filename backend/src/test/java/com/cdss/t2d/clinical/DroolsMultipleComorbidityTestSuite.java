@@ -86,6 +86,13 @@ public class DroolsMultipleComorbidityTestSuite {
         assertTrue(raw.getFiredRuleIds().contains("R-AACE-06-CKD-GLP1RA-PRIMARY"));
         assertTrue(raw.getFiredRuleIds().contains("R-AACE-06-CKD-FINERENONE-PERSISTENT-ALBUMINURIA"));
         assertTrue(consolidated.getPrimaryOptionsList().stream().anyMatch(o -> o.contains("Finerenone")));
+
+        // Rule text with "–", "≥", "≤" must not be garbled by the platform charset (e.g. "â€“", "â‰¥")
+        String finerenone = consolidated.getPrimaryOptionsList().stream()
+                .filter(o -> o.contains("Finerenone")).findFirst().orElseThrow();
+        assertTrue(finerenone.contains("10\u201320 mg") && finerenone.contains("UACR \u226530"),
+                "Garbled rule text: " + finerenone);
+        assertFalse(finerenone.contains("\u00e2"), "Garbled rule text: " + finerenone);
     }
 
     @Test
@@ -162,8 +169,8 @@ public class DroolsMultipleComorbidityTestSuite {
         assertFalse(consolidated.getOverlappingBenefitsSummaries().isEmpty());
         assertTrue(consolidated.getOverlappingBenefitsSummaries().get(0).contains("SGLT2I"));
 
-        // SGLT2i consolidated with multiple indications
-        assertTrue(consolidated.getPrimaryOptionsList().stream().anyMatch(o -> o.contains("SGLT2") && o.contains("Multiple Indications")));
+        // SGLT2i consolidated once, tagged with both indications, e.g. "... (Heart Failure + CKD)"
+        assertTrue(consolidated.getPrimaryOptionsList().stream().anyMatch(o -> o.contains("SGLT2") && o.contains(" + ")));
     }
 
     @Test
@@ -372,7 +379,7 @@ public class DroolsMultipleComorbidityTestSuite {
 
         assertTrue(raw.getFiredRuleIds().contains("R-SAFE-05-AVOID-DUAL-RAAS"));
         assertTrue(consolidated.getSafetyAlerts().stream().anyMatch(a ->
-                a.getMessage().contains("ACE inhibitors and ARBs must NEVER be used concomitantly")));
+                a.getMessage().contains("Avoid dual ACEi + ARB")));
     }
 
     @Test
@@ -390,7 +397,7 @@ public class DroolsMultipleComorbidityTestSuite {
         assertTrue(raw.getFiredRuleIds().contains("R-MULTI-05-STROKE-HF-CONFLICT"));
         assertFalse(consolidated.getClinicalConflictsSummaries().isEmpty());
         assertTrue(consolidated.getClinicalConflictsSummaries().get(0).contains("Pioglitazone"));
-        assertTrue(consolidated.getAlternativeOptionsList().stream().anyMatch(o -> o.contains("WITHHELD OPTION: Pioglitazone")));
+        assertTrue(consolidated.getAlternativeOptionsList().stream().anyMatch(o -> o.contains("Withheld: Pioglitazone")));
     }
 
     @Test
@@ -402,6 +409,6 @@ public class DroolsMultipleComorbidityTestSuite {
 
         var mod1 = module1Service.evaluatePrinciples(dto, 6.5);
         assertTrue(mod1.isTherapeuticInertiaFlagged());
-        assertTrue(mod1.getTherapeuticInertiaAlert().contains("THERAPEUTIC INERTIA WARNING"));
+        assertTrue(mod1.getTherapeuticInertiaAlert().contains("intensify within 3 mo"));
     }
 }
